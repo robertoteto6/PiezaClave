@@ -19,12 +19,16 @@ run(['node_modules/prettier/bin/prettier.cjs','--check','.prettierrc.json','esli
   'public/price-delta.js',
   'public/upgrade-easy.js',
   'public/performance-compare.js',
+  'public/bottleneck.js',
+  'public/bottleneck-page.js',
+  'public/bottleneck.css',
   'public/compare-summary.js',
   'public/static-page.js',
   'public/assembly-guide.js',
   'public/share-view.js','public/build-difference.js','public/tab-sync.js','public/shared-build-view.js','public/fit-summary.js','public/games-view.js','public/search-intent.js','public/search-help.js','public/build-file-view.js',
   'public/build-name.js',
   'public/budget-start-view.js','public/saved-builds-view.js','public/comparison-view.js','public/catalog-cards-view.js','public/build-summary-view.js','public/presets-view.js','public/replacement-view.js','public/catalog-filters-view.js','public/card-focus.js']);
+run(['scripts/catalog-spec-overlays.mjs']);
 run(['scripts/catalog-coverage.mjs','--check']);
 run(['scripts/component-pages.mjs']);
 if(!process.argv.includes('--sin-pruebas'))run(['--test']);

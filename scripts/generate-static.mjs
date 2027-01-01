@@ -28,7 +28,11 @@ import {comparisonVerdict, ratioAt, sharedFps} from './comparison-data.mjs';
 import {searchIndex} from './search-index.mjs';
 import {frameOf, framedWidth} from '../public/photo-framing.js';
 import {frameStyle} from '../public/dom-utils.js';
-import {pricedCandidates} from '../public/priced-alternatives.js';
+import {pricedAlternatives, pricedCandidates} from '../public/priced-alternatives.js';
+import {realChecks} from '../public/real-catalog-core.js?v=3.49';
+import {gpuCardSpecs, gpuModelForPart, gpuModels, labs} from '../public/gaming.js?v=3.49';
+import {twin} from '../public/performance-compare.js?v=3.49';
+import {bottleneckData, resolutions, testedProcessors} from '../public/bottleneck.js?v=3.49';
 
 const site = 'https://piezaclavepc.es';
 const staticEur = new Intl.NumberFormat('es-ES', {style: 'currency', currency: 'EUR'});
@@ -85,6 +89,9 @@ export const guidesUpdatedOn = '2026-12-27';
 // Fecha de la política de privacidad: se muestra en la página y alimenta
 // el lastmod de /privacidad/ en el sitemap. Actualizarla al cambiar el texto.
 export const privacyUpdatedOn = '2026-12-17';
+// Fecha de las páginas de confianza (sobre, contacto, aviso legal,
+// afiliación y cookies): alimenta su lastmod en el sitemap.
+export const trustUpdatedOn = '2026-12-28';
 const guidesUpdatedVisible = guidesUpdatedOn.split('-').reverse().join('/');
 
 // Orden y presentación de las categorías en las rutas públicas.
@@ -192,7 +199,7 @@ const imageCredit = 'Imágenes de producto: Icecat. Database Right data-sheet 20
 // hace dns-prefetch a los demás hosts de la galería; sin foto no se abre
 // ninguna de esas conexiones.
 const brandOgImage = site + '/og-piezaclave.png';
-function head({title, description, path, jsonLd, version, image, imageAlt, imageSize, ogType = 'website', photoOrigins = [], pageContext = {page_type: 'website'}}) {
+function head({title, description, path, jsonLd, version, image, imageAlt, imageSize, ogType = 'website', photoOrigins = [], pageContext = {page_type: 'website'}, stylesheet = ''}) {
   // Sin foto Icecat, og:image de marca PNG 1200×630 (Facebook/X no aceptan SVG);
   // nunca una foto de tienda.
   const ogImage = image || brandOgImage;
@@ -241,10 +248,19 @@ ${(image ? imageSize : [1200, 630]) ? `
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <!-- PWA -->
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="PiezaClave">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <script defer src="/pwa.js?v=${version}"></script>
+  <!-- /PWA -->
   <title>${esc(title)}</title>
   <script type="application/ld+json">${JSON.stringify(jsonLd).replaceAll('<', '\\u003c')}</script>
   <link rel="preload" href="/manrope.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/static.css?v=${version}">
+  <link rel="stylesheet" href="/static.css?v=${version}">${stylesheet && `
+  <link rel="stylesheet" href="${stylesheet}?v=${version}">`}
   <script type="module" src="/analytics.js?v=${version}"></script>
   <script type="module" src="/static-page.js?v=${version}"></script>
 </head>
@@ -264,7 +280,7 @@ ${(image ? imageSize : [1200, 630]) ? `
         <label for="site-search-input" class="visually-hidden">Buscar cualquier componente por modelo o referencia</label>
         <div class="real-quick-search-field">
           <svg class="real-quick-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
-          <input id="site-search-input" type="search" autocomplete="off" placeholder="Prueba «gráfica barata» o RTX 5070" aria-controls="site-search-results" aria-expanded="false">
+          <input id="site-search-input" type="search" autocomplete="off" placeholder="Prueba «gráfica barata» o RTX 5070" aria-controls="site-search-results">
         </div>
         <p class="visually-hidden" id="site-search-status" role="status"></p>
         <div class="real-quick-results" id="site-search-results" hidden></div>
@@ -273,7 +289,7 @@ ${(image ? imageSize : [1200, 630]) ? `
         <a class="top-nav-primary" href="/#real-builder"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 17v3M8 20h8"/></svg><span>Monta tu PC</span></a>
         <a href="/#catalogo-real"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 2 8l10 5 10-5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>Catálogo</a>
       </nav>
-      <nav class="site-links" aria-label="Guías y comparativas"><a href="/guias/">Guías</a><a href="/comparativas/">Comparativas</a></nav>
+      <nav class="site-links" aria-label="Guías y comparativas"><a href="/guias/">Guías</a><a href="/comparativas/">Comparativas</a><a href="/cuello-de-botella/">Cuello de botella</a></nav>
     </header>
 `;
 }
@@ -281,9 +297,9 @@ ${(image ? imageSize : [1200, 630]) ? `
 function foot(version) {
   const nav = categoryPages
     .map(([type, plural]) => `<li><a href="${categoryPath(type)}">${plural}</a></li>`)
-    .join('') + '<li><a href="/guias/">Guías de montaje</a></li><li><a href="/comparativas/">Comparativas</a></li><li><a href="/#gaming">Benchmarks de gaming</a></li>';
+    .join('') + '<li><a href="/guias/">Guías de montaje</a></li><li><a href="/comparativas/">Comparativas</a></li><li><a href="/cuello-de-botella/">Cuello de botella</a></li><li><a href="/#gaming">Benchmarks de gaming</a></li>';
   return `    <nav class="category-nav" aria-label="Categorías, guías, comparativas y benchmarks del catálogo"><ul>${nav}</ul></nav>
-    <footer><span class="footer-brand"><img src="/logo.svg?v=real3" alt="PiezaClave" width="34" height="34"><img class="footer-wordmark" src="/logo-wordmark.svg?v=real3" alt="PIEZACLAVE · piezaclavepc.es" width="170" height="39"></span><span>v${version} · Catálogo y comparación de precios</span><a class="consent-reopen" href="/privacidad/">Política de privacidad</a><button type="button" class="consent-reopen" data-consent-reopen>Privacidad y cookies</button><span class="affiliate-disclosure">${disclosure}</span><span class="image-credit">${imageCredit}</span></footer>
+    <footer><span class="footer-brand"><img src="/logo.svg?v=real3" alt="PiezaClave" width="34" height="34"><img class="footer-wordmark" src="/logo-wordmark.svg?v=real3" alt="PIEZACLAVE · piezaclavepc.es" width="170" height="39"></span><span>v${version} · Catálogo y comparación de precios</span><a class="consent-reopen" href="/sobre-nosotros/">Sobre PiezaClave</a><a class="consent-reopen" href="/contacto/">Contacto</a><a class="consent-reopen" href="/aviso-legal/">Aviso legal</a><a class="consent-reopen" href="/afiliacion/">Afiliación</a><a class="consent-reopen" href="/cookies/">Cookies</a><a class="consent-reopen" href="/privacidad/">Política de privacidad</a><button type="button" class="consent-reopen" data-consent-reopen>Privacidad y cookies</button><span class="affiliate-disclosure">${disclosure}</span><span class="image-credit">${imageCredit}</span></footer>
   </div>
   <section class="consent-banner" id="consent-banner" role="region" aria-label="Aviso de consentimiento de cookies" hidden>
     <p>¿Nos dejas usar cookies para medir cómo se usa la web y mostrar anuncios personalizados? Puedes cambiarlo en «Privacidad y cookies».</p>
@@ -702,7 +718,12 @@ const frameAttrs = (frame) => frame ? ` data-frame style="${frameStyle(frame)}"`
 function tilePhotoHtml(photo, alt, {width, height, mobile}) {
   const frame = frameOf(photo.src);
   const sizes = mobile ? `(max-width:560px) ${framedWidth(frame, mobile, mobile)}px,${framedWidth(frame, width, height)}px` : `${framedWidth(frame, width, height)}px`;
-  return `<img src="${esc(photo.thumb)}"${photo.medium && photo.medium !== photo.thumb ? ` srcset="${esc(photo.thumb)} 200w,${esc(photo.medium)} 500w" sizes="${sizes}"` : ''} alt="${esc(alt)}"${alt ? '' : ' aria-hidden="true"'} width="160" height="120" loading="lazy" decoding="async" referrerpolicy="no-referrer"${frameAttrs(frame)}${photo.src && photo.thumb !== photo.src ? ` onerror="this.onerror=null;this.removeAttribute('srcset');this.src='${esc(photo.src)}'"` : ''}>`;
+  // Si la miniatura falla se prueba la original y, si tampoco llega, queda «Sin foto».
+  const failed = "this.dataset.failed=''";
+  const onError = photo.src && photo.thumb !== photo.src
+    ? `if(this.dataset.fb){${failed}}else{this.dataset.fb=1;this.removeAttribute('srcset');this.src='${esc(photo.src)}'}`
+    : failed;
+  return `<img src="${esc(photo.thumb)}"${photo.medium && photo.medium !== photo.thumb ? ` srcset="${esc(photo.thumb)} 200w,${esc(photo.medium)} 500w" sizes="${sizes}"` : ''} alt="${esc(alt)}"${alt ? '' : ' aria-hidden="true"'} width="160" height="120" loading="lazy" decoding="async" referrerpolicy="no-referrer"${frameAttrs(frame)} onerror="${onError}">`;
 }
 function partMediaHtml(part, displayName, allPhotos) {
   const photos = allPhotos.slice(0, maxStaticPhotos);
@@ -2029,31 +2050,61 @@ ${items.map(({part, role, name, standIn}) => {
     const offer = offerOf(part);
     return `          <li>${guidePhotoHtml(part, prices, now)}<span class="guide-role">${esc(role)}</span><a class="guide-name" href="${partPath(part)}">${esc(name)}</a>${offer
       ? guidePriceHtml(part, name, offer)
-      : `<span class="guide-price">Sin oferta ahora</span>${standIn
-        ? `<div class="guide-alt"><p>Pieza parecida con precio</p>${guidePhotoHtml(standIn.part, prices, now)}<a class="guide-name" href="${partPath(standIn.part)}">${esc(standIn.name)}</a>${guidePriceHtml(standIn.part, standIn.name, standIn.offer)}</div>`
-        : ''}`}</li>`;
+      : '<span class="guide-price">Sin oferta ahora</span>'}${standIn
+      ? `<div class="guide-alt"><p>Pieza parecida con precio</p>${guidePhotoHtml(standIn.part, prices, now)}<a class="guide-name" href="${partPath(standIn.part)}">${esc(standIn.name)}</a>${guidePriceHtml(standIn.part, standIn.name, standIn.offer)}</div>`
+      : ''}</li>`;
   }).join('\n')}
         </ul>
         <p class="part-note">Los precios pueden cambiar en la tienda. Los enlaces a tiendas pueden ser de afiliado.</p>
 `;
 }
 
+// Total de un montaje de guía. Si alguna pieza no tiene precio con envío, se suma
+// en su lugar una parecida que sí lo tiene y encaja igual de bien con el resto
+// (mismas reglas que la lista de compra). Sin una para cada hueco, no hay total.
+export function guideBuildStatus(parts, {prices = publishedPrices, now = Date.now()} = {}) {
+  const own = guidePriceStatus(parts, {prices, now});
+  const result = {own, best: own.best, standIns: new Map(), selection: null};
+  if (own.best) return result;
+  const original = Object.fromEntries(parts.map((part) => [part.type, part.id]));
+  const missing = [...own.missingNoOffer, ...own.missingShipping].map((part) => part.type);
+  const {found, unresolved, next} = pricedAlternatives(original, missing, prices, now);
+  if (unresolved.length || !found.length) return result;
+  const before = realChecks(original), after = realChecks(next);
+  if (['issues', 'warnings'].some((kind) => after[kind].some((text) => !before[kind].includes(text)))) return result;
+  const standIns = new Map(found.map(({from, to}) => [from.id, to]));
+  const {best} = guidePriceStatus(parts.map((part) => standIns.get(part.id) ?? part), {prices, now});
+  return best ? {own, best, standIns, selection: next} : result;
+}
+
 // Lo primero de cada guía: total, botón y las piezas con foto y precio. El
 // total y la tienda de cada pieza son los del desglose por tienda.
 function guideBuildHtml(items, {prices, now, buildHref, label = ''}) {
-  const ids = new Set(items.map(({part}) => part.id));
+  const {own, best, standIns, selection} = guideBuildStatus(items.map(({part}) => part), {prices, now});
+  const ids = new Set([...items.map(({part}) => part), ...standIns.values()].map((part) => part.id));
   const rows = prices.filter((row) => ids.has(row?.productId));
-  const {offersByPart, best} = guidePriceStatus(items.map(({part}) => part), {prices: rows, now});
   const chosen = new Map((best?.chosen ?? []).map((offer) => [offer.productId, offer]));
   const offerOf = (part) => chosen.get(part.id)
-    ?? [...offersByPart.get(part.id).values()].sort((a, b) => a.priceCents - b.priceCents)[0];
+    ?? [...own.offersByPart.get(part.id).values()].sort((a, b) => a.priceCents - b.priceCents)[0];
   const priced = items.filter(({part}) => offerOf(part)).length;
+  const swapped = standIns.size === 1
+    ? ' · incluye 1 pieza parecida porque la recomendada no tiene precio ahora'
+    : standIns.size ? ` · incluye ${standIns.size} piezas parecidas porque las recomendadas no tienen precio ahora` : '';
   const headline = best
-    ? `<strong class="guide-total">${priceEur(best.total)}</strong><span>las ${items.length} piezas, con envío · precios del ${priceDayText(best.observed)}</span>`
+    ? `<strong class="guide-total">${priceEur(best.total)}</strong><span>las ${items.length} piezas, con envío · precios del ${priceDayText(best.observed)}${swapped}</span>`
     : `<strong class="guide-total">${priced ? `${priced} de ${items.length} piezas con precio` : 'Sin precios ahora'}</strong><span>Ábrelo en el configurador para ver alternativas con oferta.</span>`;
+  // El botón carga las mismas piezas que suma el total.
+  const swappedUrl = selection && catalogBuildUrl(selection, site + '/');
+  const href = swappedUrl ? swappedUrl.slice(site.length) : buildHref;
+  const duplicated = duplicatedTitleIds(realProducts);
+  const withStandIns = items.map((item) => {
+    const part = standIns.get(item.part.id);
+    if (!part) return item;
+    return {...item, standIn: {part, name: partDisplayName(part, duplicated.has(part.id)), offer: chosen.get(part.id)}};
+  });
   return `      <section class="guide-build"${label ? ` aria-label="${esc(label)}"` : ' aria-label="El PC de esta guía"'}>
-        <div class="guide-build-head"><p>${headline}</p><a class="button part-cta" href="${esc(buildHref)}"${buildHref.includes('?') ? ' rel="nofollow"' : ''}${label ? ` aria-label="Usar este PC: ${esc(label)}"` : ''}>Usar este PC</a></div>
-${guidePartsHtml(items, {prices: rows, now, offerOf})}      </section>
+        <div class="guide-build-head"><p>${headline}</p><a class="button part-cta" href="${esc(href)}"${href.includes('?') ? ' rel="nofollow"' : ''}${label ? ` aria-label="Usar este PC: ${esc(label)}"` : ''}>Usar este PC</a></div>
+${guidePartsHtml(withStandIns, {prices: rows, now, offerOf})}      </section>
 `;
 }
 function guideFpsHtml(gpu, resolution, benchmarks) {
@@ -2069,7 +2120,7 @@ ${html}        </details>
 ` : '';
 const guideItemHtml = ({part, role, why, alternative}, duplicated) => {
   const link = (item) => `<a href="${partPath(item)}">${esc(partDisplayName(item, duplicated.has(item.id)))}</a>`;
-  return `          <li><strong>${esc(role)}:</strong> ${link(part)}. ${esc(why)}${alternative ? ` <span class="guide-alt"><strong>Alternativa:</strong> ${link(alternative.part)}. ${esc(alternative.why ?? alternative.text)}</span>` : ''}</li>`;
+  return `          <li><strong>${esc(role)}:</strong> ${link(part)}. ${esc(why)}${alternative ? ` <span class="guide-swap"><strong>Alternativa:</strong> ${link(alternative.part)}. ${esc(alternative.why ?? alternative.text)}</span>` : ''}</li>`;
 };
 
 export function guidePriceSection(parts, {
@@ -2124,7 +2175,11 @@ ${parts.map(detailItem).join('\n')}
     const shippingHtml = missingShipping.length
       ? `          <p><strong>Con precio pero sin envío confirmado en PCBox, Beep, Neobyte ni MediaMarkt:</strong> ${missingShipping.map(partLink).join(', ')}. No se suma un total sin el envío.</p>\n`
       : '';
-    content = `          <p><strong>Total no disponible:</strong> faltan ${missing} de ${parts.length} piezas con precio y envío confirmados.</p>
+    // Que no contradiga al total que encabeza la guía.
+    const swapped = guideBuildStatus(parts, {prices, now}).standIns.size
+      ? ' El total que encabeza la guía cuenta en su lugar con piezas parecidas.'
+      : '';
+    content = `          <p><strong>Total no disponible:</strong> faltan ${missing} de ${parts.length} piezas con precio y envío confirmados.${swapped}</p>
 ${noOfferHtml}${shippingHtml}          <details>
             <summary>Detalle por pieza y ofertas vigentes</summary>
             <ul>
@@ -2172,6 +2227,17 @@ export function guidePriceAlerts({products = realProducts, prices = publishedPri
     }
   }
   return alerts;
+}
+
+// Un ejemplo de la portada con una pieza sin oferta enseña el total a medias.
+export function examplePriceAlerts({products = realProducts, prices = publishedPrices, now = Date.now()} = {}) {
+  const byId = new Map(products.map((part) => [part.id, part]));
+  return exampleBuilds.flatMap(({name, build}) => {
+    const parts = Object.values(build).map((id) => byId.get(id)).filter(Boolean);
+    const {missingNoOffer, missingShipping} = guidePriceStatus(parts, {prices, now});
+    const missing = [...missingNoOffer, ...missingShipping].map((part) => part.id);
+    return missing.length ? [`[ALERTA ejemplos] «${name}»: sin total completo (faltan ${missing.join(', ')})`] : [];
+  });
 }
 
 function guideCategoryLinks(parts) {
@@ -3012,19 +3078,17 @@ export function guidesIndexPage(version, {parts = realProducts, prices = publish
     ...howToGuides.map((guide) => [guide.heading, guidePath(guide)]),
   ];
   const byId = new Map(parts.map((part) => [part.id, part]));
-  const rowsOf = (list) => {
-    const ids = new Set(list.map(({id}) => id));
-    return prices.filter((row) => ids.has(row?.productId));
-  };
-  const totalOf = (list) => guidePriceStatus(list, {prices: rowsOf(list), now}).best?.total ?? null;
   const faces = (list) => ['gpu', 'case', 'cooler', 'board'].flatMap((type) => list.filter((part) => part.type === type));
   const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
   const pcCard = (guide, name, builds) => {
     const lists = builds.map((build) => build.parts.map(([id]) => byId.get(id)));
-    const totals = lists.map(totalOf).filter(Boolean);
+    // El mismo total que abre la guía; en las de varios montajes, el más barato.
+    const [cheapest] = lists.map((list) => guideBuildStatus(list, {prices, now}))
+      .filter(({best}) => best).sort((a, b) => a.best.total - b.best.total);
     return guideCardHtml(guide, name, {
       parts: faces(lists[0]), about: capital(guide.summary),
-      price: totals.length ? (lists.length > 1 ? 'Desde ' : '') + priceAmount(Math.min(...totals)) + ' con envío' : '',
+      price: cheapest ? (lists.length > 1 ? 'Desde ' : '') + priceAmount(cheapest.best.total) + ' con envío'
+        + (cheapest.standIns.size ? ', con piezas parecidas' : '') : '',
     });
   };
   const valueCard = (guide) => {
@@ -3128,7 +3192,7 @@ export const gpuComparisons = [
       'Las cifras de esta página salen de los benchmarks de gaming documentados de PiezaClave: solo perfiles donde ambas tarjetas aparecen en el mismo juego, resolución y ajustes, resumidos con la media geométrica de los FPS medios. Cada campaña documenta equipo, drivers y método.',
     ],
     faqs: [
-      ['¿Cuál rinde más, la RTX 5070 o la RX 9070?', 'En los perfiles comunes documentados, la RX 9070 rinde más en rasterizado en las tres resoluciones resumidas (1440p, UWQHD y 4K), y su ventaja es mayor en 4K. La RTX 5070 compensa con DLSS y mejor trazado de rayos en los juegos que los aprovechan.'],
+      ['¿Cuál rinde más, la RTX 5070 o la RX 9070?', 'En los perfiles comunes documentados, la RX 9070 rinde más en rasterizado en las tres resoluciones resumidas (1440p, UWQHD y 4K), y su ventaja es mayor en 4K, seguida de cerca por UWQHD. La RTX 5070 compensa con DLSS y mejor trazado de rayos en los juegos que los aprovechan.'],
       ['¿Importan los 16 GB de VRAM de la RX 9070?', 'A 1440p con texturas altas y pensando en varios años, 16 GB dan más margen que 12 GB. Cuando la VRAM se agota, el juego baja texturas o pierde fluidez aunque el chip sea potente.'],
       ['¿Qué fuente necesita cada una?', 'Según sus fichas verificadas, la ASUS Dual RTX 5070 OC usa un conector de 16 pines (12V-2x6) y ASUS recomienda una fuente de 750 W; la Sapphire PULSE RX 9070 usa dos conectores PCIe de 8 pines y Sapphire recomienda 650 W. Otros modelos pueden pedir otra fuente: el configurador comprueba la compatibilidad con tu fuente y tu caja.'],
     ],
@@ -3593,6 +3657,222 @@ export function privacyPage(version) {
 ` + foot(version);
 }
 
+// Páginas de confianza: quién mantiene PiezaClave, cómo trabaja, cómo se
+// financia y cómo contactar. Contenido editorial propio, sin datos
+// personales más allá de los ya públicos en la política de privacidad.
+export const trustPages = [
+  {
+    slug: 'sobre-nosotros',
+    name: 'Sobre PiezaClave',
+    title: 'Sobre PiezaClave: qué es y cómo trabaja',
+    description: 'Qué es PiezaClave, cómo verifica compatibilidad, benchmarks y precios, y cómo se financia sin vender posiciones.',
+    body: `
+        <p><strong>PiezaClave</strong> es un configurador y comparador de PC gaming para España. Sirve para montar un equipo pieza a pieza comprobando que todo encaja, ver qué rendimiento cabe esperar en juegos y comparar el precio de cada componente en varias tiendas antes de comprar.</p>
+        <h2>Qué puedes hacer aquí</h2>
+        <ul>
+          <li><a href="/#real-builder">Montar tu PC</a> eligiendo procesador, gráfica, placa, memoria, almacenamiento, fuente, caja y refrigeración, con avisos de compatibilidad en cada paso.</li>
+          <li>Consultar el <a href="/#catalogo-real">catálogo</a> con fichas de especificaciones, fotos y ofertas vigentes de las tiendas del comparador.</li>
+          <li>Leer las <a href="/guias/">guías por presupuesto</a> y las <a href="/comparativas/">comparativas</a>, con montajes completos y su total calculado con precios observados.</li>
+          <li>Comprobar los <a href="/#gaming">benchmarks de gaming</a> por procesador y tarjeta gráfica antes de decidir.</li>
+        </ul>
+        <h2>Cómo verificamos los datos</h2>
+        <p>Las especificaciones de cada ficha salen de la documentación oficial del fabricante para ese modelo y variante exactos. Cuando un dato no consta en una fuente oficial, la ficha lo deja como no especificado en vez de inferirlo de un modelo parecido. El precio de salida que muestran algunas fichas es el PVP oficial de lanzamiento cuando el fabricante lo publicó; nunca es una oferta actual.</p>
+        <h2>Cómo comprobamos la compatibilidad</h2>
+        <p>El configurador cruza las especificaciones de las piezas elegidas: socket y chipset, tipo y velocidad de memoria, formato de placa y caja, longitud de la gráfica, altura del disipador o tamaño del radiador, conectores y potencia de la fuente, y carriles y enlaces para el almacenamiento. Si algo no encaja o queda justo, lo avisa antes de que compres. Es una ayuda de comprobación, no una garantía absoluta: la última palabra la tienen las especificaciones del fabricante y la tienda donde compres.</p>
+        <h2>Cómo tratamos los benchmarks</h2>
+        <p>Los FPS que mostramos proceden de campañas de medición documentadas, con el equipo, la resolución, los ajustes y la métrica de cada prueba. Solo comparamos cifras medidas en las mismas condiciones; lo no publicado se marca como no documentado y nunca se inventa ni se estima una cifra de rendimiento.</p>
+        <h2>Cómo tratamos los precios</h2>
+        <p>Los precios del comparador vienen de los feeds autorizados de las tiendas participantes y se refrescan periódicamente. Cada oferta muestra su fecha de comprobación y el envío aparte cuando la tienda lo declara, porque el total es lo que pagas. Las ofertas caducan: si una deja de estar vigente, deja de mostrarse en el configurador y desaparece de las páginas estáticas cuando estas se regeneran en el siguiente refresco, en vez de seguir anunciándose como vigente. El precio y la disponibilidad definitivos son siempre los de la tienda al completar la compra.</p>
+        <h2>Cómo se financia PiezaClave</h2>
+        <p>PiezaClave se financia con enlaces de afiliado y, cuando está activa, publicidad. Si compras a través de un enlace de afiliado, la tienda puede pagarnos una comisión sin coste adicional para ti. Esa comisión no compra posiciones: el orden de las ofertas y las recomendaciones de las guías se deciden por precio, compatibilidad y rendimiento documentado, no por quién pague más. Lo explicamos con detalle en la página de <a href="/afiliacion/">afiliación y transparencia</a>.</p>
+        <h2>Quién lo mantiene</h2>
+        <p>PiezaClave es un proyecto independiente mantenido por <strong>Roberto Muñoz Plaza</strong>. No somos una tienda, no vendemos componentes y no cobramos a los fabricantes por aparecer en el catálogo. Si ves un dato erróneo o una oferta que no coincide, escríbenos desde la página de <a href="/contacto/">contacto</a> y lo revisamos.</p>`,
+  },
+  {
+    slug: 'contacto',
+    name: 'Contacto',
+    title: 'Contacto | PiezaClave',
+    description: 'Cómo contactar con PiezaClave para corregir datos, ofertas o guías, y qué información ayuda a revisar tu caso.',
+    body: `
+        <p>La forma de contactar con PiezaClave es el correo electrónico: <a href="mailto:robertomunozpl10@gmail.com">robertomunozpl10@gmail.com</a>. No hay cuentas de usuario ni formularios: tu montaje se guarda solo en tu navegador, como explica la <a href="/privacidad/">política de privacidad</a>.</p>
+        <h2>Para qué escribirnos</h2>
+        <ul>
+          <li><strong>Un dato erróneo en una ficha:</strong> dinos el componente, el dato que ves y, si la tienes, la fuente oficial del fabricante que lo corrige.</li>
+          <li><strong>Una oferta que no coincide:</strong> incluye el enlace de la ficha y la tienda; los precios se refrescan desde los feeds de cada tienda y pueden cambiar entre comprobaciones.</li>
+          <li><strong>Una incompatibilidad que no avisamos:</strong> comparte tu montaje y qué piezas chocan; nos ayuda a mejorar las comprobaciones.</li>
+          <li><strong>Guías y benchmarks:</strong> dudas, correcciones o juegos y resoluciones que te gustaría ver medidos.</li>
+          <li><strong>Tiendas y fabricantes:</strong> propuestas de afiliación, feeds de producto o correcciones de catálogo.</li>
+          <li><strong>Privacidad:</strong> ejercicio de derechos sobre tus datos, según la <a href="/privacidad/">política de privacidad</a>.</li>
+        </ul>
+        <h2>Qué no podemos hacer</h2>
+        <p>PiezaClave no vende componentes ni gestiona pedidos, envíos, devoluciones o garantías: eso lo hace siempre la tienda donde compres, aunque llegaras a ella desde un enlace nuestro. Para cualquier incidencia con una compra, contacta directamente con esa tienda con tu número de pedido.</p>
+        <h2>Antes de escribir</h2>
+        <p>Si tu duda es qué montar con tu presupuesto, empieza por las <a href="/guias/">guías por presupuesto</a>; si es si dos piezas encajan, pruébalas en el <a href="/#real-builder">configurador</a>, que avisa de los conflictos conocidos. Y si aun así queda algo sin resolver, escríbenos: leemos todos los correos, aunque la respuesta puede tardar unos días.</p>`,
+  },
+  {
+    slug: 'aviso-legal',
+    name: 'Aviso legal',
+    title: 'Aviso legal | PiezaClave',
+    description: 'Titular de PiezaClave, condiciones de uso del configurador y comparador, y límites de la información publicada.',
+    body: `
+        <h2>Titular del sitio</h2>
+        <p><strong>piezaclavepc.es</strong> (PiezaClave) es un proyecto independiente cuyo titular es <strong>Roberto Muñoz Plaza</strong>. Puedes contactar con el titular en <a href="mailto:robertomunozpl10@gmail.com">robertomunozpl10@gmail.com</a>. El tratamiento de datos personales se describe en la <a href="/privacidad/">política de privacidad</a> y el uso de cookies en la página de <a href="/cookies/">cookies</a>.</p>
+        <h2>Qué es PiezaClave y qué no es</h2>
+        <p>PiezaClave es una herramienta informativa: un configurador que comprueba compatibilidades conocidas entre componentes, un catálogo con especificaciones de fabricante, benchmarks documentados y un comparador de ofertas de tiendas terceras. PiezaClave no es una tienda, no vende productos, no procesa pagos y no forma parte de ningún fabricante ni de las tiendas enlazadas. La compra, el envío, la devolución y la garantía se rigen siempre por las condiciones de la tienda donde compres.</p>
+        <h2>Información, precios y disponibilidad</h2>
+        <p>Trabajamos para que especificaciones, compatibilidades, benchmarks y precios sean correctos y estén actualizados, pero la información se ofrece tal cual, sin garantía de exactitud absoluta. Las especificaciones proceden de la documentación oficial de cada fabricante y pueden variar por revisión o región; los precios y la disponibilidad proceden de los feeds de las tiendas, llevan fecha de comprobación y pueden cambiar o agotarse en cualquier momento. Antes de comprar, confirma en la tienda el modelo exacto, el precio final con envío e impuestos y la disponibilidad. Si detectas un error, avísanos desde <a href="/contacto/">contacto</a>.</p>
+        <h2>Enlaces a terceros y afiliación</h2>
+        <p>El sitio enlaza a tiendas y a páginas de fabricantes. Algunos enlaces son de afiliado: si compras a través de ellos, PiezaClave puede recibir una comisión sin coste adicional para ti, como se explica en <a href="/afiliacion/">afiliación y transparencia</a>. No controlamos el contenido ni las condiciones de los sitios enlazados y no respondemos de ellos.</p>
+        <h2>Propiedad intelectual</h2>
+        <p>Los textos, guías, comparativas, la selección y ordenación del catálogo y el diseño de PiezaClave pertenecen a su titular. Las marcas, nombres de producto y logotipos citados pertenecen a sus respectivos propietarios y se usan solo para identificar los componentes. Las imágenes de producto proceden de Icecat y de los feeds autorizados de las tiendas, enlazadas a su oferta. No está permitida la reproducción masiva del contenido ni la extracción automatizada del catálogo sin autorización.</p>
+        <h2>Uso del sitio</h2>
+        <p>El uso de PiezaClave es gratuito y personal. No debes usarlo para dañar el sitio, interferir en su funcionamiento, extraer datos de forma masiva o suplantar a terceros. Podemos modificar, suspender o retirar contenidos y funciones en cualquier momento para mantener o mejorar el servicio.</p>
+        <h2>Publicidad</h2>
+        <p>El sitio puede mostrar publicidad de Google AdSense para financiarse, gestionada según tu consentimiento como describe la <a href="/privacidad/">política de privacidad</a>. Los anuncios son responsabilidad de sus anunciantes y no implican recomendación de PiezaClave.</p>
+        <h2>Legislación aplicable</h2>
+        <p>Este aviso se rige por la legislación española. Si alguna cláusula resultara inválida, el resto seguirá vigente. Podemos actualizar este aviso cuando cambie el servicio o la normativa; la fecha de la página indica la última revisión.</p>`,
+  },
+  {
+    slug: 'afiliacion',
+    name: 'Afiliación y transparencia',
+    title: 'Afiliación y transparencia | PiezaClave',
+    description: 'Cómo gana dinero PiezaClave con enlaces de afiliado y publicidad, y por qué eso no altera precios ni recomendaciones.',
+    body: `
+        <p>PiezaClave es gratuito para ti. Se financia de dos maneras: <strong>enlaces de afiliado</strong> a las tiendas del comparador y, cuando está activa, <strong>publicidad</strong> de Google AdSense. Esta página explica cómo funciona cada una y qué no compran.</p>
+        <h2>Enlaces de afiliado</h2>
+        <p>Cuando pulsas un enlace de compra marcado como de afiliado y completas una compra en la tienda, esa tienda o su red de afiliación nos paga una comisión. Para ti el precio es el mismo que si hubieras entrado directamente: la comisión sale del margen de la tienda, no de un recargo. Participamos, entre otros, en el Programa de Afiliados de Amazon EU (Amazon.es) y en programas de tiendas del comparador a través de redes como TradeDoubler y Propelbon. En calidad de Afiliado de Amazon, obtenemos ingresos por las compras adscritas que cumplen los requisitos aplicables.</p>
+        <h2>Lo que la afiliación no cambia</h2>
+        <ul>
+          <li><strong>El orden de las ofertas:</strong> las que declaran envío se ordenan por coste total con envío; las que aún no lo declaran van aparte como «envío por confirmar» y no se presentan como la opción más barata. La comisión de cada tienda no interviene.</li>
+          <li><strong>Las recomendaciones:</strong> las guías eligen piezas por compatibilidad, rendimiento documentado y precio observado. Ningún fabricante ni tienda paga por aparecer recomendado.</li>
+          <li><strong>Los benchmarks:</strong> las cifras son mediciones documentadas por campaña; nadie puede comprar un resultado mejor.</li>
+          <li><strong>El catálogo:</strong> una ficha existe porque el componente existe y está verificado, tenga o no oferta afiliada.</li>
+        </ul>
+        <h2>Precios y ofertas</h2>
+        <p>Los precios proceden de los feeds autorizados de cada tienda, se refrescan periódicamente y muestran su fecha de comprobación y el envío aparte cuando la tienda lo declara. En Amazon no mostramos precios, stock ni disponibilidad: solo el enlace, porque así lo exigen sus normas para afiliados. El precio definitivo es siempre el de la tienda al pagar.</p>
+        <h2>Publicidad</h2>
+        <p>Los anuncios de Google AdSense se muestran según tu consentimiento de cookies, que puedes cambiar en «Privacidad y cookies» en el pie de página. La publicidad está separada del contenido editorial: un anuncio no es una recomendación de PiezaClave y no influye en guías, comparativas ni en el orden de ofertas.</p>
+        <h2>Tu compra es con la tienda</h2>
+        <p>Aunque llegues desde PiezaClave, compras a la tienda: ella cobra, envía y responde de devoluciones y garantía. Si algo va mal con un pedido, reclama a la tienda con tu número de pedido; nosotros no tenemos acceso a tus datos de compra ni de pago.</p>
+        <p>Si crees que una oferta, una guía o una recomendación no cumple lo que aquí prometemos, escríbenos desde <a href="/contacto/">contacto</a>.</p>`,
+  },
+  {
+    slug: 'cookies',
+    name: 'Cookies',
+    title: 'Cookies | PiezaClave',
+    description: 'Qué cookies y almacenamiento local usa PiezaClave, para qué, y cómo cambiar o retirar tu consentimiento.',
+    body: `
+        <p>Esta página resume las cookies y el almacenamiento local de <strong>piezaclavepc.es</strong>. El detalle completo del tratamiento de datos está en la <a href="/privacidad/">política de privacidad</a>.</p>
+        <h2>Técnico y necesario</h2>
+        <p>Tu elección de consentimiento, tu montaje en curso, los montajes guardados, tu presupuesto personal y tus preferencias de vista se guardan en el almacenamiento local de tu navegador. Es imprescindible para que el configurador recuerde tu trabajo, no se envía a un servidor nuestro y no requiere consentimiento. Si borras los datos del sitio en tu navegador, perderás el montaje guardado.</p>
+        <h2>Medición</h2>
+        <p>Google Analytics 4, cargado mediante Google Tag Manager, usa las cookies propias <code>_ga</code> y <code>_ga_&lt;identificador&gt;</code> para distinguir navegadores y conservar el estado de la sesión. Su caducidad por defecto es de dos años, aunque el navegador puede acortarla. Solo se activan si aceptas la medición en el aviso de consentimiento; por defecto están denegadas. Con ese mismo consentimiento guardamos en el almacenamiento de sesión de la pestaña los parámetros UTM de llegada y una marca de inicio de sesión, que desaparecen al cerrar la pestaña.</p>
+        <h2>Publicidad</h2>
+        <p>Google AdSense y sus socios pueden usar cookies e identificadores —por ejemplo <code>__gads</code> y <code>__gpi</code> en este dominio e <code>IDE</code> desde doubleclick.net, con una duración máxima habitual de 13 meses— para mostrar anuncios personalizados o no personalizados, limitar su frecuencia y medir su rendimiento. La publicidad personalizada solo se activa con tu consentimiento; sin él pueden mostrarse anuncios no personalizados con identificadores limitados. Google mantiene la lista vigente en <a href="https://business.safety.google/adscookies/" rel="noopener noreferrer">business.safety.google/adscookies</a>.</p>
+        <h2>Afiliación</h2>
+        <p>Al pulsar un enlace de afiliado, la red o la tienda de destino puede instalar sus propias cookies para atribuir la compra y calcular la comisión, según sus propias políticas. Esas cookies las gestiona la tienda, no PiezaClave, como explica la página de <a href="/afiliacion/">afiliación y transparencia</a>.</p>
+        <h2>Cambiar tu elección</h2>
+        <p>Puedes cambiar o retirar tu consentimiento en cualquier momento desde «Privacidad y cookies» en el pie de página, o con este botón: <button type="button" class="consent-reopen" data-consent-reopen>Privacidad y cookies</button>. También puedes borrar o bloquear cookies y almacenamiento local desde los ajustes de tu navegador; el configurador seguirá funcionando.</p>`,
+  },
+];
+
+export function trustPage(page, version) {
+  const path = '/' + page.slug + '/';
+  const updatedVisible = trustUpdatedOn.split('-').reverse().join('/');
+  const jsonLd = [
+    {
+      '@context': 'https://schema.org',
+      '@type': page.slug === 'contacto' ? 'ContactPage' : page.slug === 'sobre-nosotros' ? 'AboutPage' : 'WebPage',
+      '@id': site + path,
+      name: page.name,
+      description: page.description,
+      url: site + path,
+      inLanguage: 'es-ES',
+      dateModified: trustUpdatedOn,
+      isPartOf: {'@id': websiteId},
+    },
+    breadcrumbLd([['Inicio', '/'], [page.name, path]]),
+  ];
+  return head({title: page.title, description: page.description, path, jsonLd, version, pageContext: {page_type: page.slug}}) + `    <main class="static-page" id="contenido" tabindex="-1">
+      ${breadcrumbHtml([['Inicio', '/'], [page.name]])}
+      <h1>${esc(page.name)}</h1>
+      <section class="static-editorial">
+        <p>Última actualización: ${updatedVisible}.</p>${page.body}
+      </section>
+    </main>
+` + foot(version);
+}
+
+export const bottleneckPath = '/cuello-de-botella/';
+const bottleneckUpdatedOn = '2026-12-30';
+
+// Lo que necesita la calculadora va en la propia página: solo las pruebas de
+// los juegos medidos con procesador y gráfica.
+export function bottleneckPageData(parts = realProducts) {
+  const models = gpuModels(),
+    cpus = testedProcessors(parts, cpuCatalog, twin).sort((a, b) => a.name.localeCompare(b.name, 'es', {numeric: true}));
+  return {
+    ...bottleneckData({cpuCatalog, games, labs, cpus, gpus: models}),
+    cpus,
+    gpus: Object.fromEntries(models.sort((a, b) => a.localeCompare(b, 'es', {numeric: true})).map((model) => [model, gpuCardSpecs(model).id])),
+    gpuParts: Object.fromEntries(parts.filter((part) => part.type === 'gpu').map((part) => [part.id, gpuModelForPart(part)]).filter(([, model]) => model)),
+  };
+}
+
+export function bottleneckPage(version, {parts = realProducts} = {}) {
+  const path = bottleneckPath;
+  const title = 'Calculadora de cuello de botella CPU y GPU | PiezaClave';
+  const description = metaDescription('Consulta FPS medidos de combinaciones CPU y GPU y compara referencias a 1080p, 1440p y 4K; distingue medición directa de estimación.');
+  const data = bottleneckPageData(parts);
+  const faq = [
+    ['¿Qué es un cuello de botella?', 'Una pieza que impide que otra rinda lo que puede. En juegos, lo habitual es que mande la gráfica. El problema es que el procesador la frene, o que la gráfica se quede muy corta para el resto del equipo.'],
+    ['¿Por qué no dais un porcentaje?', 'El límite cambia con el juego, la resolución y los ajustes, así que una cifra única no describe tu PC. Enseñamos los FPS medidos de cada juego para que veas cuándo importa.'],
+    ['¿Cómo se calcula?', 'Si existe medición conjunta, la mostramos sin afirmar qué pieza limita. En otras pruebas, comparamos referencias; solo votan las que comparten resolución, escena, ajustes y estado RT documentado. Diferencias inferiores al 15 % se consideran próximas. No es una medición de tu equipo.'],
+    ['¿Por qué falta mi resolución o mi pieza?', 'Si faltan pruebas comparables, mostramos referencias con sus condiciones sin indicar un límite. Se necesitan al menos tres comparaciones comparables para una estimación.'],
+  ];
+  const jsonLd = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      '@id': site + path,
+      name: title.replace(' | PiezaClave', ''),
+      description,
+      url: site + path,
+      inLanguage: 'es-ES',
+      isPartOf: {'@id': websiteId},
+    },
+    breadcrumbLd([['Inicio', '/'], ['Cuello de botella', path]]),
+  ];
+  const options = (rows) => rows.map(([value, label]) => `<option value="${esc(value)}">${esc(label)}</option>`).join('');
+  return head({title, description, path, jsonLd, version, pageContext: {page_type: 'bottleneck'}, stylesheet: '/bottleneck.css'}) + `    <main class="static-page" id="contenido" tabindex="-1">
+      ${breadcrumbHtml([['Inicio', '/'], ['Cuello de botella']])}
+      <h1>Calculadora de cuello de botella</h1>
+      <p class="static-summary">Elige tu gráfica y tu procesador: consulta mediciones directas o referencias de pruebas distintas. Solo se indica un posible límite si hay evidencia suficiente.</p>
+      <form class="bottleneck-form" onsubmit="return false">
+        <label>Tarjeta gráfica
+          <select id="bottleneck-gpu" disabled><option value="">Elige tu gráfica</option>${options(Object.keys(data.gpus).map((model) => [model, model]))}</select>
+        </label>
+        <label>Procesador
+          <select id="bottleneck-cpu" disabled><option value="">Elige tu procesador</option>${options(data.cpus.map((cpu) => [cpu.id, cpu.name]))}</select>
+        </label>
+        <fieldset>
+          <legend>Resolución</legend>
+${resolutions.map((resolution) => `          <label><input type="radio" name="bottleneck-resolution" value="${resolution}"${resolution === '1440p' ? ' checked' : ''} disabled> ${resolution}</label>`).join('\n')}
+        </fieldset>
+      </form>
+      <noscript><p>La calculadora necesita JavaScript.</p></noscript>
+      <div id="bottleneck-result" aria-live="polite"></div>
+      <section class="static-editorial">
+        <h2>Cómo leer el resultado</h2>
+${faq.map(([question, answer]) => `        <h3>${esc(question)}</h3>\n        <p>${esc(answer)}</p>`).join('\n')}
+        <p>Los FPS son de las pruebas enlazadas en cada juego, con sus ajustes y su equipo: en tu PC pueden variar. Consulta también los <a href="/#gaming">benchmarks de gaming</a> y las <a href="/comparativas/">comparativas de gráficas</a>.</p>
+      </section>
+      <script type="application/json" id="bottleneck-data">${JSON.stringify(data).replaceAll('<', '\\u003c')}</script>
+      <script type="module" src="/bottleneck-page.js?v=${version}"></script>
+    </main>
+` + foot(version);
+}
+
 // Solo entran en el sitemap URLs canónicas e indexables: sin query, hash,
 // rutas heredadas que redirigen ni duplicados.
 export function isIndexableSitemapUrl(loc) {
@@ -3616,7 +3896,9 @@ export function sitemapXml(products, today) {
     ...usageGuides.map((guide) => [site + guidePath(guide), guidesUpdatedOn, '0.9']),
     [site + '/comparativas/', guidesUpdatedOn, '0.9'],
     ...gpuComparisons.map((comparison) => [site + comparisonPath(comparison), guidesUpdatedOn, '0.9']),
+    [site + bottleneckPath, bottleneckUpdatedOn, '0.9'],
     [site + '/privacidad/', privacyUpdatedOn, '0.3'],
+    ...trustPages.map((page) => [site + '/' + page.slug + '/', trustUpdatedOn, '0.3']),
     ...products.map((part) => [site + partPath(part), realCheckedOn, '0.6', part]),
   ];
   const seen = new Set();
@@ -3819,7 +4101,8 @@ export async function generateStatic({outDir, products = realProducts, today, ve
       throw Error('Categoría sin página estática para ' + part.id + ': ' + part.type);
     }
   }
-  for (const alert of guidePriceAlerts({products, prices, now})) warn(alert);
+  const priceInput = {products, prices, now};
+  for (const alert of [...guidePriceAlerts(priceInput), ...examplePriceAlerts(priceInput)]) warn(alert);
   const duplicatedTitles = duplicatedTitleIds(products);
   const relatedMap = relatedByPartId(products);
   const rowsById = prices === publishedPrices ? pricesByProduct : Map.groupBy(prices, (row) => row.productId);
@@ -3895,11 +4178,23 @@ export async function generateStatic({outDir, products = realProducts, today, ve
     await writeFile(new URL('index.html', comparisonDir), comparisonPage(comparison, products, version, {prices, now}));
     pages++;
   }
+  const bottleneckDir = new URL('cuello-de-botella/', outDir);
+  await rm(bottleneckDir, {recursive: true, force: true});
+  await mkdir(bottleneckDir, {recursive: true});
+  await writeFile(new URL('index.html', bottleneckDir), bottleneckPage(version, {parts: products}));
+  pages++;
   const privacyDir = new URL('privacidad/', outDir);
   await rm(privacyDir, {recursive: true, force: true});
   await mkdir(privacyDir, {recursive: true});
   await writeFile(new URL('index.html', privacyDir), privacyPage(version));
   pages++;
+  for (const page of trustPages) {
+    const dir = new URL(page.slug + '/', outDir);
+    await rm(dir, {recursive: true, force: true});
+    await mkdir(dir, {recursive: true});
+    await writeFile(new URL('index.html', dir), trustPage(page, version));
+    pages++;
+  }
   await writeFile(new URL('buscador.json', outDir), JSON.stringify(searchIndex(products, {
     nameOf: (part) => partDisplayName(part, duplicatedTitles.has(part.id)),
     offerOf: (part) => bestOfferOf(part, prices, now),

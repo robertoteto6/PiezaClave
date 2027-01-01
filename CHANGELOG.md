@@ -3,6 +3,20 @@
 ## Sin publicar
 
 - Teclado y lectores de pantalla: si los precios tardaban en llegar, el foco de «Tus piezas» se perdía al actualizarse la lista. Ahora se mantiene en el mismo botón.
+- Calculadora de cuello de botella en `/cuello-de-botella/`: con tu gráfica y tu procesador dice cuál pone el límite, juego por juego y con los FPS medidos, y enlaza las mejoras con precio. La portada avisa junto a los FPS cuando lo que has elegido tiene cuello de botella.
+- Si algún archivo de la web no llega y el configurador no arranca, ahora lo dice y ofrece «Recargar». Antes se quedaba en «Total: calculando…» con los botones sin responder.
+- Lectores de pantalla: cada casilla de «Mi PC» dice también su precio y tienda, y los buscadores ya no declaran un estado que un cuadro de búsqueda no admite.
+- Montaje a medias: «En la caja» y «Consumo jugando» dicen «Faltan piezas» o «Elige la caja» en lugar de «Falta una medida» y «Sin dato» en color de aviso.
+- Móvil: al cambiar una pieza, la lista de opciones llega hasta abajo de la pantalla.
+- Guías, categorías y comparativas: una foto que no carga deja «Sin foto» en lugar del texto alternativo sobre una caja blanca.
+- Presupuesto: si la gráfica que sale no llega a 60 FPS en todos los juegos probados, ya no pone «Para jugar a 1080p», sino «Gráfica justa para 1080p» con el aviso. Con menos de ocho juegos medidos y todos por encima de 60 FPS dice «Para empezar».
+- Buscador: «gráfica barata para 1080p» incluye las que sirven para empezar (RTX 3050, RTX 3060, RX 7600…), que antes quedaban fuera por tener pocos juegos medidos.
+- Guías por presupuesto y por uso: cuando una pieza recomendada no tiene oferta, el total usa una parecida compatible, lo dice junto al importe y «Usar este PC» carga esas mismas piezas.
+- Portada: «Jugar en 1440p» pasa a RX 9070 XT, Ryzen 5 7600X y 16 GB de RAM. Con los precios del 29 de diciembre cuesta 407 € menos (2.117 € en lugar de 2.524) y rinde más en las pruebas (152 FPS en Battlefield 6 en lugar de 124).
+- Guías: la «Alternativa» de cada pieza se lee a todo el ancho. Salía estrujada en la rejilla de las piezas parecidas.
+- Portada: los ejemplos «Jugar en 1440p» (Ryzen 7 9700X) y «Un PC pequeño» (Gigabyte B550M GAMING X WIFI6) cambian una pieza sin oferta por otra con ella, y vuelven a enseñar su total. Si una pieza de «Mi PC» no tiene oferta, su casilla dice «Sin oferta ahora».
+- Mejorar mi PC: reconoce más formas de escribir tu PC («ryzen 3600», «nvidia 1060 6gb») y, si no entiende lo escrito, pide elegirlo de la lista en lugar de callarse.
+- La web descarga menos al abrirse: el fichero de precios ocupa la mitad en el teléfono (de 2,2 a 1,1 MB con las ofertas del 28 de diciembre) y algo menos en la descarga. Las ofertas son las mismas.
 - Móvil: en las fichas salen nombre y datos clave, la foto con las miniaturas al lado y, debajo, precio y «Comprar» en la misma fila. La cabecera de fichas, categorías y guías ocupa dos filas en lugar de tres, y el aviso de cookies es más bajo.
 - Precios: el buscador y las fichas enseñan cada pieza sin envío y el envío al lado, igual que «Mi PC». Las ofertas se siguen ordenando por coste total.
 - Catálogo: al volver con Atrás desde una ficha sigue abierto, con sus filtros, en la misma página y a la misma altura. Antes se cerraba y volvía a la primera página.

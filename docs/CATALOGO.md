@@ -4,6 +4,34 @@ Consulta [la cobertura por marcas y años](COBERTURA-CATALOGO.md) para el invent
 
 Primera revisión: **3 de diciembre de 2026**. Las fichas describen modelos existentes, no disponibilidad comercial. Las ofertas de tienda se guardan aparte, en `public/price-data.js`, y se vinculan a la ficha por referencia exacta (ver [el piloto de precios](PILOTO-PRECIOS.md) y [PERMISOS.md](PERMISOS.md)).
 
+## Complementos de especificaciones
+
+Las especificaciones investigadas después de dar de alta las fichas viven en
+`data/spec-overlays/`. Esas fuentes guardan todos los campos, pero no se
+publican. `scripts/catalog-spec-overlays.mjs` genera a partir de ellas
+`public/catalog-spec-overlays.js` solo con los campos que la web muestra o
+comprueba (`servedKeys`), unos 43 kB sin comprimir. El catálogo inicial lo
+importa al arrancar, así que las fichas base y las diferidas reciben los
+mismos datos y abrir una categoría no descarga nada más.
+
+Se conservan los valores explícitos de las fichas, incluso `false`, `0` y
+`null`; solo se rellenan los ausentes (`undefined`). Las claves con prefijo
+`__` se aplican a la ficha, no a `spec`. Si dos fuentes aportan un campo,
+gana la que va después en `sources`.
+
+Para añadir una fuente, guárdala en `data/spec-overlays/`, apúntala en
+`sources` y regenera. Para mostrar o comprobar un campo nuevo, añádelo a
+`servedKeys` y regenera:
+
+```bash
+node scripts/catalog-spec-overlays.mjs --write
+```
+
+`npm run check` comprueba que el módulo publicado esté al día, y
+`test/catalog-spec-overlays.test.js` falla si la aplicación lee un campo que
+no se envía. Eso no demuestra la exactitud factual de los valores ni la
+compatibilidad física.
+
 ## Copiar o descargar la lista de piezas
 
 La lista en texto reúne referencias exactas, fichas oficiales, avisos, holguras y el enlace oficial de CPU y BIOS cuando está disponible. Sirve para enviar el resumen sin entregar el enlace editable del montaje. No incorpora precios, stock ni montajes guardados.

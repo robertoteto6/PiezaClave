@@ -3,21 +3,26 @@ import {readFile,stat} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {brotliCompressSync,gzipSync,constants} from 'node:zlib';
 import {fileURLToPath} from 'node:url';
+import {icons} from './scripts/favicon.mjs';
 const resources = new Map([
+  ['/manifest.webmanifest',['manifest.webmanifest','application/manifest+json']],
+  ['/icon-512.png',['icon-512.png','image/png']],
+  ['/pwa.js',['pwa.js','text/javascript']], ['/sw.js',['sw.js','text/javascript']],
   ['/logo-fondo.svg',['logo-fondo.svg','image/svg+xml']], ['/torre.webp',['torre.webp','image/webp']], ['/torre-tematica.svg',['torre-tematica.svg','image/svg+xml']], ['/piezas.webp',['piezas.webp','image/webp']], ['/piezas-movil.webp',['piezas-movil.webp','image/webp']], ['/torre-movil.webp',['torre-movil.webp','image/webp']],
   ['/manrope.woff2',['manrope.woff2','font/woff2']], ['/manrope-OFL.txt',['manrope-OFL.txt','text/plain']],
   ['/', ['index.html','text/html']], ['/style.css',['style.css','text/css']],
   ['/static.css',['static.css','text/css']],
+  ['/bottleneck.css',['bottleneck.css','text/css']],
   ['/robots.txt',['robots.txt','text/plain']], ['/ads.txt',['ads.txt','text/plain']], ['/sitemap.xml',['sitemap.xml','application/xml']], ['/buscador.json',['buscador.json','application/json']],
   ['/favicon.svg',['favicon.svg','image/svg+xml']], ['/logo.svg',['logo.svg','image/svg+xml']],
   ['/logo-wordmark.svg',['logo-wordmark.svg','image/svg+xml']], ['/og-piezaclave.svg',['og-piezaclave.svg','image/svg+xml']], ['/og-piezaclave.png',['og-piezaclave.png','image/png']], ['/favicon.ico',['favicon.ico','image/x-icon']],
   ['/og-image.png',['og-image.png','image/png']], ['/apple-touch-icon.png',['apple-touch-icon.png','image/png']], ['/favicon.png',['favicon.png','image/png']],
   ['/404.html',['404.html','text/html']],
-  ...['app','analytics','gaming','gaming-view','gaming-data','gaming-campaigns','cpu-gaming','change-trial','personal-budget','budget-view','builder-common','price-view','price-data','dom-utils','upgrade-view','real-photo-view','photo-framing','photo-viewer','photo-covers','real-price-view','quick-search-view','shopping-list-view','conflict-fix','guided-build','bought-parts','priced-alternatives','total-bar','modal-back','fit-for','output-actions','build-text','gpu-models','gpu-summary-data','part-facts','play-view','saved-builds-view','comparison-view','catalog-cards-view','build-summary-view','presets-view','example-builds','budget-proposal','gaming-proposal','price-delta','upgrade-easy','performance-compare','compare-summary','static-page','assembly-guide','share-view','shared-build-view','fit-summary','games-view','search-intent','search-help','build-file-view','build-difference','tab-sync','build-name','budget-start-view','replacement-view','catalog-filters-view','card-focus','real-catalog','real-catalog-core','real-cpu-data','real-gpu-data','real-board-data','real-ram-data','real-ssd-data','real-psu-data','real-case-data','real-cooler-data','real-image-data','real-image-cpu-data','real-image-gpu-data','real-image-board-data','real-image-ram-data','real-image-ssd-data','real-image-psu-data','real-image-case-data','real-image-cooler-data'].map(name=>['/'+name+'.js',[name+'.js','text/javascript']])
+  ...['app','analytics','gaming','gaming-view','gaming-data','gaming-campaigns','benchmark-rt','benchmark-identity','cpu-gaming','cpu-gaming-data','change-trial','personal-budget','budget-view','builder-common','price-view','price-data','dom-utils','upgrade-view','real-photo-view','photo-framing','photo-viewer','photo-covers','real-price-view','quick-search-view','shopping-list-view','conflict-fix','guided-build','bought-parts','priced-alternatives','total-bar','modal-back','fit-for','output-actions','build-text','gpu-models','gpu-summary-data','part-facts','play-view','saved-builds-view','comparison-view','catalog-cards-view','build-summary-view','presets-view','example-builds','budget-proposal','gaming-proposal','price-delta','upgrade-easy','performance-compare','bottleneck','bottleneck-page','compare-summary','static-page','assembly-guide','share-view','shared-build-view','fit-summary','games-view','search-intent','search-help','build-file-view','build-difference','tab-sync','build-name','budget-start-view','replacement-view','catalog-filters-view','card-focus','real-catalog','real-catalog-core','cover-parts','catalog-spec-overlays','real-cpu-data','real-gpu-data','real-board-data','real-ram-data','real-ssd-data','real-psu-data','real-case-data','real-cooler-data','real-image-data','real-image-cpu-data','real-image-gpu-data','real-image-board-data','real-image-ram-data','real-image-ssd-data','real-image-psu-data','real-image-case-data','real-image-cooler-data'].map(name=>['/'+name+'.js',[name+'.js','text/javascript']])
 ]);
 // Páginas estáticas generadas por scripts/generate-static.mjs: se sirven
 // desde public/ cuando existen (en producción las genera el build).
-const staticPage=/^\/(procesadores|tarjetas-graficas|placas-base|memoria-ram|almacenamiento|fuentes-de-alimentacion|cajas|disipadores|guias|comparativas|privacidad)(?:\/[a-z0-9-]+)?\/$/;
+const staticPage=/^\/(procesadores|tarjetas-graficas|placas-base|memoria-ram|almacenamiento|fuentes-de-alimentacion|cajas|disipadores|cuello-de-botella|guias|comparativas|privacidad|sobre-nosotros|contacto|aviso-legal|afiliacion|cookies)(?:\/[a-z0-9-]+)?\/$/;
 
 const cacheControlFor=type=>!/^(?:image|font)\//.test(type)
   ?'public, max-age=0, must-revalidate'
@@ -27,10 +32,12 @@ const fileCache=new Map();
 
 async function loadPublic(file){
   const url=new URL('./public/'+file,import.meta.url);
-  const info=await stat(url);
+  // npm start también sirve los iconos en un checkout sin build de Pages.
+  const icon=icons.get(file);
+  const info=icon?{mtimeMs:0,size:icon.length}:await stat(url);
   const cached=fileCache.get(file);
   if(cached&&cached.mtimeMs===info.mtimeMs&&cached.size===info.size)return cached;
-  const body=await readFile(url);
+  const body=icon??await readFile(url);
   const entry={
     body,mtimeMs:info.mtimeMs,size:info.size,
     etag:'"'+createHash('sha1').update(body).digest('base64url')+'"',

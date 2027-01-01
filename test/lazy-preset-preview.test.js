@@ -51,8 +51,8 @@ test('la vista previa 4K carga los bloques que faltan sin cambiar el montaje y a
   assert.equal(apply.getAttribute('aria-busy'),'true');
   assert.equal(preview.querySelectorAll('#real-preset-preview-parts li').length,0);
   assert.deepEqual(models(),before);
-  await waitFor(()=>count.textContent==='Cambiarían 5 de 8 piezas.'&&!apply.disabled&&!apply.hasAttribute('aria-busy'));
-  assert.equal(preview.querySelectorAll('#real-preset-preview-parts li').length,5);
+  await waitFor(()=>count.textContent==='Cambiarían 6 de 8 piezas.'&&!apply.disabled&&!apply.hasAttribute('aria-busy'));
+  assert.equal(preview.querySelectorAll('#real-preset-preview-parts li').length,6);
   assert.equal(preview.querySelector('#real-preset-preview-checks').hidden,true);
   assert.deepEqual(models(),before);
   for(const type of ['cpu','gpu','board','ssd','psu'])assert.equal(core.isChunkLoaded(type),true,type+' cargado');

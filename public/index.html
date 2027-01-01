@@ -37,6 +37,14 @@
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <!-- PWA -->
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="PiezaClave">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <script defer src="/pwa.js?v=3.49"></script>
+  <!-- /PWA -->
   <title>Configurador de PC gaming y comparador de piezas | PiezaClave</title>
   <script type="application/ld+json">
 {
@@ -101,6 +109,8 @@
   <link rel="modulepreload" href="/bought-parts.js?v=3.49">
   <link rel="modulepreload" href="/real-catalog-core.js?v=3.49" fetchpriority="high">
   <link rel="modulepreload" href="/builder-common.js?v=3.49">
+  <link rel="modulepreload" href="/cover-parts.js?v=3.49">
+  <link rel="modulepreload" href="/catalog-spec-overlays.js?v=3.49">
   <link rel="modulepreload" href="/personal-budget.js?v=3.49">
   <link rel="modulepreload" href="/budget-view.js?v=3.49">
   <link rel="modulepreload" href="/price-view.js?v=3.49">
@@ -119,7 +129,7 @@
         <img class="brand-mark" src="/logo.svg?v=real3" alt="PiezaClave" width="52" height="52">
         <img class="brand-wordmark" src="/logo-wordmark.svg?v=real3" alt="PIEZACLAVE · piezaclavepc.es" width="230" height="53">
       </a>
-      <nav class="site-links" aria-label="Guías y comparativas"><a href="/guias/">Guías</a><a href="/comparativas/">Comparativas</a></nav>
+      <nav class="site-links" aria-label="Guías y comparativas"><a href="/guias/">Guías</a><a href="/comparativas/">Comparativas</a><a href="/cuello-de-botella/">Cuello de botella</a></nav>
       <div class="real-quick-search home-header-search" id="real-quick-search" role="search" aria-label="Buscador de componentes">
         <label for="real-quick-search-input" class="visually-hidden">Buscar cualquier componente por modelo o referencia</label>
         <div class="real-quick-search-field">
@@ -128,13 +138,20 @@
             <span class="real-quick-chip-label" id="real-quick-filter-label"></span>
             <button type="button" class="real-quick-chip-clear" id="real-quick-filter-clear" aria-label="Quitar filtro de componente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
           </span>
-          <input id="real-quick-search-input" type="search" autocomplete="off" placeholder="Busca piezas, p. ej. RTX 5070" aria-controls="real-quick-search-results" aria-expanded="false">
+          <input id="real-quick-search-input" type="search" autocomplete="off" placeholder="Busca piezas, p. ej. RTX 5070" aria-controls="real-quick-search-results">
         </div>
         <p class="visually-hidden" id="real-quick-search-status" role="status"></p>
         <div class="real-quick-results" id="real-quick-search-results" hidden></div>
       </div>
     </header>
     <main>
+      <div class="load-error" id="load-error" role="alert" hidden>
+        <p><strong>El configurador no ha cargado.</strong> <span>Comprueba tu conexión y recarga la página.</span></p>
+        <button type="button" class="button" onclick="location.reload()">Recargar</button>
+      </div>
+      <!-- app.js deja la marca al terminar. Los módulos se ejecutan antes de DOMContentLoaded:
+           si no está, alguno no ha llegado o ha fallado. -->
+      <script>document.addEventListener('DOMContentLoaded',function(){if(document.documentElement.dataset.appReady)return;document.getElementById('load-error').hidden=false;document.getElementById('real-build-price').textContent='Total no disponible.'});</script>
       <section class="premade real-workspace is-catalog-collapsed" id="real-workspace" aria-labelledby="real-title">
         <div class="real-builder" id="real-builder" aria-labelledby="real-builder-title" tabindex="-1">
           <div class="real-builder-head">
@@ -305,9 +322,9 @@
                       <button type="button" class="game-chip" data-card-res="4K" aria-pressed="false">4K</button>
                     </div>
                     <div class="game-chip-group" role="group" aria-label="Ray Tracing en resumen de GPU">
-                      <button type="button" class="game-chip" data-card-rt="all" aria-pressed="true">Con o sin RT</button>
-                      <button type="button" class="game-chip" data-card-rt="off" aria-pressed="false">Sin RT</button>
-                      <button type="button" class="game-chip" data-card-rt="on" aria-pressed="false">Con RT</button>
+                      <button type="button" class="game-chip" data-card-rt="all" aria-pressed="true">Todos</button>
+                      <button type="button" class="game-chip" data-card-rt="off" aria-pressed="false">Sin RT (HW)</button>
+                      <button type="button" class="game-chip" data-card-rt="on" aria-pressed="false">Con RT (HW)</button>
                     </div>
                     <button type="button" class="game-chip" id="card-recent" aria-pressed="false">Recientes (2025–2026)</button>
                     <button type="button" class="game-chip game-chip-clear" id="card-filters-clear" hidden>Limpiar filtros</button>
@@ -351,9 +368,9 @@
                       <button type="button" class="game-chip" data-game-res="4K" aria-pressed="false">4K</button>
                     </div>
                     <div class="game-chip-group" role="group" aria-label="Filtrar por Ray Tracing">
-                      <button type="button" class="game-chip" data-game-rt="all" aria-pressed="true">Con o sin RT</button>
-                      <button type="button" class="game-chip" data-game-rt="off" aria-pressed="false">Sin RT</button>
-                      <button type="button" class="game-chip" data-game-rt="on" aria-pressed="false">Con RT</button>
+                      <button type="button" class="game-chip" data-game-rt="all" aria-pressed="true">Todos</button>
+                      <button type="button" class="game-chip" data-game-rt="off" aria-pressed="false">Sin RT (HW)</button>
+                      <button type="button" class="game-chip" data-game-rt="on" aria-pressed="false">Con RT (HW)</button>
                     </div>
                     <button type="button" class="game-chip" id="game-recent" aria-pressed="false">Recientes (2025–2026)</button>
                     <button type="button" class="game-chip game-chip-mine" id="game-my-gpu" aria-pressed="false" hidden>Con mi GPU</button>
@@ -945,6 +962,7 @@
             </div>
             <div class="conflict-fix" data-conflict-fix hidden></div>
             <section class="real-checks" id="real-checks" aria-label="Resultado de la revisión"></section>
+            <a class="button muted real-bottleneck-link" id="real-bottleneck-link" href="/cuello-de-botella/">¿Cuello de botella? Calcúlalo con FPS medidos</a>
             <details class="real-summary-panel" id="real-summary-panel">
               <summary id="real-summary-title" class="real-disclosure-toggle"><svg class="real-disclosure-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span class="real-disclosure-copy"><span>Tus piezas</span></span><svg class="real-disclosure-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary>
               <div class="real-summary-tools" id="real-summary-tools">
@@ -1175,8 +1193,8 @@
         <button type="button" class="button muted dc-modal-close" id="dc-modal-close">Cerrar ✕</button>
       </div>
     </main>
-    <nav class="category-nav" aria-label="Categorías, guías, comparativas y benchmarks del catálogo"><ul><li><a href="/procesadores/">Procesadores</a></li><li><a href="/tarjetas-graficas/">Tarjetas gráficas</a></li><li><a href="/placas-base/">Placas base</a></li><li><a href="/memoria-ram/">Memoria RAM</a></li><li><a href="/almacenamiento/">Almacenamiento SSD</a></li><li><a href="/fuentes-de-alimentacion/">Fuentes de alimentación</a></li><li><a href="/cajas/">Cajas</a></li><li><a href="/disipadores/">Refrigeración</a></li><li><a href="/guias/">Guías de montaje</a></li><li><a href="/comparativas/">Comparativas</a></li><li><a href="#gaming">Benchmarks de gaming</a></li></ul></nav>
-    <footer><span class="footer-brand"><img src="/logo.svg?v=real3" alt="PiezaClave" width="34" height="34"><img class="footer-wordmark" src="/logo-wordmark.svg?v=real3" alt="PIEZACLAVE · piezaclavepc.es" width="170" height="39"></span><span>v3.49 · Catálogo y comparación de precios</span><a class="consent-reopen" href="/privacidad/">Política de privacidad</a><button type="button" class="consent-reopen" data-consent-reopen>Privacidad y cookies</button><span class="affiliate-disclosure">En calidad de Afiliado de Amazon, obtengo ingresos por las compras adscritas que cumplen los requisitos aplicables. PiezaClave participa en el Programa de Afiliados de Amazon EU (Amazon.es) y colabora con programas de afiliación como TradeDoubler (PCBox, Beep y MediaMarkt), Propelbon (Neobyte) y otras tiendas del comparador. Los enlaces «Ver en Amazon» y los marcados como «Enlace de afiliado» son enlaces de afiliado: si compras a través de ellos, PiezaClave puede recibir una comisión sin coste adicional para ti.</span><span class="image-credit">Imágenes de producto: Icecat. Database Right data-sheet 2026 Icecat. All rights reserved. Fotos de tienda procedentes del feed de afiliación, enlazadas a la oferta.</span></footer>
+    <nav class="category-nav" aria-label="Categorías, guías, comparativas y benchmarks del catálogo"><ul><li><a href="/procesadores/">Procesadores</a></li><li><a href="/tarjetas-graficas/">Tarjetas gráficas</a></li><li><a href="/placas-base/">Placas base</a></li><li><a href="/memoria-ram/">Memoria RAM</a></li><li><a href="/almacenamiento/">Almacenamiento SSD</a></li><li><a href="/fuentes-de-alimentacion/">Fuentes de alimentación</a></li><li><a href="/cajas/">Cajas</a></li><li><a href="/disipadores/">Refrigeración</a></li><li><a href="/guias/">Guías de montaje</a></li><li><a href="/comparativas/">Comparativas</a></li><li><a href="/cuello-de-botella/">Cuello de botella</a></li><li><a href="#gaming">Benchmarks de gaming</a></li></ul></nav>
+    <footer><span class="footer-brand"><img src="/logo.svg?v=real3" alt="PiezaClave" width="34" height="34"><img class="footer-wordmark" src="/logo-wordmark.svg?v=real3" alt="PIEZACLAVE · piezaclavepc.es" width="170" height="39"></span><span>v3.49 · Catálogo y comparación de precios</span><a class="consent-reopen" href="/sobre-nosotros/">Sobre PiezaClave</a><a class="consent-reopen" href="/contacto/">Contacto</a><a class="consent-reopen" href="/aviso-legal/">Aviso legal</a><a class="consent-reopen" href="/afiliacion/">Afiliación</a><a class="consent-reopen" href="/cookies/">Cookies</a><a class="consent-reopen" href="/privacidad/">Política de privacidad</a><button type="button" class="consent-reopen" data-consent-reopen>Privacidad y cookies</button><span class="affiliate-disclosure">En calidad de Afiliado de Amazon, obtengo ingresos por las compras adscritas que cumplen los requisitos aplicables. PiezaClave participa en el Programa de Afiliados de Amazon EU (Amazon.es) y colabora con programas de afiliación como TradeDoubler (PCBox, Beep y MediaMarkt), Propelbon (Neobyte) y otras tiendas del comparador. Los enlaces «Ver en Amazon» y los marcados como «Enlace de afiliado» son enlaces de afiliado: si compras a través de ellos, PiezaClave puede recibir una comisión sin coste adicional para ti.</span><span class="image-credit">Imágenes de producto: Icecat. Database Right data-sheet 2026 Icecat. All rights reserved. Fotos de tienda procedentes del feed de afiliación, enlazadas a la oferta.</span></footer>
   </div>
   <section class="consent-banner" id="consent-banner" role="region" aria-label="Aviso de consentimiento de cookies" hidden>
     <p>¿Nos dejas usar cookies para medir cómo se usa la web y mostrar anuncios personalizados? Puedes cambiarlo en «Privacidad y cookies».</p>

@@ -104,7 +104,7 @@ async function main(){
       const header=writePublic
         ?'// Ofertas vigentes generadas desde feeds validados el '+asOf+'. Confirmar precio y envío en tienda.'
         :'// Lote para revisión generado el '+asOf+': no publicar sin verificar permisos, enlaces y vigencia.';
-      const mod=snapshotModule(merged.rows,{header});
+      const mod=snapshotModule(merged.rows,{header,compact:writePublic});
       if(writePublic){
         await writePublicModule(mod);
         output='public/price-data.js';

@@ -79,7 +79,6 @@ export function createQuickSearch({
   function setOpen(open, next = false) {
     showingNext = next;
     quickResults.hidden = !open;
-    quickInput.setAttribute('aria-expanded', String(open));
   }
   const closeQuickSearch = () => {
     origin = null;
@@ -117,6 +116,9 @@ export function createQuickSearch({
     shown = 8;
     quickStatus.textContent = '';
     const touch = event?.pointerType === 'touch' || (tapped && event?.detail > 0 && event.currentTarget === tapped);
+    // Con el dedo no sale el teclado y la lista puede ser más alta. Se decide al abrir:
+    // si cambiara al mover el foco, los botones se desplazarían bajo el dedo.
+    quickBox.classList.toggle('is-tall', touch);
     setQuickFilter(type, {focus: !touch, scroll: true, open: true});
     if (touch) (quickResults.querySelector(sortedBy) ?? quickResults.querySelector('.real-quick-back'))?.focus({preventScroll: true});
   }
@@ -454,6 +456,8 @@ export function createQuickSearch({
     else if (quickInput.value.trim().length >= 2) prefetchCatalog();
     renderQuickSearch({forceOpen: Boolean(slotFilter)});
   });
+  // Al escribir sale el teclado: la lista vuelve a su altura normal.
+  quickInput.addEventListener('focus', () => quickBox.classList.remove('is-tall'));
   for (const ev of ['focus', 'click'])
     quickInput.addEventListener(ev, () => {
       if (quickResults.hidden && (slotFilter || quickInput.value.trim().length >= 2)) renderQuickSearch({forceOpen: true});

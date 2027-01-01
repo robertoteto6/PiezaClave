@@ -18,7 +18,8 @@ test('cada benchmark GPU declara su campaña y equipo documentado o ausente',()=
     for(const field of ['title','date','cpu','board','ram','drivers','os','metric'])
       assert.ok(typeof campaign[field]==='string'&&campaign[field].length>3,game.name+' '+field);
     const rows=benchmarkDocumentation(game,game.profiles[0]);
-    assert.equal(rows.length,14);
+    assert.equal(rows.length,15);
+    assert.ok(rows.find(([l])=>l==='Ray Tracing (hardware)')[1]);
     for(const [label,value] of rows){
       assert.ok(label);
       assert.ok(value===null||typeof value==='string');
@@ -82,7 +83,7 @@ test('cada comparativa CPU documenta campaña y métrica; Anno 117 se distingue'
 test('parcours ComputerBase 2026: campaña documentada, sin Arc Pro B70 ni cuelgues como rendimiento',()=>{
   const parcours=games.filter(g=>g.campaign==='cb-parcours-2026');
   assert.equal(parcours.length,23);
-  assert.equal(parcours.flatMap(g=>g.profiles).length,108);
+  assert.equal(parcours.flatMap(g=>g.profiles).length,109);
   assert.equal(parcours.flatMap(g=>g.profiles.flatMap(p=>p[2])).length,1329);
   const campaign=campaigns['cb-parcours-2026'];
   assert.match(campaign.date,/17 de julio de 2026/);
@@ -105,14 +106,15 @@ test('parcours ComputerBase 2026: campaña documentada, sin Arc Pro B70 ni cuelg
   for(const item of companionProfiles(alan,0))assert.equal(games[item.index].campaign,'cb-parcours-2026');
 });
 
-test('la métrica se define por campaña: parcours 2026 percentil 1, CB antiguo sin definir',()=>{
+test('la métrica se define por campaña: ComputerBase publica percentil 1 también en campañas antiguas',()=>{
   const parcours=games.find(g=>g.campaign==='cb-parcours-2026');
   assert.equal(metricInfo(parcours).lowLabel,'Percentil 1');
   assert.match(metricInfo(parcours).description,/percentil 1/);
   assert.doesNotMatch(metricInfo(parcours).description,/no define el percentil/);
   const fortnite=games.find(g=>g.campaign==='cb-fortnite-2024-04-19');
-  assert.equal(metricInfo(fortnite).lowLabel,'Percentil');
-  assert.match(metricInfo(fortnite).description,/no define el percentil/);
+  assert.equal(metricInfo(fortnite).lowLabel,'Percentil 1');
+  assert.match(metricInfo(fortnite).description,/percentil 1/);
+  for(const game of games.filter(g=>g.lab==='cb')) assert.equal(metricInfo(game).lowLabel,'Percentil 1');
   for(const game of games){
     assert.ok(metricInfo(game).lowLabel,game.name);
     assert.ok(metricInfo(game).description,game.name);
@@ -144,6 +146,8 @@ test('el reescalado mostrado es el del fabricante de la GPU elegida',()=>{
   assert.equal(qualityForModel(quality,'Arc B580'),'Muy alto · XeSS 2 Calidad');
   assert.equal(qualityForModel('Ultra · DLSS/FSR Calidad','RX 7800 XT'),'Ultra · FSR Calidad');
   assert.equal(qualityForModel('Alto · DLSS/TSR Calidad','Arc A750'),'Alto · TSR Calidad');
+  assert.equal(qualityForModel('Alto · DLSS/TSR Calidad','GTX 1660 Super'),'Alto · TSR Calidad');
+  assert.equal(qualityForModel('Medio · DLSS/TSR Calidad','GTX 1650 Super'),'Medio · TSR Calidad');
   assert.equal(qualityForModel('Alto · FSR nativo · DX12','RTX 4060'),'Alto · FSR nativo · DX12');
   // Ningún perfil real muestra métodos de otro fabricante tras adaptar.
   for(const game of games)for(const [,q,rows] of game.profiles)for(const [model] of rows){
@@ -151,6 +155,6 @@ test('el reescalado mostrado es el del fabricante de la GPU elegida',()=>{
     const shown=qualityForModel(q,model);
     if(model.startsWith('RTX'))assert.doesNotMatch(shown,/FSR|XeSS/,game.name+' '+model);
     if(model.startsWith('RX'))assert.doesNotMatch(shown,/DLSS|XeSS/,game.name+' '+model);
-    if(model.startsWith('Arc'))assert.doesNotMatch(shown,/DLSS/,game.name+' '+model);
+    if(model.startsWith('Arc')||model.startsWith('GTX'))assert.doesNotMatch(shown,/DLSS/,game.name+' '+model);
   }
 });

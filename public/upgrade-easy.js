@@ -5,7 +5,7 @@ import {parseEuros, platformsForGpu} from './budget-proposal.js?v=3.49';
 import {createGamingProposal} from './gaming-proposal.js?v=3.49';
 import {cpuGain} from './performance-compare.js?v=3.49';
 import {exampleFor} from './example-builds.js?v=3.49';
-import {parseGpuChip} from './gpu-models.js?v=3.49';
+import {parseGpuChip, parseGpuVram} from './gpu-models.js?v=3.49';
 import {readOwnPc, rememberOwnPc, ownSlots} from './bought-parts.js?v=3.49';
 import {gpuSummaryOf} from './part-facts.js?v=3.49';
 import {trackEvent} from './analytics.js?v=3.49';
@@ -76,7 +76,31 @@ export function findOption(text, options) {
     byChip = chip ? options.filter(({label}) => parseGpuChip(label) === chip) : [],
     word = options.filter(({label}) => plain(label.split(/[\s-]/).at(-1)) === wanted),
     list = byChip.length ? byChip : word.length ? word : options.filter(({label}) => plain(label).endsWith(wanted));
-  return list.length === 1 ? list[0] : (byChip.find(({label}) => plain(label).startsWith(wanted)) ?? null);
+  return list.length === 1 ? list[0] : (byChip.find(({label}) => plain(label).startsWith(wanted)) ?? findByWords(text, options));
+}
+const memory = /\b(\d{1,2})\s*gb?\b/g;
+// Sin la marca ni la memoria, y con «1060ti» separado.
+const words = text =>
+  text
+    .toLowerCase()
+    .replace(memory, ' ')
+    .replace(/(\d{3})(ti|super|xtx|xt|gre)\b/g, '$1 $2')
+    .split(/[^a-z0-9]+/)
+    .filter(word => word && !['nvidia', 'geforce', 'amd', 'radeon', 'intel'].includes(word));
+// Series y gamas que se pueden callar. «Ti» o «XT» no: son otra pieza.
+const family = /^(gtx|rtx|rx|arc|core|ryzen|i[3579]|[3579])$/;
+// «nvidia 1060 6gb» o «ryzen 3600»: cada palabra escrita está en el nombre.
+function findByWords(text, options) {
+  const wanted = words(text);
+  if (!wanted.some(word => /\d{3}/.test(word))) return null;
+  const matches = options.filter(({label}) => {
+    const own = words(label);
+    return wanted.every(word => own.includes(word)) && own.every(word => wanted.includes(word) || family.test(word));
+  });
+  // Si solo cambia la memoria, la que se ha dicho o la menor.
+  if (new Set(matches.map(({label}) => words(label).join(' '))).size !== 1) return null;
+  const size = [...text.toLowerCase().matchAll(memory)][0]?.[1];
+  return matches.find(({label}) => size && parseGpuVram(label) === Number(size)) ?? matches[0];
 }
 // Gráficas por chip y procesadores de sobremesa, para decir qué PC se tiene.
 export function ownedOptions(gaming) {
@@ -396,9 +420,12 @@ export async function createEasyUpgrade({partName, eur, getChosen, setSelection,
     owned = null,
     // Lo que se ha dicho aquí del PC propio, sin tocar el montaje.
     told = {},
-    oldChip = null;
+    oldChip = null,
+    // Las piezas vienen de un enlace: mandan sobre el montaje hasta aplicar o cerrar.
+    linked = false;
   // Un ejemplo de la portada no es el PC de nadie.
-  const known = () => ['cpu', 'gpu'].some(slot => realById.has(getChosen()[slot])) && !exampleFor(getChosen());
+  const hasBuild = () => ['cpu', 'gpu'].some(slot => realById.has(getChosen()[slot])) && !exampleFor(getChosen());
+  const known = () => !linked && hasBuild();
   const mine = () => (known() ? getChosen() : {...Object.fromEntries(Object.keys(categories).map(slot => [slot, emptySlot])), ...told});
   box.replaceChildren(node('p', 'Buscando mejoras…'));
 
@@ -440,7 +467,10 @@ export async function createEasyUpgrade({partName, eur, getChosen, setSelection,
             added: {...base.added, ...Object.fromEntries(slots.map(key => [key, next[key]]))}
           });
         }
+        const fromLink = linked;
+        linked = false;
         if (!setSelection(next)) {
+          linked = fromLink;
           previous = done = null;
           rememberOwnPc(ownPc);
           return;
@@ -557,6 +587,8 @@ export async function createEasyUpgrade({partName, eur, getChosen, setSelection,
                   : 'Ahora no hay ofertas que mejoren esto en tu PC.'
         )
       );
+    if (linked && hasBuild())
+      box.prepend(node('p', 'Estas propuestas son para las piezas de arriba. Si pones una, sustituye a tu montaje y puedes deshacerlo.'));
     // Con una gráfica sencilla, otro procesador apenas sube los FPS.
     if (goal === 'cpu' && list.length && gpu && !holdsBack && platformsForGpu(gpu)[1] < 4)
       box.prepend(node('p', 'Con tu ' + gpu.model + ', en juegos se nota más cambiar la gráfica que el procesador.'));
@@ -583,17 +615,46 @@ export async function createEasyUpgrade({partName, eur, getChosen, setSelection,
       render();
     }
   });
-  for (const [slot, field] of Object.entries(fields))
-    field.addEventListener('input', () => {
-      const match = owned && findOption(field.value, owned[slot]);
-      told = {...told, [slot]: match?.id ?? emptySlot};
-      if (slot === 'gpu') oldChip = match?.id === emptySlot ? match.label : null;
-      setText($('#upgrade-own-' + slot + '-state'), match ? '✓ ' + match.label : '');
-      render();
-    });
+  const later = {};
+  // Que no se reconoce se dice al acabar de escribir, no a media palabra.
+  function sayUnknown(slot) {
+    clearTimeout(later[slot]);
+    if (!owned || !fields[slot].value.trim() || findOption(fields[slot].value, owned[slot])) return;
+    const state = $('#upgrade-own-' + slot + '-state');
+    state.classList.add('is-unknown');
+    setText(state, 'No lo reconocemos: elige uno de la lista');
+  }
+  function typed(slot) {
+    const match = owned && findOption(fields[slot].value, owned[slot]);
+    told = {...told, [slot]: match?.id ?? emptySlot};
+    if (slot === 'gpu') oldChip = match?.id === emptySlot ? match.label : null;
+    const state = $('#upgrade-own-' + slot + '-state');
+    state.classList.remove('is-unknown');
+    setText(state, match ? '✓ ' + match.label : '');
+    clearTimeout(later[slot]);
+    later[slot] = setTimeout(sayUnknown, 1200, slot);
+    render();
+  }
+  for (const [slot, field] of Object.entries(fields)) {
+    field.addEventListener('input', () => typed(slot));
+    field.addEventListener('change', () => sayUnknown(slot));
+  }
+  // Las dos piezas por las que se pregunta desde la calculadora.
+  function askAbout({goal: wanted, ...ids}) {
+    const labels = Object.entries(ids).map(([slot, id]) => [slot, owned[slot]?.find(option => option.id === id)?.label]);
+    if (!labels.some(([, label]) => label)) return;
+    linked = true;
+    done = null;
+    if (goals.some(chip => chip.dataset.upgradeGoal === wanted)) goal = wanted;
+    for (const [slot, label] of labels) {
+      fields[slot].value = label ?? '';
+      typed(slot);
+    }
+  }
   undo.addEventListener('click', () => {
     const last = previous;
     previous = done = null;
+    linked = false;
     if (last) {
       rememberOwnPc(last.ownPc);
       setSelection(last.before);
@@ -601,7 +662,10 @@ export async function createEasyUpgrade({partName, eur, getChosen, setSelection,
     $('#upgrade-title').focus();
   });
   // Al volver a abrirlo se empieza de nuevo.
-  $('#upgrade-dismiss').addEventListener('click', () => (done = null));
+  $('#upgrade-dismiss').addEventListener('click', () => {
+    done = null;
+    linked = false;
+  });
   $('#upgrade-parts').addEventListener('click', () => {
     $('#upgrade-close').click();
     $('#real-builder-parts-title').scrollIntoView({block: 'start'});
@@ -618,5 +682,5 @@ export async function createEasyUpgrade({partName, eur, getChosen, setSelection,
         return option;
       })
     );
-  return {render};
+  return {render, ask: askAbout};
 }

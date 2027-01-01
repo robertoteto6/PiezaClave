@@ -1,7 +1,9 @@
 // Núcleo del catálogo de modelos documentados con soporte de carga diferida.
 import {normalizeBuildName,buildNameKey,savedBuildLimit,secondaryStorageSlot,slotPartType} from './builder-common.js?v=3.49';
 export {secondaryStorageSlot};
-export const realCheckedOn='2026-12-25';
+import coverParts from './cover-parts.js?v=3.49';
+import {catalogSpecOverlays} from './catalog-spec-overlays.js?v=3.49';
+export const realCheckedOn='2026-12-30';
 const part=(id,type,brand,model,reference,source,spec,summary,year,extra={})=>({id,type,brand,model,reference,source,spec:{...spec,...(extra.cores?{cores:extra.cores}:{}),...(extra.threads?{threads:extra.threads}:{}),...(extra.tdpW?{tdpW:extra.tdpW}:{}),...(extra.boostGhz?{boostGhz:extra.boostGhz}:{}),...(extra.boostMhz?{boostMhz:extra.boostMhz}:{}),...(extra.efficiency?{efficiency:extra.efficiency}:{}),...(extra.atxVersion?{atxVersion:extra.atxVersion}:{}),...(extra.modular?{modular:extra.modular}:{})},summary,...(year?{year}:{}),...(extra.launchPrice?{launchPrice:extra.launchPrice}:{}),...(extra.ean?{ean:extra.ean}:{})});
 const amd=(model,series)=>'https://www.amd.com/es/products/processors/desktops/ryzen/'+series+'-series/amd-ryzen-'+model+'.html';
 const asus=model=>'https://www.asus.com/es/motherboards-components/graphics-cards/dual/'+model+'/techspec/';
@@ -27,6 +29,7 @@ const barracuda=[
   ])
 ];
 export const realProducts=[
+  ...coverParts,
   part('ryzen-7600','cpu','AMD','Ryzen 5 7600','100-100001015BOX',amd('5-7600','7000'),{socket:'AM5'},'6 núcleos · AM5 · TDP nominal de 65 W',2023,{cores:6,threads:12,tdpW:65,boostGhz:5.1,launchPrice:{amountCents:22900,currency:'USD',source:'https://www.amd.com/en/newsroom/press-releases/2023-1-4-amd-extends-its-leadership-with-the-introduction-o.html',year:2023},ean:'0730143314572'}),
   part('ryzen-9700x','cpu','AMD','Ryzen 7 9700X','100-100001404WOF',amd('7-9700x','9000'),{socket:'AM5'},'8 núcleos · AM5 · TDP nominal de 65 W en modo por defecto',2024,{cores:8,threads:16,tdpW:65,boostGhz:5.5,launchPrice:{amountCents:35900,currency:'USD',source:'https://www.guru3d.com/story/amd-ryzen-9000-series-processors-pricing-now-official/',year:2024},ean:'0730143315593'}),
   part('ryzen-5600','cpu','AMD','Ryzen 5 5600','100-100000927BOX','https://www.amd.com/es/support/downloads/drivers.html/processors/ryzen/ryzen-5000-series/amd-ryzen-5-5600.html',{socket:'AM4'},'6 núcleos · AM4 · TDP nominal de 65 W',2022,{cores:6,threads:12,tdpW:65,boostGhz:4.4,launchPrice:{amountCents:19900,currency:'USD',source:'https://www.amd.com/en/newsroom/press-releases/2022-3-15-amd-launches-the-ultimate-gaming-processor-brings.html',year:2022},ean:'0730143314190'}),
@@ -66,6 +69,18 @@ function applyConnectionSpecs(part){
   if(extra||slots)part.spec={...part.spec,...extra,...slots};
 }
 for(const part of realProducts)applyConnectionSpecs(part);
+// Los complementos de especificaciones solo rellenan campos ausentes: nunca
+// sustituyen un dato de la ficha. Las claves con __ van a la ficha, no a spec.
+export function applyCatalogSpecFields(part,fields){
+  for(const [key,value] of Object.entries(fields??{})){
+    const metadata=key.startsWith('__');
+    const target=metadata?part:(part.spec??={});
+    const field=metadata?key.slice(2):key;
+    if(target[field]===undefined)target[field]=value;
+  }
+}
+const applySpecOverlay=part=>applyCatalogSpecFields(part,catalogSpecOverlays[part.id]);
+for(const part of realProducts)applySpecOverlay(part);
 export function registerConnectionSpecs(specs,slots){
   if(specs)Object.assign(connectionSpecs,specs);
   if(slots)Object.assign(sharedSlots,slots);
@@ -108,6 +123,7 @@ export function registerCatalogParts(items){
   for(const item of items){
     if(!item||byId.has(item.id))continue;
     applyConnectionSpecs(item);
+    applySpecOverlay(item);
     if(loadedImages?.[item.id])item.image=loadedImages[item.id];
     realProducts.push(item);
     byId.set(item.id,item);
@@ -213,13 +229,25 @@ export function normalizeRealSelection(value){
   if(hasSecondaryStorage(value))selection[secondaryStorageSlot]=value[secondaryStorageSlot];
   return selection;
 }
-export function gpuPowerEvidence(connector,psu){
+export function gpuPowerEvidence(connector,psu,gpu){
   if(connector==='none')return 'ok';
   if(!Array.isArray(psu?.connectors))return 'unknown';
   const has8=psu.connectors.includes('8-pin')||psu.connectors.includes('6+2-pin');
   const has6=psu.connectors.includes('6-pin')||psu.connectors.includes('6+2-pin')||psu.has6Plus2===true;
   const count=psu.pcie8Count, terminals=psu.pcie8Terminals;
-  if(connector==='16-pin')return psu.connectors.includes('16-pin')?'ok':'mismatch';
+  if(connector==='16-pin'){
+    const native=psu.connectors.includes('16-pin');
+    // La potencia total de la fuente no acredita la capacidad del cable.
+    // Solo aplica cuando se conoce el requisito del modelo exacto.
+    if(Number.isFinite(gpu?.minNative16PinW)){
+      const nativeEvidence=!native?'mismatch':!Number.isFinite(psu.native16PinW)?'unknown':
+        psu.native16PinW>=gpu.minNative16PinW?'ok':'mismatch';
+      const adapterEvidence=gpu.adapter8PinCables===3?gpuPowerEvidence('3x8-pin',psu):'mismatch';
+      if(nativeEvidence==='ok'||adapterEvidence==='ok')return 'ok';
+      return nativeEvidence==='unknown'||adapterEvidence==='unknown'?'unknown':'mismatch';
+    }
+    return native?'ok':'mismatch';
+  }
   if(connector==='8-pin')return has8?'ok':'mismatch';
   if(connector==='6-pin')return has6?'ok':has8?'unknown':'mismatch';
   const need=connector==='8+6-pin'?2:connector==='2x8-pin'?2:connector==='3x8-pin'?3:null;
@@ -523,6 +551,8 @@ export function realChecks(selection,{includeIssueDetails=false,includeWarningDe
     if(gpu.connector!=='none'&&!box.gpuConnectorIncluded)addWarning(["gpu","case"],'Comprueba que la gráfica y su conector de alimentación juntos no superen los límites de la caja.',{clearance:'gpu-length',clearanceAction:'Ver medidas de la gráfica'});
   }
   if(box&&psu){
+    if(psu.incompatibleCases?.includes(selection.case))
+      addIssue(["psu","case"],'El fabricante descarta esta combinación de caja y fuente por la posición del conector de 24 pines.','psu');
     if(!casePsuForms(box).includes(psu.form)||(Number.isFinite(box.maxPsu)&&Number.isFinite(psu.length)&&psu.length>box.maxPsu))
       addIssue(["psu","case"],'El formato o la longitud de la fuente no encajan en la caja.','psu');
     else if(!Number.isFinite(box.maxPsu))addWarning(["psu","case"],'Confirma la longitud de la fuente y el espacio para sus cables; la caja no documenta un límite en milímetros.',{clearance:'psu'});
@@ -647,9 +677,13 @@ export function realChecks(selection,{includeIssueDetails=false,includeWarningDe
       addWarning(["gpu","psu"],'La fuente alcanza el mínimo, pero '+brand+' recomienda '+gpu.psuRecommended+' W para esa gráfica.');
   }
   if(gpu&&psu){
-    const power=gpuPowerEvidence(gpu.connector,psu);
-    if(power==='mismatch')addIssue(["psu","gpu"],'La fuente no tiene todos los cables directos de alimentación que pide la gráfica.');
-    if(power==='unknown')addWarning(["psu","gpu"],'Confirma el tipo y el número de cables PCIe independientes para esta gráfica.');
+    const power=gpuPowerEvidence(gpu.connector,psu,gpu);
+    if(power==='mismatch')addIssue(["psu","gpu"],gpu.minNative16PinW?
+      'La fuente no cumple la potencia del cable de 16 pines ni la alternativa de cables PCIe independientes que pide la gráfica.':
+      'La fuente no tiene todos los cables directos de alimentación que pide la gráfica.');
+    if(power==='unknown')addWarning(["psu","gpu"],gpu.minNative16PinW?
+      'Confirma la potencia nominal del cable de 16 pines o los cables PCIe independientes exigidos por el fabricante de la gráfica.':
+      'Confirma el tipo y el número de cables PCIe independientes para esta gráfica.');
   }
   if(psu&&Number.isFinite(cpu?.tdpW)){
     if(Number.isFinite(gpu?.tdpW)){

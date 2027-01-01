@@ -8,6 +8,12 @@ La web se sirve desde `public/`. La portada utiliza `torre.webp` y la tipografí
 
 La verificación de Google Search Console se mantiene de forma centralizada por registro DNS `TXT` sobre la propiedad de dominio `piezaclavepc.es` (sin metaetiquetas `google-site-verification` en el HTML; los accesos de colaboradores se gestionan en **Search Console → Configuración → Usuarios y permisos**). Además, `public/_headers` envía `X-Robots-Tag: noindex` en `https://:project.pages.dev/*` para evitar que Google indexe el espejo de Cloudflare Pages como contenido duplicado.
 
+## Instalar PiezaClave en el iPhone
+
+Abre [PiezaClave](https://piezaclavepc.es/) en Safari, pulsa **Compartir → Añadir a pantalla de inicio** y confirma con **Añadir**. Si aparece **Abrir como app web**, déjalo activado. El icono abre el configurador en una ventana independiente. Para llevarte un montaje de Safari a la app, puedes exportarlo como JSON e importarlo desde **Compartir → Más opciones → Archivo del montaje**.
+
+La instalación requiere la web alojada por HTTPS. El configurador necesita conexión. Si falla la red al abrir una página, la app ofrece **Reintentar** y conserva la dirección solicitada. El service worker no guarda copias de precios ni del catálogo. El HTML portátil se genera por separado.
+
 ## Probar
 
 - **Versión portátil sin servidor:** `npm run build` genera `dist/PiezaClave.html` (no se versiona en Git). Ábrelo en un navegador de escritorio; no incluye precios comerciales ni analítica. Si el visor de archivos del móvil no ejecuta JavaScript, usa el navegador o la versión servida.
@@ -20,7 +26,7 @@ Después de `npm ci`, ejecuta `npm run test:browser:install` para descargar Chro
 
 La suite comprueba escritorio (1440 px) y vistas móviles emuladas (320 y 375 px): selección, aviso de incompatibilidad, ejemplos, estados de precio y navegación con teclado. No sustituye una revisión visual en Safari o en un dispositivo real. Ejecuta estas pruebas en local: el workflow de GitHub Actions está desactivado actualmente (comprueba su estado en Actions).
 
-> **Aviso:** desde el rediseño modal de la portada (v3.46) parte de los recorridos de `e2e/` aún buscan paneles que ya se abren como ventanas modales. Hasta actualizar la suite, un fallo en esos recorridos no indica por sí solo una regresión; consulta los [próximos pasos](docs/PLAN.md#próximos-pasos).
+> Tres recorridos fallan de vez en cuando al ejecutar la suite en paralelo: la segunda unidad de disco, la vuelta al catálogo desde una ficha y las fichas de alternativas sin categoría repetida. Si falla uno, repítelo solo (`npm run test:browser -- -g "segunda unidad"`) antes de tratarlo como regresión.
 
 ## Qué puedes hacer
 

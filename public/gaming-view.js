@@ -259,10 +259,10 @@ export function createGamingView({
   }
   // Calidades medidas en la misma resolución, sin trazado de rayos.
   function sameResolution(gameIdx, profileIdx) {
-    const {games, profileHasRayTracing} = getGamingMod(),
+    const {games, profileHasNoRayTracing} = getGamingMod(),
       {profiles} = games[gameIdx];
     return [...profiles.keys()].filter(
-      index => profiles[index][0] === profiles[profileIdx][0] && !profileHasRayTracing(profiles[index][1])
+      index => profiles[index][0] === profiles[profileIdx][0] && profileHasNoRayTracing(profiles[index])
     );
   }
   // Lo que cuesta el PC para una prueba y si llega al objetivo. Null sin oferta en todo.
@@ -289,7 +289,7 @@ export function createGamingView({
   function chooseQuality() {
     const gameIdx = currentGameIndex(),
       profileIdx = currentProfileIndex();
-    if (qualityPicked || gameIdx < 0 || profileIdx < 0 || getGamingMod().profileHasRayTracing(getGamingMod().games[gameIdx].profiles[profileIdx][1])) return;
+    if (qualityPicked || gameIdx < 0 || profileIdx < 0 || !getGamingMod().profileHasNoRayTracing(getGamingMod().games[gameIdx].profiles[profileIdx])) return;
     const next = String(sensibleProfile(gameIdx, profileIdx));
     if ([...gameProfile.options].some(option => option.value === next)) gameProfile.value = next;
   }
@@ -580,7 +580,7 @@ export function createGamingView({
     results.prepend(node('p','Referencia de '+lab.name+' · '+game.date));
 
     // En modo de un solo juego, muestra todas las resoluciones/ajustes medidos
-    // para esa GPU dentro del mismo título y el impacto real del RT si existe.
+    // para esa GPU dentro del mismo título y una comparación entre los perfiles con/sin RT si existe (pueden variar otros ajustes).
     if(pick.results.length===1&&gameProfileBreakdown){
       const breakdown=gameProfileBreakdown(gameIdx,pick.model,{goal,metric,activeProfile:profileIdx});
       if(breakdown?.rtCounterpart){
@@ -594,6 +594,7 @@ export function createGamingView({
           :'Sin Ray Tracing ('+rt.resolution+' · '+rt.quality+')';
         rtBtn.append(
           node('span',heading,'game-rt-title'),
+          node('small','Comparación de perfiles; pueden cambiar otros ajustes.'),
           node('strong',signedPct(rt.avgPct)+' ('+signedFps(rt.avgDelta)+' FPS medios · '+fps(rt.average)+' FPS)','game-rt-delta '+(rt.avgDelta>=0?'is-up':'is-down'))
         );
         rtBtn.addEventListener('click',()=>switchToGameProfile(rt.profileIndex,pick.model));
@@ -615,7 +616,8 @@ export function createGamingView({
           tile.setAttribute('aria-label',item.resolution+' · '+item.quality+': '+fps(item.average)+' FPS medios, '+item.lowLabel+' '+fps(item.low)+' FPS');
           const top=node('span','','game-profile-top');
           top.append(node('strong',item.resolution));
-          if(item.hasRayTracing)top.append(node('span','RT','game-badge game-badge-ref'));
+          if(item.hasRayTracing)top.append(node('span',item.rtMode==='required'?'RT obligatorio':'RT','game-badge game-badge-ref'));
+          else if(item.rtMode==='unknown')top.append(node('span','RT no documentado','game-badge game-badge-ref'));
           if(goal!=='max')top.append(node('span',item.reaches?'≥ '+goal:'< '+goal,'game-badge '+(item.reaches?'game-badge-ok':'game-badge-miss')));
           tile.append(
             top,

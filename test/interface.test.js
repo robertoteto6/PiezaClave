@@ -2,6 +2,9 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile,readdir} from 'node:fs/promises';
 import {JSDOM} from 'jsdom';
+import {coverExample} from '../public/example-builds.js?v=3.49';
+import {testCover} from './fixtures/fixed-builds.js';
+Object.assign(coverExample,testCover);
 // Los ejemplos y sus piezas llegan después de la portada.
 const until=async fn=>{for(let i=0;i<300&&!fn();i++)await new Promise(resolve=>setTimeout(resolve,10));assert.ok(fn(),'carga diferida');};
 const markup=await readFile(new URL('../public/index.html',import.meta.url),'utf8');
@@ -76,7 +79,7 @@ test('desde Tus piezas se puede cancelar, vaciar y recuperar el montaje',async t
   clear.click();
   assert.equal(dialog.open,true);
   closeDialog('');
-  assert.match(q('#real-summary').textContent,/Ryzen 5 7600/);
+  assert.match(q('#real-summary').textContent,/Ryzen 7 9700X/);
   assert.equal(document.activeElement,clear);
   clear.click();
   closeDialog('empty');
@@ -97,7 +100,7 @@ test('desde Tus piezas se puede cancelar, vaciar y recuperar el montaje',async t
   assert.equal(clear.hidden,false);
   assert.equal(q('#start-empty').hidden,false);
   assert.equal(undo.hidden,true);
-  assert.match(q('#real-summary').textContent,/Ryzen 5 7600/);
+  assert.match(q('#real-summary').textContent,/Ryzen 7 9700X/);
   assert.equal(document.activeElement,clear);
 });
 
@@ -114,7 +117,7 @@ test('desde Tus piezas se puede quitar una pieza y recuperarla',async t=>{
   assert.match(q('#real-builder-identity').textContent,/7 de 8 piezas/);
   const saved=JSON.parse(localStorage.getItem('piezaclave-real-v1'));
   assert.equal(saved.gpu,'-');
-  assert.equal(saved.cpu,'ryzen-7600');
+  assert.equal(saved.cpu,'ryzen-9700x');
   assert.equal(q('#real-summary-clear').hidden,false);
   assert.equal(q('#real-summary-undo-remove').hidden,false);
   assert.match(q('#real-summary-undo-remove').textContent,/Recuperar .*RTX 5070/,
@@ -123,9 +126,9 @@ test('desde Tus piezas se puede quitar una pieza y recuperarla',async t=>{
   // Se pueden deshacer varias eliminaciones consecutivas, en orden inverso.
   q('#real-summary-remove-cpu').click();
   assert.match(q('#real-builder-identity').textContent,/6 de 8 piezas/);
-  assert.match(q('#real-summary-undo-remove').textContent,/Recuperar .*Ryzen 5 7600/);
+  assert.match(q('#real-summary-undo-remove').textContent,/Recuperar .*Ryzen 7 9700X/);
   q('#real-summary-undo-remove').click();
-  assert.match(q('#real-summary').textContent,/Ryzen 5 7600/);
+  assert.match(q('#real-summary').textContent,/Ryzen 7 9700X/);
   assert.match(q('#real-builder-identity').textContent,/7 de 8 piezas/);
   assert.match(q('#real-summary-undo-remove').textContent,/Recuperar .*RTX 5070/);
   q('#real-summary-undo-remove').click();
@@ -189,7 +192,7 @@ test('la vista HTML exportada funciona sin servidor ni recursos externos',async 
     hours.value='4';
     hours.dispatchEvent(new preview.window.Event('input',{bubbles:true}));
     const energy=d.querySelector('#energy output');
-    assert.match(energy.textContent,/41,52 kWh/);
+    assert.match(energy.textContent,/51,48 kWh/);
     await until(()=>d.querySelector('[data-real-preset="empezar"]'));
     d.querySelector('[data-real-preset="empezar"]').click();
     await until(()=>/RX 7600/.test(d.querySelector('#real-slot-gpu').textContent));
@@ -374,15 +377,20 @@ test('generador de FPS: buscador, filtros rápidos, gráfica dual interactiva y 
   const search=q('#game-search');
   search.value='cyberpunk';
   search.dispatchEvent(new dom.window.Event('input',{bubbles:true}));
-  assert.equal(q('#game-title').options.length,2,'filtra por nombre de juego');
+  assert.equal(q('#game-title').options.length,7,'filtra por nombre de juego');
   assert.equal(q('#game-filters-clear').hidden,false);
   q('[data-game-res="4K"]').click();
   assert.ok([...q('#game-profile').options].every(opt=>opt.dataset.resolution==='4K'),'solo perfiles 4K');
   q('#game-filters-clear').click();
-  assert.equal(q('#game-title').options.length,61,'restaura las 61 pruebas');
+  assert.equal(q('#game-title').options.length,160,'restaura las 160 pruebas');
 
   // Resalta la GPU actual del usuario (RTX 5070 en el preset AM5) en una campaña que la incluye.
+  // Al activar recientes, Phantom Liberty pasa a su campaña RX 9060 XT y la selección
+  // cae a la primera reciente (Valorant, sin RTX 5070): se elige Marvel Rivals, que la mide.
   q('#game-recent').click();
+  const recentTitle=[...q('#game-title').options].find(opt=>opt.textContent.startsWith('Marvel Rivals'));
+  q('#game-title').value=recentTitle.value;
+  q('#game-title').dispatchEvent(new dom.window.Event('change',{bubbles:true}));
   const currentBar=q('#game-bars .game-current');
   assert.ok(currentBar,'destaca la GPU actual en la gráfica');
   assert.match(currentBar.textContent,/Tu GPU/);
@@ -451,7 +459,7 @@ test('generador de FPS: filtro Con mi GPU, FPS personalizados, filtros de gráfi
   assert.match(q('#game-answer').textContent,/Objetivo de 110 FPS/);
   q('#game-my-gpu').click();
   assert.equal(q('#game-my-gpu').getAttribute('aria-pressed'),'true');
-  assert.ok(q('#game-title').options.length<61&&q('#game-title').options.length>20);
+  assert.ok(q('#game-title').options.length<160&&q('#game-title').options.length>20);
 
   // Copiar enlace genera una URL con los parámetros exactos.
   q('#game-share').click();

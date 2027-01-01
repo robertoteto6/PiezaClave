@@ -1,0 +1,124 @@
+/* Solo para /cuello-de-botella/: se carga además de static.css. */
+.bottleneck-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-block: 14px;
+}
+.bottleneck-form label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+.bottleneck-form select {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px;
+  border: 1px solid #435361;
+  border-radius: 8px;
+  background: #111b24;
+  color: #f4f7fb;
+  font: inherit;
+  font-size: 16px;
+}
+.bottleneck-form fieldset {
+  grid-column: 1/-1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.bottleneck-form legend {
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+.bottleneck-form fieldset label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+}
+@media (max-width: 640px) {
+  .bottleneck-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.bottleneck-verdict {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-inline-start: 4px solid var(--blue);
+  border-radius: 10px;
+  background: var(--card);
+}
+.bottleneck-verdict[data-verdict='warning'] {
+  border-inline-start-color: var(--warn);
+}
+.bottleneck-verdict h2 {
+  font-size: 1.2rem;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+.bottleneck-verdict p {
+  margin: 8px 0 0;
+  line-height: 1.55;
+}
+.bottleneck-verdict .static-actions {
+  margin-block: 12px 0;
+}
+.bottleneck-verdict .bottleneck-note {
+  color: var(--sub);
+  font-size: 0.8rem;
+}
+.bottleneck-games {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.bottleneck-games li {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+}
+.bottleneck-games h3 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+.bottleneck-game span {
+  color: var(--sub);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.bottleneck-games li[data-limit='cpu'] .bottleneck-game span {
+  color: var(--warn);
+}
+.bottleneck-games p {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0 10px;
+  margin: 0;
+  font-size: 0.82rem;
+}
+.bottleneck-games strong {
+  color: #7cd8ff;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+.bottleneck-games small {
+  grid-column: 1/-1;
+  color: var(--sub);
+  font-size: 0.74rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}

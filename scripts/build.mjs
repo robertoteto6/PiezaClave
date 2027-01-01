@@ -36,6 +36,7 @@ const cssTag=/<link rel="stylesheet" href="\/style\.css(?:\?v=[0-9.]+)?">/;
 const appTag=/ {2}<script type="module" src="\/app\.js(?:\?v=[0-9.]+)?"><\/script>/;
 if(!cssTag.test(template)||!appTag.test(template))throw Error('La plantilla no contiene los puntos de inserción esperados.');
 const html=template
+  .replace(/ {2}<!-- PWA -->[\s\S]*?<!-- \/PWA -->\n/,'')
   .replaceAll('"/favicon.ico"','"data:image/x-icon;base64,'+faviconIcoBase64.replace(/\s/g,'')+'"')
   .replaceAll('"/favicon.png"','"data:image/png;base64,'+faviconPng192Base64.replace(/\s/g,'')+'"')
   .replaceAll('"/apple-touch-icon.png"','"data:image/png;base64,'+faviconPng180Base64.replace(/\s/g,'')+'"')
@@ -53,6 +54,9 @@ const html=template
   .replace(/ {2}<section class="consent-banner"[\s\S]*?<\/section>\n/,'')
   .replace(/ {2}<!-- Google AdSense[^>]*-->\n {2}<script async src="https:\/\/pagead2\.googlesyndication\.com[^>]+><\/script>\n/,'')
   .replace(/<button type="button" class="consent-reopen"[^>]*>Privacidad y cookies<\/button>/,'')
+  // Las páginas de confianza viven en la web: en file:/// una ruta absoluta
+  // apuntaría a la raíz del disco, así que se enlaza su URL canónica.
+  .replace(/href="\/(sobre-nosotros|contacto|aviso-legal|afiliacion|cookies|privacidad|cuello-de-botella)\/"/g,'href="https://piezaclavepc.es/$1/"')
   .replace(cssTag,()=>'<style>'+portableCss+'</style>')
   .replace(appTag,'')
   .replace('</body>',()=>'<script>'+js.outputFiles[0].text.replace(/<\/script/gi,'<\\/script')+'</script>\n</body>');

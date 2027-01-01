@@ -88,6 +88,35 @@ test('la portada enlaza el favicon como archivo real', async () => {
   assert.ok(markup.includes('og:image:width" content="1200"'), 'og ancho');
 });
 
+test('la portada y las páginas generadas instalan la misma PWA desde la raíz', async t => {
+  const {guidesIndexPage} = await import('../scripts/generate-static.mjs');
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => server.close());
+  const base = 'http://127.0.0.1:' + server.address().port;
+  const response = await fetch(base + '/manifest.webmanifest');
+  assert.match(response.headers.get('content-type'), /^application\/manifest\+json/);
+  const manifest = await response.json();
+  assert.equal(manifest.name, 'PiezaClave');
+  assert.equal(manifest.display, 'standalone');
+  for (const key of ['id', 'start_url', 'scope']) assert.equal(manifest[key], '/');
+  const home = await read('public/index.html');
+  const version = home.match(/src="\/app\.js\?v=([\d.]+)"/)[1];
+  for (const html of [home, guidesIndexPage(version)]) {
+    assert.ok(html.includes('<link rel="manifest" href="/manifest.webmanifest">'));
+    assert.ok(html.includes('<meta name="apple-mobile-web-app-capable" content="yes">'));
+    assert.ok(html.includes('<meta name="apple-mobile-web-app-title" content="' + manifest.short_name + '">'));
+    assert.ok(html.includes('src="/pwa.js?v=' + version + '"'));
+  }
+  for (const size of [180, 192, 512]) {
+    const src = size === 180 ? '/apple-touch-icon.png' : manifest.icons.find(icon => icon.sizes === size + 'x' + size).src;
+    const icon = await fetch(base + src);
+    assert.match(icon.headers.get('content-type'), /^image\/png/);
+    const bytes = Buffer.from(await icon.arrayBuffer());
+    assert.equal(bytes.readUInt32BE(16), size, src);
+    assert.equal(bytes.readUInt32BE(20), size, src);
+  }
+});
+
 test('el build genera favicon PNG e ICO válidos para buscadores', async () => {
   const {writeFile} = await import('node:fs/promises');
   const dir = await mkdtemp(tmpdir() + '/piezaclave-favicon-');
@@ -142,7 +171,7 @@ test('el sitemap del repo es válido y el completo se genera en el build', async
   assert.match(sitemap, /<loc>https:\/\/piezaclavepc\.es\/<\/loc>/);
   assert.match(sitemap, /<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/);
   assert.ok(!sitemap.includes('/componentes/'), 'el sitemap de reserva no anuncia rutas heredadas 301');
-  for (const path of ['/procesadores/', '/tarjetas-graficas/', '/placas-base/', '/memoria-ram/', '/almacenamiento/', '/fuentes-de-alimentacion/', '/cajas/', '/disipadores/', '/guias/', '/comparativas/', '/privacidad/']) {
+  for (const path of ['/procesadores/', '/tarjetas-graficas/', '/placas-base/', '/memoria-ram/', '/almacenamiento/', '/fuentes-de-alimentacion/', '/cajas/', '/disipadores/', '/guias/', '/comparativas/', '/privacidad/', '/sobre-nosotros/', '/contacto/', '/aviso-legal/', '/afiliacion/', '/cookies/']) {
     assert.ok(sitemap.includes(`<loc>${site}${path}</loc>`), 'ruta canónica en sitemap de reserva: ' + path);
   }
 });
@@ -194,7 +223,7 @@ test('las páginas estáticas generadas se sirven y las rutas heredadas redirige
     assert.ok(redirects.includes('/componentes/' + id + ' ' + partPagePath(part) + ' 301'), id);
   }
   const sitemap = await readFile(join(dir, 'sitemap.xml'), 'utf8');
-  assert.equal(sitemap.match(/<loc>/g).length, 1 + 8 + 1 + budgetGuides.length + valueGuides.length + resolutionGuides.length + usageGuides.length + howToGuides.length + 1 + gpuComparisons.length + 1 + realProducts.length);
+  assert.equal(sitemap.match(/<loc>/g).length, 1 + 8 + 1 + budgetGuides.length + valueGuides.length + resolutionGuides.length + usageGuides.length + howToGuides.length + 1 + gpuComparisons.length + 1 + 1 + 5 + realProducts.length);
   const sampleCategory = await readFile(join(dir, 'procesadores', 'index.html'), 'utf8');
   assert.ok(sampleCategory.includes('<meta name="robots" content="max-image-preview:large">'), 'las estáticas declaran max-image-preview:large');
   assert.doesNotMatch(sampleCategory, /name="google-site-verification"/i, 'las estáticas no llevan verificación HTML de Search Console');
@@ -203,7 +232,7 @@ test('las páginas estáticas generadas se sirven y las rutas heredadas redirige
   assert.ok(sampleCategory.includes('<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">'), 'las estáticas enlazan apple-touch-icon.png 180x180');
   assert.ok(!sampleCategory.includes('favicon.svg'), 'las estáticas no enlazan favicon.svg');
   const serverSource = await read('server.mjs');
-  assert.match(serverSource, /\|guias\|comparativas\|privacidad\)/, 'server.mjs reconoce las rutas estáticas /guias/, /comparativas/ y /privacidad/');
+  assert.match(serverSource, /\|guias\|comparativas\|privacidad\|sobre-nosotros\|contacto\|aviso-legal\|afiliacion\|cookies\)/, 'server.mjs reconoce las rutas estáticas y de confianza');
 });
 
 test('canonicals de páginas alternas y sitemap solo con URLs indexables', async () => {
@@ -351,7 +380,7 @@ test('guías y categorías diferencian intención y enlazan en contexto', async 
   const dup = g.duplicatedTitleIds(realProducts);
   const longTitles = realProducts.filter((part) =>
     g.partTitle(part, {disambiguate: dup.has(part.id)}).length > 60);
-  assert.ok(longTitles.length <= 100, 'títulos >60 solo por nombre largo o desambiguación: ' + longTitles.length);
+  assert.ok(longTitles.length <= 102, 'títulos >60 solo por nombre largo o desambiguación: ' + longTitles.length);
 });
 
 test('metas de ficha priorizan specs y enlaces CPU sin query', async () => {

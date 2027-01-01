@@ -4,6 +4,7 @@ import {existsSync} from 'node:fs';
 import {test, expect} from '@playwright/test';
 import {savedBuildLimit} from '../public/builder-common.js';
 import {server} from '../server.mjs';
+import {bottleneckPage} from '../scripts/generate-static.mjs';
 import {realProducts,realPageSize,realBrands,serializeRealBuildFile,catalogBuildUrl} from '../public/real-catalog.js';
 import {exampleBuilds} from '../public/example-builds.js';
 import {fixedBuilds,fixedExamplesModule} from '../test/fixtures/fixed-builds.js';
@@ -162,6 +163,19 @@ async function openCatalog(page){
   if(await toggle.getAttribute('aria-expanded')!=='true')await toggle.click();
   await expect(toggle).toHaveAttribute('aria-expanded','true');
 }
+test('la PWA permite reintentar la misma URL sin servir precios sin conexión',async ({page,context})=>{
+  await page.goto(url+'/');
+  await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+  const target=url+'/?prueba=pwa#real-builder';
+  await context.setOffline(true);
+  await page.goto(target);
+  await expect(page.getByRole('heading',{name:'Sin conexión'})).toBeVisible();
+  expect(await page.evaluate(() => fetch('/price-data.js').then(() => true, () => false))).toBe(false);
+  await context.setOffline(false);
+  await page.getByRole('button',{name:'Reintentar'}).click();
+  await expect(page.locator('#real-build-slots .real-slot')).toHaveCount(8);
+  await expect(page).toHaveURL(target);
+});
 test('el catálogo y los benchmarks cargan de forma diferida con módulos versionados',async ({page})=>{
   const requested=[];
   await page.route(/\.js(?:\?[^#]*)?$/,route=>{
@@ -186,6 +200,16 @@ test('el catálogo y los benchmarks cargan de forma diferida con módulos versio
   for(const path of ['/real-cpu-data.js','/real-gpu-data.js','/real-board-data.js','/real-ram-data.js','/real-ssd-data.js','/real-psu-data.js','/real-case-data.js','/real-cooler-data.js','/real-image-cpu-data.js','/real-image-gpu-data.js','/real-image-board-data.js','/real-image-ram-data.js','/real-image-ssd-data.js','/real-image-psu-data.js','/real-image-case-data.js','/real-image-cooler-data.js']){
     expect(hasPath(path)).toBe(true);
   }
+  // Los complementos de especificaciones van con el arranque, en un solo módulo.
+  expect(requested.filter(entry=>entry.path==='/catalog-spec-overlays.js')).toHaveLength(1);
+  const fields=await page.evaluate(async revision=>{
+    const {realById}=await import('/real-catalog-core.js?v='+revision);
+    return {
+      chipset:realById.get('msi-pro-b650m-a-wifi').spec.chipset,
+      ean:realById.get('msi-b850m-gaming-wifi6e').ean
+    };
+  },version);
+  expect(fields).toEqual({chipset:'B650',ean:'4711377399807'});
   expect(hasPath('/cpu-gaming.js')).toBe(false);
   await openGaming(page);
   await expect(page.locator('#gaming')).toHaveAttribute('open','');
@@ -7215,6 +7239,7 @@ test('presupuesto personal filtra montajes y conserva los precios verificados po
 });
 
 test('generador FPS mejorado: buscador, filtros, gráfica dual interactiva y adaptar montaje',async ({page})=>{
+  await page.addInitScript(saved=>{if(!localStorage.getItem('piezaclave-real-v1'))localStorage.setItem('piezaclave-real-v1',JSON.stringify(saved))},{...fixedBuilds.am5,gpu:'asus-5070-dual-oc',psu:'corsair-rm750e-2025'});
   await page.goto(url+'/#real-builder');
   const panel=page.locator('#gaming');
   await openGaming(page);
@@ -7222,14 +7247,19 @@ test('generador FPS mejorado: buscador, filtros, gráfica dual interactiva y ada
   await expect(page.locator('#game-bars .game-target-line').first()).toBeVisible();
 
   await page.fill('#game-search','cyberpunk');
-  await expect(page.locator('#game-filter-count')).toContainText('2 de 61');
+  await expect(page.locator('#game-filter-count')).toContainText('7 de 160');
   await page.locator('[data-game-rt="on"]').click();
-  await expect(page.locator('#game-filter-count')).toContainText('1 de 61');
+  await expect(page.locator('#game-filter-count')).toContainText('7 de 160');
+  await page.fill('#game-search','star wars outlaws');
+  await expect(page.locator('#game-filter-count')).toContainText('7 de 160');
+  await page.locator('[data-game-rt="off"]').click();
+  await expect(page.locator('#game-filter-count')).toContainText('0 de 160');
+  await expect(page.locator('#game-title')).toBeDisabled();
   await page.locator('#game-filters-clear').click();
   await expect(page.locator('#game-filter-count')).toHaveText('');
 
   await page.locator('#game-recent').click();
-  await expect(page.locator('#game-bars .game-current')).toContainText('Tu GPU');
+  await expect(page.locator('.game-bars-legend')).toContainText('Tu GPU');
   await page.locator('#game-bars .game-bar-row[data-gpu="RTX 5070 Ti"]').click();
   await expect(page.locator('#game-gpu')).toHaveValue('RTX 5070 Ti');
 
@@ -7446,7 +7476,7 @@ test('el selector deja a mano el catálogo y permite volver a la pieza sin cambi
   await slot.press('Enter');
   await all.press('Tab');
   await expect(results).toBeHidden();
-  await expect(input).toHaveAttribute('aria-expanded','false');
+  await expect(input).not.toHaveAttribute('aria-expanded');
 });
 
 test('la lista de compra abre en ventana, lleva a las alternativas y devuelve el foco',async ({page})=>{
@@ -8029,6 +8059,15 @@ test('las ofertas de una categoría se filtran por tramo de precio',async ({page
   expect(await fitsWidth(page)).toBe(true);
 });
 
+test('la alternativa de cada pieza de una guía se lee a todo el ancho',async ({page})=>{
+  test.skip(!existsSync(new URL('../public/guias/pc-gaming-1000-euros/index.html',import.meta.url)),'Páginas estáticas sin generar');
+  await page.goto(url+'/guias/pc-gaming-1000-euros/');
+  const shares=await page.locator('.guide-swap').evaluateAll(notes=>
+    notes.map(note=>note.getBoundingClientRect().width/note.closest('li').getBoundingClientRect().width));
+  expect(shares.length).toBeGreaterThan(0);
+  expect(Math.min(...shares)).toBeGreaterThan(.95);
+});
+
 test('la guía de montaje enseña tus piezas y recuerda los pasos marcados',async ({page})=>{
   test.skip(!existsSync(new URL('../public/guias/como-montar-un-pc-paso-a-paso/index.html',import.meta.url)),'Páginas estáticas sin generar');
   await page.goto(url);
@@ -8448,6 +8487,10 @@ test('mejorar mi PC pregunta qué PC tienes y no toma el ejemplo por tuyo ni toc
   await expect(gpu).toBeVisible();
   await expect(page.locator('.upgrade-mine')).toBeHidden();
   await expect(page.locator('#upgrade-ideas')).toContainText('Escribe tu gráfica');
+  // Lo que no se reconoce se dice, en lugar de quedarse callado.
+  await gpu.fill('la del instituto');
+  await gpu.blur();
+  await expect(page.locator('#upgrade-own-gpu-state')).toHaveText('No lo reconocemos: elige uno de la lista');
   await gpu.fill('rtx 2060');
   await page.locator('#upgrade-own-cpu').fill('ryzen 5 3600');
   await expect(page.locator('#upgrade-own-gpu-state')).toHaveText('✓ RTX 2060');
@@ -8460,6 +8503,21 @@ test('mejorar mi PC pregunta qué PC tienes y no toma el ejemplo por tuyo ni toc
   await expect(identity).toHaveText('Tu PC con la mejora');
   await page.locator('#upgrade-undo').click();
   await expect(identity).toHaveText(before);
+});
+
+test('la calculadora de cuello de botella da el veredicto y lleva a las mejoras de esas piezas',async ({page})=>{
+  await routePrices(page);
+  // La página se genera en el build: aquí se sirve recién generada.
+  await page.route(/\/cuello-de-botella\//,route=>route.fulfill({contentType:'text/html; charset=utf-8',body:bottleneckPage('3.49')}));
+  await page.goto(url+'/cuello-de-botella/?cpu=ryzen-5500&gpu=RTX+4090&res=1440p');
+  await expect(page.locator('.bottleneck-verdict h2')).toContainText(/Pocas pruebas|Rendimiento medido|Posible límite|Referencias de rendimiento|Depende del juego/);
+  await expect(page.locator('.bottleneck-games li').first()).toContainText('FPS');
+  expect(await fitsWidth(page)).toBe(true);
+  await page.getByRole('link',{name:'Explorar mejoras con precio'}).click();
+  await expect(page.locator('#upgrade-own-cpu')).toHaveValue('Ryzen 5 5500');
+  await expect(page.locator('#upgrade-own-gpu')).toHaveValue('RTX 4090');
+  await expect(page.locator('[data-upgrade-goal="auto"]')).toHaveAttribute('aria-pressed','true');
+  expect(new URL(page.url()).search).toBe('');
 });
 
 test('tras poner una mejora se confirma y solo se compra lo nuevo',async ({page})=>{
@@ -8686,4 +8744,93 @@ test('el filtro espera los precios y distingue un fallo de descarga de un límit
   await expect(results).toContainText('No se pudieron cargar los precios');
   await expect(price).toHaveValue('100');
   await expect(page.locator('#real-empty-action')).toContainText('Quitar precio máximo');
+});
+
+for(const [name,pattern] of [['app.js',/\/app\.js(?:\?[^#]*)?$/],['un módulo del que depende',/\/dom-utils\.js(?:\?[^#]*)?$/]]){
+  test('si no llega '+name+', la portada lo dice y «Recargar» la recupera',async ({page})=>{
+    await page.route(pattern,route=>route.abort());
+    await page.goto(url);
+    const alert=page.locator('#load-error');
+    await expect(alert).toContainText('El configurador no ha cargado');
+    await expect(page.locator('#real-build-price')).toHaveText('Total no disponible.');
+    await page.unroute(pattern);
+    await alert.getByRole('button',{name:'Recargar'}).click();
+    await expect(page.locator('#real-build-slots .real-slot')).toHaveCount(8);
+    await expect(alert).toBeHidden();
+  });
+}
+
+test('cada casilla dice su precio y un montaje a medias no anuncia datos que faltan',async ({page})=>{
+  await servePrices(page,testOffers(Object.values(fixedBuilds.am5)));
+  await page.goto(url);
+  await expect(page.locator('#load-error')).toBeHidden();
+  const cpu=page.locator('#real-slot-cpu');
+  const price=await cpu.locator('.real-slot-price').textContent();
+  expect(price).toMatch(/€/);
+  await expect(cpu).toHaveAccessibleName(new RegExp('Cambiar Procesador: .+ · '+price.replace(/[.()+]/g,'\\$&')));
+  await page.locator('#start-empty').click();
+  await expect(page.locator('#guided')).toBeVisible();
+  await page.locator('#dc-modal-close').click();
+  await expect(cpu).toHaveAccessibleName('Añadir Procesador: Sin elegir');
+  await expect(page.locator('#kpi-clearance-value')).toHaveText('Elige la caja');
+  await expect(page.locator('#kpi-clearance-btn')).toHaveAttribute('data-tone','ok');
+  await expect(page.locator('#kpi-energy-value')).toHaveText('Faltan piezas');
+  await expect(page.locator('#kpi-energy-btn')).toHaveAttribute('data-tone','ok');
+});
+
+test('al cambiar una pieza con el dedo, la lista llega hasta abajo de la pantalla',async ({page,isMobile})=>{
+  test.skip(!isMobile,'solo en móvil');
+  await page.goto(url);
+  await page.locator('#real-slot-gpu').tap();
+  const results=page.locator('#real-quick-search-results');
+  await expect(results).toBeVisible();
+  const box=await results.boundingBox(),viewport=page.viewportSize();
+  expect(box.y+box.height).toBeLessThanOrEqual(viewport.height);
+  expect(box.height).toBeGreaterThan(viewport.height*0.75);
+  // La altura no depende del foco: moverlo dentro de la lista no desplaza sus botones.
+  // Se mide dentro de la lista, porque enfocar puede desplazar la página entera.
+  const all=results.locator('.real-quick-all');
+  const layout=()=>results.evaluate(list=>({
+    height:list.getBoundingClientRect().height,
+    button:Math.round(list.querySelector('.real-quick-all').getBoundingClientRect().y-list.getBoundingClientRect().y)
+  }));
+  const opened=await layout();
+  await all.focus();
+  expect(await layout()).toEqual(opened);
+  // Con el buscador enfocado sale el teclado: altura normal, también estable.
+  await page.locator('#real-quick-search-input').tap();
+  const typing=await layout();
+  await all.focus();
+  expect(await layout()).toEqual(typing);
+});
+
+test('una foto que no carga en las guías deja «Sin foto»',async ({page})=>{
+  await page.goto(url);
+  const {guidesIndexPage}=await import('../scripts/generate-static.mjs');
+  const [tile]=guidesIndexPage('3.49').match(/<span class="photo-tile"><img [^>]+><\/span>/);
+  await page.route(/^https?:\/\/(?!127\.0\.0\.1)/,route=>route.abort());
+  await page.setContent('<link rel="stylesheet" href="'+url+'/static.css">'+tile.replace('loading="lazy"','loading="eager"'));
+  const img=page.locator('.photo-tile img');
+  await expect(img).toHaveAttribute('data-failed','');
+  await expect(img).toBeHidden();
+  expect(await page.locator('.photo-tile').evaluate(el=>getComputedStyle(el,'::after').content)).toBe('"Sin foto"');
+});
+
+test('benchmark RT obligatorio no entra en sin RT y recientes recupera Ragnarök 4K',async ({page})=>{
+  await page.goto(url+'/#real-builder');
+  await openGaming(page);
+  await page.fill('#game-search','star wars outlaws');
+  await page.locator('[data-game-rt="off"]').click();
+  await expect(page.locator('#game-title')).toBeDisabled();
+  await page.locator('[data-game-rt="on"]').click();
+  await expect(page.locator('#game-title')).toBeEnabled();
+  await expect(page.locator('#game-title option')).toHaveCount(7);
+  await page.locator('#game-filters-clear').click();
+  await page.fill('#game-search','ragnarok');
+  await page.locator('[data-game-res="4K"]').click();
+  await page.locator('#game-recent').click();
+  await expect(page.locator('#game-title option')).toHaveCount(1);
+  await expect(page.locator('#game-title')).toContainText('TechSpot 04/2025');
+  await expect(page.locator('#game-profile')).toContainText('4K');
+  expect(await fitsWidth(page)).toBe(true);
 });

@@ -1,7 +1,7 @@
 import {slotLabels} from './builder-common.js?v=3.49';
 import {loadPublishedPrices} from './price-view.js?v=3.49';
 import {budgetProposal, parseEuros} from './budget-proposal.js?v=3.49';
-import {gpuSummaryOf} from './part-facts.js?v=3.49';
+import {gpuPlayable, gpuSummaryOf} from './part-facts.js?v=3.49';
 import {$, mkBtn, node, setText} from './dom-utils.js?v=3.49';
 import {trackEvent} from './analytics.js?v=3.49';
 
@@ -36,7 +36,21 @@ export function createBudgetStart({partName, eur, makeSlotIcon, loadCatalog, use
       item.append(node('span', game), node('strong', fps + ' FPS'), node('small', quality));
       list.append(item);
     }
-    box.append(node('h3', 'Para jugar a ' + summary.resolution), list, node('small', 'FPS medidos con un procesador potente.'));
+    const playable = gpuPlayable(gpu);
+    box.append(
+      node('h3', playable ? 'Para ' + playable.verb + ' a ' + playable.resolution : 'Gráfica justa para ' + summary.resolution),
+      ...(playable
+        ? []
+        : [
+            node(
+              'p',
+              'No todos los juegos llegan a 60 FPS con la calidad probada: tendrás que bajarla o subir el presupuesto.',
+              'budget-start-warning'
+            )
+          ]),
+      list,
+      node('small', 'FPS medidos con un procesador potente.')
+    );
     return [box];
   }
   function show(limit, {build, parts, basket, total, fits}) {
