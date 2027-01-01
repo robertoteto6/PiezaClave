@@ -5903,15 +5903,17 @@ for(const width of [320,390,1280,1440])for(const scale of [100,200]){
     const query=active.getByRole('button',{name:/Quitar filtro Búsqueda: RTX/});
     await expect(compatibility).toBeVisible();
     await expect(label).toHaveText('Filtros activos 2');
-    // La búsqueda vuelve a pintar los filtros: se espera a que el botón quede estable.
-    await expect.poll(async()=>Boolean(await compatibility.boundingBox())).toBe(true);
-    const [head,chip,list]=await Promise.all([label.boundingBox(),compatibility.boundingBox(),active.boundingBox()]);
-    if(width>=1280&&scale===100){
-      expect(head.x+head.width).toBeLessThan(list.x);
-      expect(Math.abs(head.y-chip.y)).toBeLessThan(2);
-    // En pantallas estrechas el rótulo queda solo para lectores de pantalla.
-    }else if(head?.height>1)expect(apart(head,chip)).toBe(true);
-    expect(chip.height).toBeGreaterThanOrEqual(44);
+    // La búsqueda vuelve a pintar los filtros: se repite hasta medir las tres cajas a la vez.
+    await expect(async ()=>{
+      const [head,chip,list]=await Promise.all([label.boundingBox(),compatibility.boundingBox(),active.boundingBox()]);
+      expect(chip&&list).toBeTruthy();
+      if(width>=1280&&scale===100){
+        expect(head.x+head.width).toBeLessThan(list.x);
+        expect(Math.abs(head.y-chip.y)).toBeLessThan(2);
+      // En pantallas estrechas el rótulo queda solo para lectores de pantalla.
+      }else if(head?.height>1)expect(apart(head,chip)).toBe(true);
+      expect(chip.height).toBeGreaterThanOrEqual(44);
+    }).toPass({timeout:10000});
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
     await query.press('Enter');
     await expect(search).toHaveValue('');
@@ -7341,7 +7343,8 @@ test('amplía la foto bajo demanda y conserva la vista previa si falla el origin
   await page.goto(url+'/#catalogo-real');
   await page.locator('#real-search').fill(part.reference);
   const area=page.locator('#real-parts .real-card-photo-area').first();
-  await area.scrollIntoViewIfNeeded();
+  // La ficha se repinta al llegar los datos: si cambia a mitad del desplazamiento, se repite.
+  await expect(()=>area.scrollIntoViewIfNeeded()).toPass();
   const zoom=area.getByRole('button',{name:/^(Ampliar foto|Ver \d+ fotos) de /});
   await expect(zoom).toBeVisible();
   expect(originals).toBe(0);
