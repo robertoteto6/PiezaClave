@@ -4989,18 +4989,22 @@ test('un PC compartido igual al propio, uno con conflictos y uno roto lo dicen',
   await expect(page).not.toHaveURL(/montaje-real=/);
   expect(await slotNames(page)).toEqual(before);
 });
-test('«Usar este PC» desde una guía no pregunta dos veces, salvo que haya un montaje propio',async ({page})=>{
-  const target=new URL(catalogBuildUrl(fixedBuilds.sff,url));
-  await page.route('**/guias/prueba/',route=>route.fulfill({contentType:'text/html',body:'<a href="'+target.pathname+target.search+target.hash+'">Usar este PC</a>'}));
-  await page.goto(url+'/guias/prueba/');
-  await page.getByRole('link',{name:'Usar este PC'}).click();
-  await expect(page.locator('#real-shared-load-status')).toHaveText('Ya es tu PC.');
-  await expect(sharedPc(page)).toBeHidden();
-  expect((await slotNames(page)).join()).toContain('NR200');
-  await page.evaluate(build=>localStorage.setItem('piezaclave-real-v1',JSON.stringify(build)),ownBuild);
-  await page.goto(url+'/guias/prueba/');
-  await page.getByRole('link',{name:'Usar este PC'}).click();
-  await expect(sharedPc(page).getByRole('button',{name:'Seguir con el mío'})).toBeVisible();
+// El service worker pide las navegaciones por su cuenta y se salta la guía simulada.
+test.describe(()=>{
+  test.use({serviceWorkers:'block'});
+  test('«Usar este PC» desde una guía no pregunta dos veces, salvo que haya un montaje propio',async ({page})=>{
+    const target=new URL(catalogBuildUrl(fixedBuilds.sff,url));
+    await page.route('**/guias/prueba/',route=>route.fulfill({contentType:'text/html',body:'<a href="'+target.pathname+target.search+target.hash+'">Usar este PC</a>'}));
+    await page.goto(url+'/guias/prueba/');
+    await page.getByRole('link',{name:'Usar este PC'}).click();
+    await expect(page.locator('#real-shared-load-status')).toHaveText('Ya es tu PC.');
+    await expect(sharedPc(page)).toBeHidden();
+    expect((await slotNames(page)).join()).toContain('NR200');
+    await page.evaluate(build=>localStorage.setItem('piezaclave-real-v1',JSON.stringify(build)),ownBuild);
+    await page.goto(url+'/guias/prueba/');
+    await page.getByRole('link',{name:'Usar este PC'}).click();
+    await expect(sharedPc(page).getByRole('button',{name:'Seguir con el mío'})).toBeVisible();
+  });
 });
 
 test('el buscador entiende frases y siempre ofrece algo',async ({page})=>{
@@ -8438,16 +8442,21 @@ test('por juego y FPS empieza por la calidad que no dispara el precio y respeta 
   await openModalWith(page,page.locator('#gaming'),page.locator('#cover-tool-fps'));
   const chips=page.locator('#game-quick-quality .game-chip'), chosen=page.locator('#game-quick-quality [aria-pressed=true]');
   const euros=async locator=>Number((await locator.locator('small').textContent()).replace(/[^\d,]/g,'').replace(',','.'));
-  for(const [game,resolution] of [['Fortnite','1080p'],['Battlefield 6','1440p']]){
-    await page.locator('#game-quick-title').selectOption(game);
-    await page.locator('[data-quick-res="'+resolution+'"]').click();
-    await page.locator('[data-quick-fps="120"]').click();
+  // Fortnite a 1080p es el caso con dos calidades sin trazado de rayos: a 120 FPS la
+  // más alta apenas encarece el PC y se queda; a 144 lo encarece demasiado y se baja.
+  await page.locator('#game-quick-title').selectOption('Fortnite');
+  await page.locator('[data-quick-res="1080p"]').click();
+  for(const [fps,position] of [['120',0],['144',1]]){
+    await page.locator('[data-quick-fps="'+fps+'"]').click();
     await expect(chips).toHaveCount(2);
+    await expect(chips.nth(position)).toBeVisible();
+    await expect(chips.nth(position)).toHaveAttribute('aria-pressed','true');
     const cheapest=Math.min(await euros(chips.nth(0)),await euros(chips.nth(1)));
     expect(await euros(chosen)).toBeLessThanOrEqual(cheapest*1.25);
   }
   await chips.nth(0).click();
   const picked=await chosen.evaluate(el=>el.firstChild.textContent);
+  await page.locator('[data-quick-fps="120"]').click();
   await page.locator('[data-quick-fps="144"]').click();
   await expect(chosen).toContainText(picked);
   expect(await fitsWidth(page)).toBe(true);
