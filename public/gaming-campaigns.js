@@ -131,7 +131,7 @@ export const campaigns={
     metric:'FPS medios y 1% low (definición, pasadas y herramienta no publicadas) en 1080p, 1440p y 4K, presets Overkill y High con TAA nativo; sin RT por hardware en la versión de lanzamiento'
   },
   'ts-borderlands4-2025-09-14':{
-    lab:'ts',title:'Borderlands 4 — benchmark de GPU de TechSpot',date:'14 de septiembre de 2025',
+    lab:'ts',title:'Borderlands 4 — benchmark de GPU de TechSpot',date:'15 de septiembre de 2025',
     url:'https://www.techspot.com/review/3033-borderlands-4-benchmark/',
     cpu:'AMD Ryzen 7 9800X3D',board:'MSI MPG X870E Carbon WiFi · BIOS 7E49v1A64 · ReBAR',
     ram:'32 GB G.Skill Trident Z5 RGB DDR5-6000 CL30-38-38-96',
@@ -139,7 +139,7 @@ export const campaigns={
     drivers:'Nvidia GeForce Game Ready 581.29 · AMD Radeon Adrenalin 25.9.1 · Intel Arc 101.7029 Beta',
     os:'Windows 11 24H2 · caja MSI MEG Maestro 700L PZ · fuente Kolink Regulator Gold 1200 W · SSD TeamGroup T-Force Cardea Z44Q 4 TB',
     lowLabel:'1% low',metricDescription:'TechSpot publica FPS medios y 1% low; en esta campaña no define el 1% low ni las pasadas.',
-    metric:'FPS medios y 1% low (definición, pasadas y herramienta no publicadas) en 1080p, 1440p y 4K, presets Badass y Medium a resolución nativa'
+    metric:'FPS medios y 1% low (definición, pasadas y herramienta no publicadas) en 1080p, 1440p y 4K, presets Badass y Medium con TSR nativo; Lumen por software, sin RT por hardware'
   },
   'ts-doom-dark-ages-2025-05-10':{
     lab:'ts',title:'Doom: The Dark Ages — benchmark de 36 GPU de TechSpot',date:'10 de mayo de 2025',

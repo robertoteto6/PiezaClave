@@ -392,7 +392,7 @@ test('RT por hardware: metadatos explícitos, obligatorio, desactivado y descono
     assert.ok(Object.hasOwn(counts,mode));
     counts[mode]+=profile[2].length;
   }
-  assert.deepEqual(counts,{required:896,on:2438,off:4345,unknown:1604});
+  assert.deepEqual(counts,{required:896,on:2438,off:4585,unknown:1364});
   const kgStar=games.filter(g=>g.lab==='kg'&&g.name==='Star Wars Outlaws').flatMap(g=>g.profiles);
   const kgIndiana=games.filter(g=>g.lab==='kg'&&g.name==='Indiana Jones and the Great Circle').flatMap(g=>g.profiles);
   const kgDragon=games.filter(g=>g.campaign==='kg-rx9060xt-2025-06-04'&&g.name==='Dragon Age: The Veilguard').flatMap(g=>g.profiles);
@@ -526,4 +526,14 @@ test('Battlefield 6 al lanzamiento: TechSpot contrasta TAA nativo sin RT por har
   const rows=filterGames({query:'Battlefield 6',rayTracing:'off'});
   assert.ok(rows.some(x=>x.game===game));
   assert.deepEqual(game.profiles[0][2][0],['RTX 5090',238,155]);
+});
+
+test('Borderlands 4 al lanzamiento: TechSpot contrasta TSR nativo sin RT por hardware',()=>{
+  const game=games.find(g=>g.campaign==='ts-borderlands4-2025-09-14');
+  assert.equal(game.profiles.length,6);
+  assert.equal(game.profiles.reduce((s,p)=>s+p[2].length,0),240);
+  assert.ok(game.profiles.every(p=>profileHasNoRayTracing(p)&&p[1].endsWith('TSR nativo')));
+  assert.ok(filterGames({query:'Borderlands 4',rayTracing:'off'}).some(x=>x.game===game));
+  assert.deepEqual(game.profiles[0][2][0],['RTX 5090',101,87]);
+  assert.match(game.doc.settings,/Lumen por software/);
 });
