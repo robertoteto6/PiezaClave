@@ -1,5 +1,7 @@
 // Todo lo que hay que pasar antes de una PR importante, en un solo comando.
 // Los argumentos se entregan a Playwright, p. ej.: npm run test:pr -- --workers=4
+// El nombre no puede empezar por «test-»: «node --test» lo ejecutaría como una prueba
+// y cada ejecución de las unitarias volvería a lanzar todo esto.
 import {readFileSync, writeFileSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
