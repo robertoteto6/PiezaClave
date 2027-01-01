@@ -158,3 +158,20 @@ test('el reescalado mostrado es el del fabricante de la GPU elegida',()=>{
     if(model.startsWith('Arc')||model.startsWith('GTX'))assert.doesNotMatch(shown,/DLSS/,game.name+' '+model);
   }
 });
+
+test('ComputerBase RTX 5060 distingue el modo DLSS/FSR a resolución nativa del TAA nativo',()=>{
+  const names=['Call of Duty: Black Ops 6','Spider-Man 2','Ghost of Tsushima','God of War: Ragnarök','Horizon Forbidden West','Stalker 2: Heart of Chornobyl','Frostpunk 2','Satisfactory'];
+  const campaign=games.filter(g=>g.campaign==='cb-rtx5060-2025-06-02');
+  let count=0;
+  for(const name of names){
+    const game=campaign.find(g=>g.name===name);
+    const profile=game.profiles.find(p=>p[0]==='1440p'&&p[3]==='off');
+    assert.match(profile[1],/DLSS\/FSR nativo$/);
+    assert.match(qualityForModel(profile[1],'RTX 5070'),/DLSS nativo$/);
+    assert.match(qualityForModel(profile[1],'RX 9070 XT'),/FSR nativo$/);
+    count+=profile[2].length;
+  }
+  assert.equal(count,207);
+  const f1=campaign.find(g=>g.name==='F1 24');
+  assert.match(f1.profiles.find(p=>p[0]==='1440p'&&p[3]==='off')[1],/TAA nativo$/);
+});
