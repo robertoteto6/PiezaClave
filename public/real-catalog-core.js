@@ -229,13 +229,25 @@ export function normalizeRealSelection(value){
   if(hasSecondaryStorage(value))selection[secondaryStorageSlot]=value[secondaryStorageSlot];
   return selection;
 }
-export function gpuPowerEvidence(connector,psu){
+export function gpuPowerEvidence(connector,psu,gpu){
   if(connector==='none')return 'ok';
   if(!Array.isArray(psu?.connectors))return 'unknown';
   const has8=psu.connectors.includes('8-pin')||psu.connectors.includes('6+2-pin');
   const has6=psu.connectors.includes('6-pin')||psu.connectors.includes('6+2-pin')||psu.has6Plus2===true;
   const count=psu.pcie8Count, terminals=psu.pcie8Terminals;
-  if(connector==='16-pin')return psu.connectors.includes('16-pin')?'ok':'mismatch';
+  if(connector==='16-pin'){
+    const native=psu.connectors.includes('16-pin');
+    // La potencia total de la fuente no acredita la capacidad del cable.
+    // Solo aplica cuando se conoce el requisito del modelo exacto.
+    if(Number.isFinite(gpu?.minNative16PinW)){
+      const nativeEvidence=!native?'mismatch':!Number.isFinite(psu.native16PinW)?'unknown':
+        psu.native16PinW>=gpu.minNative16PinW?'ok':'mismatch';
+      const adapterEvidence=gpu.adapter8PinCables===3?gpuPowerEvidence('3x8-pin',psu):'mismatch';
+      if(nativeEvidence==='ok'||adapterEvidence==='ok')return 'ok';
+      return nativeEvidence==='unknown'||adapterEvidence==='unknown'?'unknown':'mismatch';
+    }
+    return native?'ok':'mismatch';
+  }
   if(connector==='8-pin')return has8?'ok':'mismatch';
   if(connector==='6-pin')return has6?'ok':has8?'unknown':'mismatch';
   const need=connector==='8+6-pin'?2:connector==='2x8-pin'?2:connector==='3x8-pin'?3:null;
@@ -539,6 +551,8 @@ export function realChecks(selection,{includeIssueDetails=false,includeWarningDe
     if(gpu.connector!=='none'&&!box.gpuConnectorIncluded)addWarning(["gpu","case"],'Comprueba que la gráfica y su conector de alimentación juntos no superen los límites de la caja.',{clearance:'gpu-length',clearanceAction:'Ver medidas de la gráfica'});
   }
   if(box&&psu){
+    if(psu.incompatibleCases?.includes(selection.case))
+      addIssue(["psu","case"],'El fabricante descarta esta combinación de caja y fuente por la posición del conector de 24 pines.','psu');
     if(!casePsuForms(box).includes(psu.form)||(Number.isFinite(box.maxPsu)&&Number.isFinite(psu.length)&&psu.length>box.maxPsu))
       addIssue(["psu","case"],'El formato o la longitud de la fuente no encajan en la caja.','psu');
     else if(!Number.isFinite(box.maxPsu))addWarning(["psu","case"],'Confirma la longitud de la fuente y el espacio para sus cables; la caja no documenta un límite en milímetros.',{clearance:'psu'});
@@ -663,9 +677,13 @@ export function realChecks(selection,{includeIssueDetails=false,includeWarningDe
       addWarning(["gpu","psu"],'La fuente alcanza el mínimo, pero '+brand+' recomienda '+gpu.psuRecommended+' W para esa gráfica.');
   }
   if(gpu&&psu){
-    const power=gpuPowerEvidence(gpu.connector,psu);
-    if(power==='mismatch')addIssue(["psu","gpu"],'La fuente no tiene todos los cables directos de alimentación que pide la gráfica.');
-    if(power==='unknown')addWarning(["psu","gpu"],'Confirma el tipo y el número de cables PCIe independientes para esta gráfica.');
+    const power=gpuPowerEvidence(gpu.connector,psu,gpu);
+    if(power==='mismatch')addIssue(["psu","gpu"],gpu.minNative16PinW?
+      'La fuente no cumple la potencia del cable de 16 pines ni la alternativa de cables PCIe independientes que pide la gráfica.':
+      'La fuente no tiene todos los cables directos de alimentación que pide la gráfica.');
+    if(power==='unknown')addWarning(["psu","gpu"],gpu.minNative16PinW?
+      'Confirma la potencia nominal del cable de 16 pines o los cables PCIe independientes exigidos por el fabricante de la gráfica.':
+      'Confirma el tipo y el número de cables PCIe independientes para esta gráfica.');
   }
   if(psu&&Number.isFinite(cpu?.tdpW)){
     if(Number.isFinite(gpu?.tdpW)){
