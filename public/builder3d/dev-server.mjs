@@ -1,0 +1,30 @@
+// Servidor de desarrollo/pruebas específico del visor (NS012).
+// Sirve solo public/builder3d/ sin depender de server.mjs, build.mjs ni
+// scripts de la web principal:  node public/builder3d/dev-server.mjs [puerto]
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { extname, join, normalize } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = fileURLToPath(new URL('.', import.meta.url));
+const port = Number(process.argv[2] ?? 4173);
+const MIME = {
+  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript',
+  '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
+  '.glb': 'model/gltf-binary', '.txt': 'text/plain', '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+};
+
+const server = createServer(async (req, res) => {
+  try {
+    let path = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+    if (path === '/' || path === '/builder3d' || path === '/builder3d/') path = '/index.html';
+    if (path.startsWith('/builder3d/')) path = path.slice('/builder3d'.length);
+    const file = normalize(join(root, path));
+    if (!file.startsWith(root)) { res.writeHead(403).end(); return; }
+    const body = await readFile(file);
+    res.writeHead(200, { 'content-type': MIME[extname(file)] ?? 'application/octet-stream', 'cache-control': 'no-store' });
+    res.end(body);
+  } catch { res.writeHead(404).end('not found'); }
+});
+server.listen(port, () => console.log(`builder3d lab http://localhost:${server.address().port}/builder3d/`));

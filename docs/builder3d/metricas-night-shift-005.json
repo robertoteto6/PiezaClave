@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "date": "2026-12-15",
+  "renderer": "SwiftShader (software); no GPU física",
+  "baselineHead": "d70360f9b151d662e604423425166a74b123fc8d",
+  "before": {
+    "inicial": {
+      "drawCalls": 179,
+      "triangles": 33608
+    },
+    "A-compacto": {
+      "drawCalls": 202,
+      "triangles": 94776
+    },
+    "B-premium": {
+      "drawCalls": 194,
+      "triangles": 256766,
+      "routes": 23
+    },
+    "C-movil": {
+      "drawCalls": 179,
+      "triangles": 41052
+    }
+  },
+  "after": {
+    "B-premium-ultra-alta-7glb": {
+      "drawCalls": 130,
+      "triangles": 255430
+    },
+    "inicial-procedural": {
+      "drawCalls": 181,
+      "triangles": 35976
+    },
+    "B-media-baja-fallback": {
+      "drawCalls": 235,
+      "triangles": 55108,
+      "note": "LOD1 secundarios PCM-014 pendientes"
+    }
+  },
+  "drawCallDeltaPct": {
+    "premium": -33
+  },
+  "targets": {
+    "premiumMinus30Pct": true,
+    "premiumApprox140": 130,
+    "movilApprox80": null,
+    "movilTargetNote": "no alcanzado sin borrar detalle esencial"
+  },
+  "tests": "57/57 builder3d",
+  "actions": "bloqueado cuota/facturación, no aprobado"
+}

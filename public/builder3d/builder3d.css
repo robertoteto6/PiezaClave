@@ -1,0 +1,135 @@
+/* Visor 3D PiezaClave: estilos internos, cargados solo al abrir la vista 3D
+   (y en la página experimental /builder3d/). NS012: incluye también el armazón del panel (antes en style.css).
+   Identidad del logo (public/logo.svg): cian #00d4ff -> azul #00b0ff ->
+   naranja #ff7a1a sobre tinta #06111d. Degradado solo en acentos/activos;
+   texto siempre sobre fondos con contraste accesible. */
+.b3d-stage{position:relative;height:min(62dvh,560px);min-height:340px;border:1px solid #22313d;border-radius:14px;overflow:hidden;background:radial-gradient(ellipse 90% 80% at 50% 22%,#18222b,#0b1016 78%);touch-action:none}
+.b3d-stage:focus-visible{outline:2px solid #00d4ff;outline-offset:2px}
+.b3d-stage canvas{display:block;width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.b3d-labels{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.b3d-label-chip{position:absolute;left:0;top:0;max-width:calc(100% - 16px);overflow:hidden;text-overflow:ellipsis;pointer-events:auto;padding:3px 9px;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;border:1px solid #ffffff2b;border-radius:999px;background:#06111dd9;color:#d9f3ff;font:600 .72rem/1.25 Manrope,system-ui,sans-serif;white-space:nowrap;cursor:pointer;backdrop-filter:blur(4px);transition:background .15s ease,border-color .15s ease}
+.b3d-label-chip.missing{opacity:.55;border-style:dashed}
+.b3d-label-chip:hover{border-color:#00d4ff88;background:#0a2233d9}
+.b3d-label-chip.active{background:linear-gradient(90deg,#00d4ff,#00b0ff 55%,#ff7a1a);border-color:transparent;color:#06111d;font-weight:800}
+.b3d-tooltip{position:absolute;left:0;top:0;z-index:3;pointer-events:none;padding:5px 9px;border:1px solid #1d6f8f;border-radius:8px;background:#06111df2;color:#eaf7ff;font-size:.78rem;max-width:260px}
+.b3d-hint{position:absolute;left:12px;bottom:10px;margin:0;padding:4px 10px;border-radius:999px;background:#0b101699;color:#9db4c2;font-size:.74rem;pointer-events:none;transition:opacity .6s ease}
+.b3d-hint-done{opacity:0}
+.b3d-loading{position:absolute;inset:0;display:grid;place-items:center;color:#d9f3ff;font-weight:650;background:#06111d80}
+/* Toolbar agrupada: vistas / acciones / ajustes */
+.b3d-toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch;margin-top:10px}
+.b3d-group{display:flex;flex-wrap:wrap;gap:2px;align-items:center;padding:4px 6px;border:1px solid #1c2b36;border-radius:999px;background:#0d151d}
+.b3d-group-label{flex:none;margin-right:2px;color:#7fb8cc;font:700 .66rem/1 Manrope,system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase}
+.b3d-btn{min-height:34px;padding:6px 10px;border:1px solid transparent;border-radius:999px;background:transparent;color:#cfe6f2;font:620 .8rem/1.15 Manrope,system-ui,sans-serif;cursor:pointer;transition:background .15s ease,color .15s ease,border-color .15s ease}
+.b3d-btn:hover{background:#0e2a3d;color:#ffffff}
+.b3d-btn.active{background:linear-gradient(90deg,#00d4ff,#00b0ff);color:#06111d;font-weight:800}
+.b3d-btn:focus-visible,.b3d-chip:focus-visible,.b3d-label-chip:focus-visible{outline:2px solid #00d4ff;outline-offset:2px}
+.b3d-slider{display:inline-flex;align-items:center;gap:6px;padding-inline:6px;color:#9aa7b4;font-size:.8rem;font-weight:600}
+.b3d-slider input[type=range]{width:96px;accent-color:#00b0ff}
+.b3d-slider select{min-height:36px;border:1px solid #1d4b63;border-radius:8px;background:#0a1e2e;color:#eaf7ff;padding:6px}
+.b3d-slider select:focus-visible,.b3d-slider input[type=range]:focus-visible{outline:2px solid #00d4ff;outline-offset:2px}
+/* Chips de componentes: discretos, activo claro */
+.b3d-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.b3d-chip{min-height:32px;padding:5px 11px;border:1px solid #223a49;border-radius:999px;background:#08182666;color:#c3dcea;font:600 .78rem/1.15 Manrope,system-ui,sans-serif;cursor:pointer;transition:background .15s ease,color .15s ease,border-color .15s ease}
+.b3d-chip:hover{border-color:#00b0ff;color:#ffffff}
+.b3d-chip.active{background:linear-gradient(90deg,#00d4ff,#00b0ff 55%,#ff7a1a);border-color:transparent;color:#06111d;font-weight:800}
+.b3d-chip.missing{opacity:.5;border-style:dashed}
+/* Panel de información discreto */
+.b3d-info{margin-top:10px;padding:9px 13px;border:1px solid #1c2b36;border-left:3px solid #00b0ff;border-radius:10px;background:#081826;color:#cfe6f2;font-size:.86rem;line-height:1.5}
+.b3d-info[data-empty="true"]{border-left-color:#24506a;color:#8fb4c6}
+.b3d-info p{margin:3px 0}
+.b3d-info-title{font-size:.95rem;color:#f2f5f8}
+.b3d-fidelity{color:#5ce4ff;font-weight:650}
+.b3d-verified{color:#8fe3c0}
+.b3d-generic{color:#ffb37a}
+.b3d-info .b3d-btn{margin-top:6px;border-color:#1d6f8f;color:#5ce4ff}
+.b3d-fit-warning{margin:10px 0 0;padding:9px 13px;border:1px solid #7a4a26;border-left:3px solid #ff7a1a;border-radius:10px;background:#241408;color:#ffd9b8;font-size:.86rem;line-height:1.45}
+.b3d-metrics{margin:8px 2px 0;color:#7d9db0;font-size:.74rem}
+.b3d-summary-list,.b3d-clearance-list,.b3d-check-list{margin:6px 0;padding-left:18px;line-height:1.5;font-size:.86rem}
+.b3d-clearance-list li[data-state=ok]{color:#8fe3c0}
+.b3d-clearance-list li[data-state=tight],.b3d-check-list li[data-state=unknown]{color:#ffb37a}
+.b3d-clearance-list li[data-state=conflict],.b3d-check-list li[data-state=conflict]{color:#dda08c}
+.b3d-clearance-list li[data-state=unknown],.b3d-clearance-list li[data-state=info]{color:#9aa7b4}
+#builder3d-panel:fullscreen{overflow:auto;padding:18px;background:#06111d}
+#builder3d-panel:fullscreen .b3d-stage{height:min(72vh,760px)}
+@media(max-width:760px){
+  .b3d-stage{height:min(52vh,460px);min-height:290px;border-radius:12px}
+  .b3d-group-label{display:none}
+  .b3d-slider input[type=range]{width:68px}
+  .b3d-toolbar{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .b3d-toolbar::-webkit-scrollbar{display:none}
+  .b3d-group{flex:none;flex-wrap:nowrap;scroll-snap-align:start}
+  .b3d-btn,.b3d-slider{flex:none}
+  .b3d-chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .b3d-chips::-webkit-scrollbar{display:none}
+  .b3d-chip{flex:none}
+  .b3d-info{font-size:.82rem}
+  .b3d-hint{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .b3d-label-chip,.b3d-btn,.b3d-chip{transition:none}
+}
+
+/* Mobile 2.0: protagonista, 44px, sin scroll horizontal, safe areas */
+.b3d-more{display:none}
+@media(max-width:760px){
+  /* touch-action:none SOLO en el escenario/canvas: el gesto 3D (rotar,
+     pellizcar, desplazar) no debe competir con el scroll de la página,
+     que con pan-y se quedaba el arrastre vertical/diagonal y cortaba el
+     movimiento con pointercancel. Fuera del canvas la página sigue
+     desplazándose con normalidad y el visor no atrapa al usuario. */
+  .b3d-stage{height:min(58dvh,520px);min-height:320px;touch-action:none;overscroll-behavior:contain}
+  .b3d-toolbar{flex-wrap:wrap;overflow:visible}
+  .b3d-group{flex-wrap:wrap}
+  .b3d-group-views{flex:1 1 100%;justify-content:space-between}
+  .b3d-btn{min-height:44px;padding:10px 12px;font-size:.86rem}
+  .b3d-chip{min-height:44px;padding:10px 13px;font-size:.84rem}
+  .b3d-chips{flex-wrap:wrap;overflow:visible}
+  .b3d-label-chip{min-height:36px;padding:8px 12px}
+  .b3d-slider select{min-height:44px}
+  .b3d-slider input[type=range]{min-height:44px}
+  .b3d-more{display:inline-flex;align-items:center}
+  .b3d-group-settings{display:none;flex:1 1 100%}
+  .b3d-toolbar.b3d-show-more .b3d-group-settings{display:flex}
+  .b3d-info{padding-bottom:calc(9px + env(safe-area-inset-bottom))}
+}
+.b3d-immersive{position:fixed!important;inset:0;z-index:999;overflow:auto;padding:calc(10px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));background:#06111d}
+.b3d-immersive .b3d-stage{height:min(72dvh,760px)}
+.b3d-fit-hud{margin-top:10px;display:grid;gap:6px}
+.b3d-fit-title{margin:0;font-weight:700;color:#f2f5f8;font-size:.9rem}
+.b3d-fit-row{min-height:44px;text-align:left;padding:9px 12px;border-radius:10px;border:1px solid #1c2b36;background:#0a1620;color:#cfe6f2;font:inherit;font-size:.85rem;cursor:pointer}
+.b3d-fit-row:focus-visible{outline:2px solid #00b0ff;outline-offset:2px}
+.b3d-fit-ok{border-left:3px solid #3fae7a}.b3d-fit-tight{border-left:3px solid #d9b47c}
+.b3d-fit-conflict{border-left:3px solid #e06a4a;background:#241009}
+.b3d-fit-unknown{border-left:3px solid #5a6b76;color:#9db4c2}
+.b3d-fit-note{margin:0;color:#8fb4c6;font-size:.78rem;line-height:1.45}
+
+/* NS012: armazón del panel/tabs trasladado desde style.css (aislamiento).
+   Variables de la web principal con fallback propio para funcionar en el
+   laboratorio autónomo y en la futura integración. */
+.builder3d-tabs{display:none}
+.builder3d-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+.builder3d-panel{position:relative;border:1px solid #1d4b63;border-radius:12px;padding:14px;background:radial-gradient(ellipse 90% 60% at 85% 0,#00b0ff14,transparent),radial-gradient(ellipse 70% 50% at 0 100%,#ff7a1a10,transparent),linear-gradient(160deg,#0a1826,#06111d 78%);min-width:0;overflow:hidden}
+.builder3d-panel::before{content:"";position:absolute;inset-inline:0;top:0;height:3px;background:var(--brand-gradient,linear-gradient(90deg,#00d4ff,#00b0ff 55%,#ff7a1a))}
+.builder3d-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.builder3d-head h3{display:flex;align-items:center;gap:9px;margin:0;font-size:1.05rem;letter-spacing:-.02em}
+.builder3d-head h3 img{flex:none;border-radius:22%}
+.builder3d-head h3 span{color:var(--brand-orange,#ff7a1a);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em}
+.builder3d-status{color:var(--sub,#9db4c2);font-size:.86rem;line-height:1.5;margin:8px 0}
+.builder3d-details{margin-top:10px;color:#d7e3ee}
+.builder3d-details>summary{cursor:pointer;font-weight:700;min-height:32px}
+.builder3d-details h3{font-size:.92rem;margin:12px 0 4px}
+#real-build-slots>li.builder3d-located{outline:2px solid var(--brand-cyan,#00d4ff);box-shadow:0 0 0 4px #00d4ff26;outline-offset:2px;border-radius:12px}
+@container real-workspace (min-width:62rem){
+  .builder3d-layout{grid-template-columns:minmax(0,1.25fr) minmax(360px,.95fr)}
+  .builder3d-panel{position:sticky;top:12px}
+}
+@media(max-width:760px){
+  .builder3d-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+  .builder3d-tabs button{min-height:44px;border:1px solid #435361;border-radius:9px;background:#1a2530;color:#e8eff5;font-weight:720;cursor:pointer}
+  .builder3d-tabs button[aria-selected=true]{background:linear-gradient(90deg,var(--brand-cyan,#00d4ff),var(--brand-blue,#00b0ff));border-color:transparent;color:var(--ink,#06111d)}
+  .builder3d-layout[data-mobile-tab="parts"] .builder3d-panel{display:none}
+  .builder3d-layout[data-mobile-tab="3d"] #real-build-slots{display:none}
+}
+#builder3d-open{background:linear-gradient(90deg,var(--brand-cyan,#00d4ff),var(--brand-blue,#00b0ff));color:var(--ink,#06111d);font-weight:800}
+#builder3d-open:hover{background:linear-gradient(90deg,#5ce4ff,var(--brand-cyan,#00d4ff));color:var(--ink,#06111d)}
+.builder3d-details>summary:hover{color:var(--brand-cyan,#00d4ff)}

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>PiezaClave 3D Studio · Monta tu PC en 3D</title>
+<meta name="description" content="Monta tu PC en 3D, cambia piezas, revisa el encaje y comparte tu montaje. Representación ilustrativa experimental.">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=real2">
+<meta name="theme-color" content="#06111d">
+<link rel="stylesheet" href="./builder3d.css">
+<link rel="stylesheet" href="./studio/studio.css">
+</head>
+<body>
+<div id="studio" aria-label="PiezaClave 3D Studio"></div>
+<noscript><p style="padding:20px">PiezaClave 3D Studio necesita JavaScript para montar tu PC en 3D.</p></noscript>
+<script type="module">
+  // NS014: la página solo monta Studio; datos, estado e interfaz viven
+  // en ./studio/ y el motor 3D se carga únicamente dentro de este
+  // apartado (nada de recursos 3D en el resto de la web).
+  try {
+    const { mountStudio } = await import('./studio/studio.js');
+    mountStudio(document.querySelector('#studio'));
+  } catch (error) {
+    console.error(error);
+    document.querySelector('#studio').innerHTML =
+      '<p style="padding:20px">No se pudo cargar PiezaClave 3D Studio. ' +
+      '<button type="button" onclick="location.reload()">Reintentar</button></p>';
+  }
+</script>
+</body></html>

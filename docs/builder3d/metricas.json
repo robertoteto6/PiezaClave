@@ -1,0 +1,30 @@
+{
+  "fecha": "2026-12-14",
+  "nota": "Headless Chromium + SwiftShader (WebGL por software, resolución adaptativa al 50 %). Los FPS NO representan una GPU real; en hardware real el visor usa DPR hasta 1,75 y calidad automática por FPS medidos.",
+  "configurador": {
+    "cargaSinVisorMs": 1135,
+    "peticionesThreeAntesDeAbrir": 0,
+    "aperturaVisorMs": 7469,
+    "triangulosMontajeEjemplo": 39980,
+    "fpsSwiftShader": 4,
+    "etiquetasExplosionada": 8,
+    "aperturaCierreRepetido": "5 ciclos: canvas 0 al cerrar, 1 al abrir, sin errores de página",
+    "movil375": {"desbordamientoHorizontal": false, "pestanaVista3d": true}
+  },
+  "standalone": {
+    "triangulos": 39980,
+    "triangulosTrasAio360YGpu330": 52940,
+    "geometrias": 223,
+    "texturas": 10,
+    "fpsSwiftShader": 3.9
+  },
+  "erroresConsola": "Solo recursos externos (GTM/Ads) bloqueados por el sandbox; sin errores de la aplicación ni del visor.",
+  "verificacionRamaLimpia2026-12-14": {
+    "e2e": "builder3d e2e OK en escritorio y móvil (carga diferida, sincronización, selección bidireccional, medidas, explosionada, apertura/cierre repetido)",
+    "triangulosEscritorio": 80652,
+    "triangulosMovil375": 78540,
+    "resolucionAdaptativa": "50 % en SwiftShader",
+    "etiquetasSinSolape": true,
+    "npmRunCheck": "261/262; el único fallo (exportación portable en test/performance.test.js) ya existe en main limpio sin cambios 3D"
+  }
+}

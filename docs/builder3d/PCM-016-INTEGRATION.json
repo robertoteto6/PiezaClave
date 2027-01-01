@@ -1,0 +1,889 @@
+{
+ "contract": "PCM-016",
+ "sourceRepo": "GABIDUCHE/piezaclave-media-studio",
+ "sourceCommit": "759d4703f27c29adc283d42c3d867b97a417d01d",
+ "pr": 13,
+ "instruction": "ChatGPT: transferir los 88 GLB en un \u00fanico commit binario a destination exacto, sin tocar c\u00f3digo, verificando SHA-256. Destinos nuevos, sin solape con los 42 anteriores.",
+ "assets": [
+  {
+   "origin": "assets/shared3d/motherboard/pf_itx__v1.0.glb",
+   "destination": "public/builder3d/models/pf_itx__v1.0.glb",
+   "sha256": "41f992978b65037cd862db21e73b6c6c9c8bab93e85c3d81b3262a991d489024",
+   "bytes": 552868,
+   "id": "pf_itx",
+   "category": "motherboard",
+   "lod": 0,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/motherboard/pf_itx__lod1__v1.0.glb",
+   "destination": "public/builder3d/models/pf_itx__lod1__v1.0.glb",
+   "sha256": "9e815308dce640aaad7875af3287beaca168a15c6b2eca7811a70db493797036",
+   "bytes": 138368,
+   "id": "pf_itx__lod1",
+   "category": "motherboard",
+   "lod": 1,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/motherboard/pf_matx__v1.0.glb",
+   "destination": "public/builder3d/models/pf_matx__v1.0.glb",
+   "sha256": "8398b110e9ec43bf92f0a98cabc726d120fbcd847ff81d77d967182a16882bb9",
+   "bytes": 852676,
+   "id": "pf_matx",
+   "category": "motherboard",
+   "lod": 0,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/motherboard/pf_matx__lod1__v1.0.glb",
+   "destination": "public/builder3d/models/pf_matx__lod1__v1.0.glb",
+   "sha256": "eea32b73aa2cdd45555ddc3b833839d7c1e3b6d72e4f929761792c3d10ca1223",
+   "bytes": 241428,
+   "id": "pf_matx__lod1",
+   "category": "motherboard",
+   "lod": 1,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/psu/pf_sfx__v1.0.glb",
+   "destination": "public/builder3d/models/pf_sfx__v1.0.glb",
+   "sha256": "aaf891374e843e134f699f06662ea350ae172364a5e946d2a91da41c702b1b51",
+   "bytes": 488296,
+   "id": "pf_sfx",
+   "category": "psu",
+   "lod": 0,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/psu/pf_sfx__lod1__v1.0.glb",
+   "destination": "public/builder3d/models/pf_sfx__lod1__v1.0.glb",
+   "sha256": "a5f6f335de02cba79059f4386687f85e07a815568321202f0fe3030e71920305",
+   "bytes": 133448,
+   "id": "pf_sfx__lod1",
+   "category": "psu",
+   "lod": 1,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/cooler/pf_low__v1.0.glb",
+   "destination": "public/builder3d/models/pf_low__v1.0.glb",
+   "sha256": "88d488eace91b1b8ced0553aa5e0a7aeda99c273106159013803bb637a5331b8",
+   "bytes": 209504,
+   "id": "pf_low",
+   "category": "cooler",
+   "lod": 0,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/cooler/pf_low__lod1__v1.0.glb",
+   "destination": "public/builder3d/models/pf_low__lod1__v1.0.glb",
+   "sha256": "9f9872a9ed655cd7de523d83016fcd05931ce85572d5dfb879fdf72d44a90735",
+   "bytes": 85148,
+   "id": "pf_low__lod1",
+   "category": "cooler",
+   "lod": 1,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/cpu/pf_am4__v1.0.glb",
+   "destination": "public/builder3d/models/pf_am4__v1.0.glb",
+   "sha256": "a2b4b33343770dd28c35f9c55bacecda25d38e0d6ae2e9d3a2faee03635781a4",
+   "bytes": 30616,
+   "id": "pf_am4",
+   "category": "cpu",
+   "lod": 0,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/cpu/pf_am4__lod1__v1.0.glb",
+   "destination": "public/builder3d/models/pf_am4__lod1__v1.0.glb",
+   "sha256": "1e5221b8b42a706feaaedad822a8ac267997bb55cdd0c36aadaba5b8ebd1cc30",
+   "bytes": 9852,
+   "id": "pf_am4__lod1",
+   "category": "cpu",
+   "lod": 1,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/cpu/pf_am5__v1.0.glb",
+   "destination": "public/builder3d/models/pf_am5__v1.0.glb",
+   "sha256": "dd1bc901dc6fd931b413f2fc882854e3fd56c3cf4e8304a30faf0fc19164f230",
+   "bytes": 77272,
+   "id": "pf_am5",
+   "category": "cpu",
+   "lod": 0,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/cpu/pf_am5__lod1__v1.0.glb",
+   "destination": "public/builder3d/models/pf_am5__lod1__v1.0.glb",
+   "sha256": "8a2acfe63249c8eaf99dfad918620a2bac5199d791e15ca65527b8512b2e9171",
+   "bytes": 15040,
+   "id": "pf_am5__lod1",
+   "category": "cpu",
+   "lod": 1,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/cpu/pf_lga1700__v1.0.glb",
+   "destination": "public/builder3d/models/pf_lga1700__v1.0.glb",
+   "sha256": "deade3a1b8460878bc286efd52428581f30d90707b227b9d923b169aa2de27c7",
+   "bytes": 30704,
+   "id": "pf_lga1700",
+   "category": "cpu",
+   "lod": 0,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/cpu/pf_lga1700__lod1__v1.0.glb",
+   "destination": "public/builder3d/models/pf_lga1700__lod1__v1.0.glb",
+   "sha256": "045013b6ad7d40dd3a08e4f97dbc0d550c08223f142968dc34991814aa7c535c",
+   "bytes": 9944,
+   "id": "pf_lga1700__lod1",
+   "category": "cpu",
+   "lod": 1,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/ram/pf_lpx__v1.0.glb",
+   "destination": "public/builder3d/models/pf_lpx__v1.0.glb",
+   "sha256": "54fff6670312102b2c5a2f6daea485ff02342256df9fda00d404369659119c4b",
+   "bytes": 466512,
+   "id": "pf_lpx",
+   "category": "ram",
+   "lod": 0,
+   "fidelity": "dimensional"
+  },
+  {
+   "origin": "assets/shared3d/ram/pf_lpx__lod1__v1.0.glb",
+   "destination": "public/builder3d/models/pf_lpx__lod1__v1.0.glb",
+   "sha256": "827bf64f72eddbd100805bacaf16e64f8ccfcb4ad1c4643e068a809d996daef3",
+   "bytes": 28492,
+   "id": "pf_lpx__lod1",
+   "category": "ram",
+   "lod": 1,
+   "fidelity": "dimensional"
+  },
+  {
+   "origin": "assets/shared3d/ram/pf_v5__v1.0.glb",
+   "destination": "public/builder3d/models/pf_v5__v1.0.glb",
+   "sha256": "54c027548d822fd705bb64d1598d4e86a8840c04b879b3386764975813cfabae",
+   "bytes": 443016,
+   "id": "pf_v5",
+   "category": "ram",
+   "lod": 0,
+   "fidelity": "dimensional"
+  },
+  {
+   "origin": "assets/shared3d/ram/pf_v5__lod1__v1.0.glb",
+   "destination": "public/builder3d/models/pf_v5__lod1__v1.0.glb",
+   "sha256": "fd393f08099e9c0afd96600981a29e62da984f0e8bf80283f95fa5cdee4898a4",
+   "bytes": 25788,
+   "id": "pf_v5__lod1",
+   "category": "ram",
+   "lod": 1,
+   "fidelity": "dimensional"
+  },
+  {
+   "origin": "assets/shared3d/ram/pf_vrgb__v1.0.glb",
+   "destination": "public/builder3d/models/pf_vrgb__v1.0.glb",
+   "sha256": "75b9e23476f8aea4a87f9caf819511d876ac3d763e218c68d53e85ebaedc84c8",
+   "bytes": 453264,
+   "id": "pf_vrgb",
+   "category": "ram",
+   "lod": 0,
+   "fidelity": "dimensional"
+  },
+  {
+   "origin": "assets/shared3d/ram/pf_vrgb__lod1__v1.0.glb",
+   "destination": "public/builder3d/models/pf_vrgb__lod1__v1.0.glb",
+   "sha256": "5bb0fbe2c60bb96474fc99489b328cefc24f4bfead5e0d0b54f27de98c92699d",
+   "bytes": 27360,
+   "id": "pf_vrgb__lod1",
+   "category": "ram",
+   "lod": 1,
+   "fidelity": "dimensional"
+  },
+  {
+   "origin": "assets/shared3d/ram/pf_pro__v1.0.glb",
+   "destination": "public/builder3d/models/pf_pro__v1.0.glb",
+   "sha256": "91e792af39b8d6535e59e708c713f017e4d75d283ca80e25891c6ebca931b16c",
+   "bytes": 379928,
+   "id": "pf_pro",
+   "category": "ram",
+   "lod": 0,
+   "fidelity": "dimensional"
+  },
+  {
+   "origin": "assets/shared3d/ram/pf_pro__lod1__v1.0.glb",
+   "destination": "public/builder3d/models/pf_pro__lod1__v1.0.glb",
+   "sha256": "56a9a2b2f20c92763be122fda7a7396abd2a9b82dc21c4cffa8200a07ce1e8c4",
+   "bytes": 24864,
+   "id": "pf_pro__lod1",
+   "category": "ram",
+   "lod": 1,
+   "fidelity": "dimensional"
+  },
+  {
+   "origin": "assets/shared3d/ram/pf_titanium__v1.0.glb",
+   "destination": "public/builder3d/models/pf_titanium__v1.0.glb",
+   "sha256": "4cc577eb620d64908689a90c5e35950112efda56b41dfcc2b1e58692505972c9",
+   "bytes": 610060,
+   "id": "pf_titanium",
+   "category": "ram",
+   "lod": 0,
+   "fidelity": "dimensional"
+  },
+  {
+   "origin": "assets/shared3d/ram/pf_titanium__lod1__v1.0.glb",
+   "destination": "public/builder3d/models/pf_titanium__lod1__v1.0.glb",
+   "sha256": "7371996b50a696cfae89f988b76117ffdccdec4281cf8febeb8df71265786cd6",
+   "bytes": 45768,
+   "id": "pf_titanium__lod1",
+   "category": "ram",
+   "lod": 1,
+   "fidelity": "dimensional"
+  },
+  {
+   "origin": "assets/shared3d/fan/pf_fan120_pwm_black__v1.0.glb",
+   "destination": "public/builder3d/models/pf_fan120_pwm_black__v1.0.glb",
+   "sha256": "1c2065027cef63990f9efc7418e7c71848080cffe9993ac58e8249f8ad6388cb",
+   "bytes": 557620,
+   "id": "pf_fan120_pwm_black",
+   "category": "fan",
+   "lod": 0,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/fan/pf_fan120_pwm_black__lod1__v1.0.glb",
+   "destination": "public/builder3d/models/pf_fan120_pwm_black__lod1__v1.0.glb",
+   "sha256": "1c8c2eefe4a4adeb2c96c4c5795c09e6aa80be07004b1707567cebad1d398bce",
+   "bytes": 132264,
+   "id": "pf_fan120_pwm_black__lod1",
+   "category": "fan",
+   "lod": 1,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/fan/pf_fan120_pwm_white__v1.0.glb",
+   "destination": "public/builder3d/models/pf_fan120_pwm_white__v1.0.glb",
+   "sha256": "4225474e6ed460d318560dc238304d7a2defeee7dd834e9ba0e932bb1e1e3a5d",
+   "bytes": 568972,
+   "id": "pf_fan120_pwm_white",
+   "category": "fan",
+   "lod": 0,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/fan/pf_fan120_pwm_white__lod1__v1.0.glb",
+   "destination": "public/builder3d/models/pf_fan120_pwm_white__lod1__v1.0.glb",
+   "sha256": "7f8e2b99bb3a9925bbc53b73dd510164b281278ba901fc90544355e515a14e05",
+   "bytes": 135556,
+   "id": "pf_fan120_pwm_white__lod1",
+   "category": "fan",
+   "lod": 1,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/fan/pf_fan120_argb_black__v1.0.glb",
+   "destination": "public/builder3d/models/pf_fan120_argb_black__v1.0.glb",
+   "sha256": "80f75f7788b9baf58b98153e5d9d210782155b3d22735779d318fc4147c67477",
+   "bytes": 630600,
+   "id": "pf_fan120_argb_black",
+   "category": "fan",
+   "lod": 0,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/fan/pf_fan120_argb_black__lod1__v1.0.glb",
+   "destination": "public/builder3d/models/pf_fan120_argb_black__lod1__v1.0.glb",
+   "sha256": "2e8f131eea8ea2abb91f5a7a25cfeeb00c0016f854c37545053dbf5530edb441",
+   "bytes": 155900,
+   "id": "pf_fan120_argb_black__lod1",
+   "category": "fan",
+   "lod": 1,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/fan/pf_fan120_argb_white__v1.0.glb",
+   "destination": "public/builder3d/models/pf_fan120_argb_white__v1.0.glb",
+   "sha256": "aef4506fc375a0519117a2c828f2267bfe1675f366afc06ce3d0aa28aeb2e221",
+   "bytes": 630600,
+   "id": "pf_fan120_argb_white",
+   "category": "fan",
+   "lod": 0,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/fan/pf_fan120_argb_white__lod1__v1.0.glb",
+   "destination": "public/builder3d/models/pf_fan120_argb_white__lod1__v1.0.glb",
+   "sha256": "d1c7d2bef23e635952661dcf9e850884256489a5660f306195f2d7b5b49eb3c2",
+   "bytes": 155896,
+   "id": "pf_fan120_argb_white__lod1",
+   "category": "fan",
+   "lod": 1,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/fan/pf_fan120_frame_black__v1.0.glb",
+   "destination": "public/builder3d/models/pf_fan120_frame_black__v1.0.glb",
+   "sha256": "8f9f9c8c01094b055413f414c50d288fa285fd46e31370421b9e9bbf1f0aeb9d",
+   "bytes": 718184,
+   "id": "pf_fan120_frame_black",
+   "category": "fan",
+   "lod": 0,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/fan/pf_fan120_frame_black__lod1__v1.0.glb",
+   "destination": "public/builder3d/models/pf_fan120_frame_black__lod1__v1.0.glb",
+   "sha256": "e5ecf4ed79bbef2a665b24874f0cdf9dfac00996f77a523f70c31f2eced5a904",
+   "bytes": 179920,
+   "id": "pf_fan120_frame_black__lod1",
+   "category": "fan",
+   "lod": 1,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/fan/pf_fan120_frame_white__v1.0.glb",
+   "destination": "public/builder3d/models/pf_fan120_frame_white__v1.0.glb",
+   "sha256": "4a7fdb53c201a4b43cd088034a3e9f08ff1d33650e24afddc9388f8c4c6fdbf6",
+   "bytes": 732992,
+   "id": "pf_fan120_frame_white",
+   "category": "fan",
+   "lod": 0,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/fan/pf_fan120_frame_white__lod1__v1.0.glb",
+   "destination": "public/builder3d/models/pf_fan120_frame_white__lod1__v1.0.glb",
+   "sha256": "d63dc35eaee5a60c096ac0af9fe4ab7762222772f2fce363db619d9e92a95c93",
+   "bytes": 184368,
+   "id": "pf_fan120_frame_white__lod1",
+   "category": "fan",
+   "lod": 1,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/fan/pf_fan120_reverse_black__v1.0.glb",
+   "destination": "public/builder3d/models/pf_fan120_reverse_black__v1.0.glb",
+   "sha256": "58b7b8dd33dbe3e9e34c0af2fcf35b000aa43746e277de8f9a9b43e29b45ac97",
+   "bytes": 630608,
+   "id": "pf_fan120_reverse_black",
+   "category": "fan",
+   "lod": 0,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/fan/pf_fan120_reverse_black__lod1__v1.0.glb",
+   "destination": "public/builder3d/models/pf_fan120_reverse_black__lod1__v1.0.glb",
+   "sha256": "c7318e0b4bcc846e37c2198354228b120b5fe18cdac2f50c7bfffbaf74f11a02",
+   "bytes": 155904,
+   "id": "pf_fan120_reverse_black__lod1",
+   "category": "fan",
+   "lod": 1,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/fan/pf_fan120_reverse_white__v1.0.glb",
+   "destination": "public/builder3d/models/pf_fan120_reverse_white__v1.0.glb",
+   "sha256": "0d85749a4564212f81ffa1f8a74e8fc331446167c185234ab11818a26d75d083",
+   "bytes": 630608,
+   "id": "pf_fan120_reverse_white",
+   "category": "fan",
+   "lod": 0,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/fan/pf_fan120_reverse_white__lod1__v1.0.glb",
+   "destination": "public/builder3d/models/pf_fan120_reverse_white__lod1__v1.0.glb",
+   "sha256": "5f7cbfb948d0e3683e41367210d2beb9eeed162f34dbec0a02dbfb8f6f0498f9",
+   "bytes": 155904,
+   "id": "pf_fan120_reverse_white__lod1",
+   "category": "fan",
+   "lod": 1,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/fan/pf_fan120_mirror_black__v1.0.glb",
+   "destination": "public/builder3d/models/pf_fan120_mirror_black__v1.0.glb",
+   "sha256": "6ad6d0d2a9ed22b4b322e4f13aea7b2f69433e4dbd95e8e734a53601ae19cbe7",
+   "bytes": 782560,
+   "id": "pf_fan120_mirror_black",
+   "category": "fan",
+   "lod": 0,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/fan/pf_fan120_mirror_black__lod1__v1.0.glb",
+   "destination": "public/builder3d/models/pf_fan120_mirror_black__lod1__v1.0.glb",
+   "sha256": "c2e88f58ca7b0da97912f58890f62089635cc4dfe4b8335755b41509b1d2aab0",
+   "bytes": 214248,
+   "id": "pf_fan120_mirror_black__lod1",
+   "category": "fan",
+   "lod": 1,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/fan/pf_fan120_lcd_black__v1.0.glb",
+   "destination": "public/builder3d/models/pf_fan120_lcd_black__v1.0.glb",
+   "sha256": "959f807b5e15fccd0763073ef327432a57d022e342b50a0bc3ee45b55b8a25ec",
+   "bytes": 627692,
+   "id": "pf_fan120_lcd_black",
+   "category": "fan",
+   "lod": 0,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/fan/pf_fan120_lcd_black__lod1__v1.0.glb",
+   "destination": "public/builder3d/models/pf_fan120_lcd_black__lod1__v1.0.glb",
+   "sha256": "0adfb328f5af4d487b87fb0bb785f276705c62b955848044019a57163cf3d2d3",
+   "bytes": 187024,
+   "id": "pf_fan120_lcd_black__lod1",
+   "category": "fan",
+   "lod": 1,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/fan/pf_fan120_modular_black__v1.0.glb",
+   "destination": "public/builder3d/models/pf_fan120_modular_black__v1.0.glb",
+   "sha256": "8ec8214236c61944b10a39714ce64104ea36e6534cfcb34b707ab821f425649a",
+   "bytes": 719612,
+   "id": "pf_fan120_modular_black",
+   "category": "fan",
+   "lod": 0,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/fan/pf_fan120_modular_black__lod1__v1.0.glb",
+   "destination": "public/builder3d/models/pf_fan120_modular_black__lod1__v1.0.glb",
+   "sha256": "194dfa07b725ee36d62bff4f13fbdb22d7ab825547c5db7abd80129a2ee7d614",
+   "bytes": 186532,
+   "id": "pf_fan120_modular_black__lod1",
+   "category": "fan",
+   "lod": 1,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/fan/pf_fan120_slim_black__v1.0.glb",
+   "destination": "public/builder3d/models/pf_fan120_slim_black__v1.0.glb",
+   "sha256": "5cebf03eaa586945a65e8680dcf2b54b36806b932892d8c2fe3d69f59511d134",
+   "bytes": 565548,
+   "id": "pf_fan120_slim_black",
+   "category": "fan",
+   "lod": 0,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/fan/pf_fan120_slim_black__lod1__v1.0.glb",
+   "destination": "public/builder3d/models/pf_fan120_slim_black__lod1__v1.0.glb",
+   "sha256": "a477aa103d54b5439f0730d39afdddf037cd2cf8f0a4efe9161f9fe03e8eeb59",
+   "bytes": 135676,
+   "id": "pf_fan120_slim_black__lod1",
+   "category": "fan",
+   "lod": 1,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/fan/pf_fan120_thick_black__v1.0.glb",
+   "destination": "public/builder3d/models/pf_fan120_thick_black__v1.0.glb",
+   "sha256": "6949bab2f49f9f567eac9d56354ed650e7aaaacb9e7a11fa56ed49d5b31989cb",
+   "bytes": 582448,
+   "id": "pf_fan120_thick_black",
+   "category": "fan",
+   "lod": 0,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/fan/pf_fan120_thick_black__lod1__v1.0.glb",
+   "destination": "public/builder3d/models/pf_fan120_thick_black__lod1__v1.0.glb",
+   "sha256": "97e2b2e2d18f41142dd72ed0f6980b1ee12e13df4bc6bc64c2de3453148ac856",
+   "bytes": 142596,
+   "id": "pf_fan120_thick_black__lod1",
+   "category": "fan",
+   "lod": 1,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/fan/pf_fan140_pwm_black__v1.0.glb",
+   "destination": "public/builder3d/models/pf_fan140_pwm_black__v1.0.glb",
+   "sha256": "f255b8f1e94594d4eaf2ac594c97a168ffb70c75692aea9e84dea2b6ea0dc82a",
+   "bytes": 552628,
+   "id": "pf_fan140_pwm_black",
+   "category": "fan",
+   "lod": 0,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/fan/pf_fan140_pwm_black__lod1__v1.0.glb",
+   "destination": "public/builder3d/models/pf_fan140_pwm_black__lod1__v1.0.glb",
+   "sha256": "19566dd4b7004b0883f31bb9b40bcfb43736c0aec19830460ef9dcf8d4af3c94",
+   "bytes": 131104,
+   "id": "pf_fan140_pwm_black__lod1",
+   "category": "fan",
+   "lod": 1,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/fan/pf_fan140_pwm_white__v1.0.glb",
+   "destination": "public/builder3d/models/pf_fan140_pwm_white__v1.0.glb",
+   "sha256": "73300a2269019c6b2f906b377573efe05dc69a035462959db99b4d1399310419",
+   "bytes": 563976,
+   "id": "pf_fan140_pwm_white",
+   "category": "fan",
+   "lod": 0,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/fan/pf_fan140_pwm_white__lod1__v1.0.glb",
+   "destination": "public/builder3d/models/pf_fan140_pwm_white__lod1__v1.0.glb",
+   "sha256": "5897e5bdb408cd80a5f73e558634788c12e2bf879f3eac4b9fee8e33ca154ff9",
+   "bytes": 134400,
+   "id": "pf_fan140_pwm_white__lod1",
+   "category": "fan",
+   "lod": 1,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/fan/pf_fan140_argb_black__v1.0.glb",
+   "destination": "public/builder3d/models/pf_fan140_argb_black__v1.0.glb",
+   "sha256": "9555c21cb2d611b37d6a5a790241f89a9a15592bf8743d5864b8bf90051c4231",
+   "bytes": 626756,
+   "id": "pf_fan140_argb_black",
+   "category": "fan",
+   "lod": 0,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/fan/pf_fan140_argb_black__lod1__v1.0.glb",
+   "destination": "public/builder3d/models/pf_fan140_argb_black__lod1__v1.0.glb",
+   "sha256": "1952a7673bfed53ac67f4d07a878da786218b740337671294c6108d76c6bba90",
+   "bytes": 155408,
+   "id": "pf_fan140_argb_black__lod1",
+   "category": "fan",
+   "lod": 1,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/fan/pf_fan140_argb_white__v1.0.glb",
+   "destination": "public/builder3d/models/pf_fan140_argb_white__v1.0.glb",
+   "sha256": "4a8d2e67b75dff26b7fb1f97bc6d56ecea062ba5e362831d1d67faa3fdb20010",
+   "bytes": 626756,
+   "id": "pf_fan140_argb_white",
+   "category": "fan",
+   "lod": 0,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/fan/pf_fan140_argb_white__lod1__v1.0.glb",
+   "destination": "public/builder3d/models/pf_fan140_argb_white__lod1__v1.0.glb",
+   "sha256": "6640e05b0ff4f6f557cd742b87bffef589f8c3ede5f50977b718e97c7a750b8c",
+   "bytes": 155408,
+   "id": "pf_fan140_argb_white__lod1",
+   "category": "fan",
+   "lod": 1,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/fan/pf_fan140_frame_black__v1.0.glb",
+   "destination": "public/builder3d/models/pf_fan140_frame_black__v1.0.glb",
+   "sha256": "5de3e41e3b1bec22017e1ca1ddfd24eae96cca3f853a0abbd8a597bb95ccaf83",
+   "bytes": 712072,
+   "id": "pf_fan140_frame_black",
+   "category": "fan",
+   "lod": 0,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/fan/pf_fan140_frame_black__lod1__v1.0.glb",
+   "destination": "public/builder3d/models/pf_fan140_frame_black__lod1__v1.0.glb",
+   "sha256": "e1a88f19d5cb418daa6cba31181576358d9d515ce4da826ac34165556f1929b8",
+   "bytes": 180332,
+   "id": "pf_fan140_frame_black__lod1",
+   "category": "fan",
+   "lod": 1,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/fan/pf_fan140_frame_white__v1.0.glb",
+   "destination": "public/builder3d/models/pf_fan140_frame_white__v1.0.glb",
+   "sha256": "5a55e01f7be2a5288e3a72e6ec7a1649edfd05598c2b0f86398b411da9fbf130",
+   "bytes": 726880,
+   "id": "pf_fan140_frame_white",
+   "category": "fan",
+   "lod": 0,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/fan/pf_fan140_frame_white__lod1__v1.0.glb",
+   "destination": "public/builder3d/models/pf_fan140_frame_white__lod1__v1.0.glb",
+   "sha256": "706a8d968717282857c14a57c019982a689f28fade0cac94fb96906d13bb28ed",
+   "bytes": 184780,
+   "id": "pf_fan140_frame_white__lod1",
+   "category": "fan",
+   "lod": 1,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/fan/pf_fan140_reverse_black__v1.0.glb",
+   "destination": "public/builder3d/models/pf_fan140_reverse_black__v1.0.glb",
+   "sha256": "ee71392a157ad2c5cf5cc748be547b267c3911376b241a71dee832ae98322215",
+   "bytes": 626764,
+   "id": "pf_fan140_reverse_black",
+   "category": "fan",
+   "lod": 0,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/fan/pf_fan140_reverse_black__lod1__v1.0.glb",
+   "destination": "public/builder3d/models/pf_fan140_reverse_black__lod1__v1.0.glb",
+   "sha256": "c42e57e5a5a0eda2b8a1705bc217907bf9abe91c6e52dd2c923803d842023e87",
+   "bytes": 155416,
+   "id": "pf_fan140_reverse_black__lod1",
+   "category": "fan",
+   "lod": 1,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/fan/pf_fan140_reverse_white__v1.0.glb",
+   "destination": "public/builder3d/models/pf_fan140_reverse_white__v1.0.glb",
+   "sha256": "231268863218f2e1cf062559ecb3cf06655078b0d14f541efca7e234a3d04ff2",
+   "bytes": 626764,
+   "id": "pf_fan140_reverse_white",
+   "category": "fan",
+   "lod": 0,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/fan/pf_fan140_reverse_white__lod1__v1.0.glb",
+   "destination": "public/builder3d/models/pf_fan140_reverse_white__lod1__v1.0.glb",
+   "sha256": "38b68beb2a97734c6cfd260fc09cea1da818df6c43293a5d8b5022fd92884906",
+   "bytes": 155416,
+   "id": "pf_fan140_reverse_white__lod1",
+   "category": "fan",
+   "lod": 1,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/fan/pf_fan140_mirror_black__v1.0.glb",
+   "destination": "public/builder3d/models/pf_fan140_mirror_black__v1.0.glb",
+   "sha256": "dc3c79d3e625bbf444d83fbd8a9d3c3ad964501ab4c709e15eb60c3cc277ffd0",
+   "bytes": 777504,
+   "id": "pf_fan140_mirror_black",
+   "category": "fan",
+   "lod": 0,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/fan/pf_fan140_mirror_black__lod1__v1.0.glb",
+   "destination": "public/builder3d/models/pf_fan140_mirror_black__lod1__v1.0.glb",
+   "sha256": "6d74123acf7276eb1529e14d2a67f336e7fe82272f5c0c11d6d2a7a7e4f6c4c1",
+   "bytes": 214756,
+   "id": "pf_fan140_mirror_black__lod1",
+   "category": "fan",
+   "lod": 1,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/fan/pf_fan140_lcd_black__v1.0.glb",
+   "destination": "public/builder3d/models/pf_fan140_lcd_black__v1.0.glb",
+   "sha256": "b2098c5341b6ad4bfd051f12749b9d1a11f30a7af7e309f11491e9d0e7c23720",
+   "bytes": 623016,
+   "id": "pf_fan140_lcd_black",
+   "category": "fan",
+   "lod": 0,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/fan/pf_fan140_lcd_black__lod1__v1.0.glb",
+   "destination": "public/builder3d/models/pf_fan140_lcd_black__lod1__v1.0.glb",
+   "sha256": "3559c027c749728a3575359fc6fd27854c628476548f8a6b45ad4e95f7fbee0f",
+   "bytes": 187436,
+   "id": "pf_fan140_lcd_black__lod1",
+   "category": "fan",
+   "lod": 1,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/fan/pf_fan140_modular_black__v1.0.glb",
+   "destination": "public/builder3d/models/pf_fan140_modular_black__v1.0.glb",
+   "sha256": "d2d508864af7750f8612a93ca0ae60721a50da1fe073a0db7ec66086ad8eaf06",
+   "bytes": 713500,
+   "id": "pf_fan140_modular_black",
+   "category": "fan",
+   "lod": 0,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/fan/pf_fan140_modular_black__lod1__v1.0.glb",
+   "destination": "public/builder3d/models/pf_fan140_modular_black__lod1__v1.0.glb",
+   "sha256": "86d75deceb1c7788a5b8bde15b6618896b482876a164e2c460c8430ced4419c8",
+   "bytes": 186944,
+   "id": "pf_fan140_modular_black__lod1",
+   "category": "fan",
+   "lod": 1,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/fan/pf_fan140_slim_black__v1.0.glb",
+   "destination": "public/builder3d/models/pf_fan140_slim_black__v1.0.glb",
+   "sha256": "09e4ac79c987388ddf98ec649713163c70dd23b09dc07922904de4a04e3e361b",
+   "bytes": 563720,
+   "id": "pf_fan140_slim_black",
+   "category": "fan",
+   "lod": 0,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/fan/pf_fan140_slim_black__lod1__v1.0.glb",
+   "destination": "public/builder3d/models/pf_fan140_slim_black__lod1__v1.0.glb",
+   "sha256": "5a0646d38f3b5131aa92e51d36cbc1231d1972fdd13dfdbe535f71867fdb63b3",
+   "bytes": 134228,
+   "id": "pf_fan140_slim_black__lod1",
+   "category": "fan",
+   "lod": 1,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/fan/pf_fan140_thick_black__v1.0.glb",
+   "destination": "public/builder3d/models/pf_fan140_thick_black__v1.0.glb",
+   "sha256": "16f6005f9e0f410cf9e3ae6b537cf84f1e93c30e2c891fff4c7299ff634c1867",
+   "bytes": 580332,
+   "id": "pf_fan140_thick_black",
+   "category": "fan",
+   "lod": 0,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/fan/pf_fan140_thick_black__lod1__v1.0.glb",
+   "destination": "public/builder3d/models/pf_fan140_thick_black__lod1__v1.0.glb",
+   "sha256": "937c51535881a7179bb8055491caf63d5d945e544b95caa5971f0151d23e87f7",
+   "bytes": 139324,
+   "id": "pf_fan140_thick_black__lod1",
+   "category": "fan",
+   "lod": 1,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/ram/pf_platinum__v1.0.glb",
+   "destination": "public/builder3d/models/pf_platinum__v1.0.glb",
+   "sha256": "506fe3da0708622799432d6e6106e9500becb80e55f16441ef83bd1fb99a0906",
+   "bytes": 668200,
+   "id": "pf_platinum",
+   "category": "ram",
+   "lod": 0,
+   "fidelity": "dimensional"
+  },
+  {
+   "origin": "assets/shared3d/ram/pf_platinum__lod1__v1.0.glb",
+   "destination": "public/builder3d/models/pf_platinum__lod1__v1.0.glb",
+   "sha256": "2a0dcdd6ff38dc14c944c462a3973c1f968846e943bdf641b1681cebde75180b",
+   "bytes": 52068,
+   "id": "pf_platinum__lod1",
+   "category": "ram",
+   "lod": 1,
+   "fidelity": "dimensional"
+  },
+  {
+   "origin": "assets/shared3d/ram/pf_beast__v1.0.glb",
+   "destination": "public/builder3d/models/pf_beast__v1.0.glb",
+   "sha256": "ea1569534bc5970f838dee0d400fed4906d2ae016fa0741e1dda5e4dd7caf04c",
+   "bytes": 474600,
+   "id": "pf_beast",
+   "category": "ram",
+   "lod": 0,
+   "fidelity": "dimensional"
+  },
+  {
+   "origin": "assets/shared3d/ram/pf_beast__lod1__v1.0.glb",
+   "destination": "public/builder3d/models/pf_beast__lod1__v1.0.glb",
+   "sha256": "e0127e65ce8d8c35689e4694815059d0d60fd8e4e94317a5a3f4fd07a3f05ad6",
+   "bytes": 30336,
+   "id": "pf_beast__lod1",
+   "category": "ram",
+   "lod": 1,
+   "fidelity": "dimensional"
+  },
+  {
+   "origin": "assets/shared3d/ram/pf_flare__v1.0.glb",
+   "destination": "public/builder3d/models/pf_flare__v1.0.glb",
+   "sha256": "28214a993898cd012305afd885dbcb22c2126cbea209e5f5cc5caa5cf9b4c162",
+   "bytes": 451224,
+   "id": "pf_flare",
+   "category": "ram",
+   "lod": 0,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/ram/pf_flare__lod1__v1.0.glb",
+   "destination": "public/builder3d/models/pf_flare__lod1__v1.0.glb",
+   "sha256": "ca0753597242f9c9fd1c335539bd653a08972221a7bccb498602b5fcb4ec9521",
+   "bytes": 27760,
+   "id": "pf_flare__lod1",
+   "category": "ram",
+   "lod": 1,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/ram/pf_z5__v1.0.glb",
+   "destination": "public/builder3d/models/pf_z5__v1.0.glb",
+   "sha256": "2cc7f705f289bf462d95921f1bcbc62774782032d4dafd0f2e5ca57e6cd744e1",
+   "bytes": 250260,
+   "id": "pf_z5",
+   "category": "ram",
+   "lod": 0,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/ram/pf_z5__lod1__v1.0.glb",
+   "destination": "public/builder3d/models/pf_z5__lod1__v1.0.glb",
+   "sha256": "d4e3be4767a58714b00c79c6f6fbec78bedc694c255f98947bf2768ff34165b2",
+   "bytes": 18580,
+   "id": "pf_z5__lod1",
+   "category": "ram",
+   "lod": 1,
+   "fidelity": "generic-illustrative"
+  },
+  {
+   "origin": "assets/shared3d/gpu/pf_dual228__v1.0.glb",
+   "destination": "public/builder3d/models/pf_dual228__v1.0.glb",
+   "sha256": "db7631c5a84f70299985334fddde519bae737a69d2a3fb156463eb290e88dee7",
+   "bytes": 1702048,
+   "id": "pf_dual228",
+   "category": "gpu",
+   "lod": 0,
+   "fidelity": "dimensional"
+  },
+  {
+   "origin": "assets/shared3d/gpu/pf_dual228__lod1__v1.0.glb",
+   "destination": "public/builder3d/models/pf_dual228__lod1__v1.0.glb",
+   "sha256": "c587a563bc65ddd08349e6775e79b3b425fdc6905b9e4b3abb942fa193544b53",
+   "bytes": 544752,
+   "id": "pf_dual228__lod1",
+   "category": "gpu",
+   "lod": 1,
+   "fidelity": "dimensional"
+  },
+  {
+   "origin": "assets/shared3d/gpu/pf_triple304__v1.0.glb",
+   "destination": "public/builder3d/models/pf_triple304__v1.0.glb",
+   "sha256": "d0ab409eef22553456c117af594ba388a0838eb6f1444ba18de04ff6125147d8",
+   "bytes": 2263844,
+   "id": "pf_triple304",
+   "category": "gpu",
+   "lod": 0,
+   "fidelity": "dimensional"
+  },
+  {
+   "origin": "assets/shared3d/gpu/pf_triple304__lod1__v1.0.glb",
+   "destination": "public/builder3d/models/pf_triple304__lod1__v1.0.glb",
+   "sha256": "8d755947798847b2efbaae9b577148e6846f6b2e3afa2c5a026d4d37b4acc679",
+   "bytes": 694724,
+   "id": "pf_triple304__lod1",
+   "category": "gpu",
+   "lod": 1,
+   "fidelity": "dimensional"
+  }
+ ]
+}
