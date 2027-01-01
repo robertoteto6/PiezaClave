@@ -7,7 +7,7 @@ const fixes=JSON.parse(readFileSync(new URL('../docs/catalog-audit-corrections-2
 
 test('correcciones de auditoría llegan al catálogo diferido sin cambiar identidades',async ()=>{
   await loadFullCatalog({withImages:false});
-  assert.equal(fixes.length,260);
+  assert.equal(fixes.length,268);
   for(const entry of fixes){
     const part=realById.get(entry.id);
     assert.ok(part,entry.id);
@@ -77,4 +77,22 @@ test('Pentium Gold UHD 630 y Crucial P510 2 TB conservan variantes exactas',asyn
     assert.equal(two.spec.randomReadIops,1400000);
     assert.equal(two.spec.randomWriteIops,1500000);
   }
+});
+
+test('Celeron G5905 y variantes T/E/TE conservan caché, frecuencia gráfica y memoria de su SKU',async ()=>{
+  await loadFullCatalog({withImages:false});
+  const {specOverlay20261229}=await import('../data/spec-overlays/2026-12-29.js');
+  const spec=model=>realById.get('intel-celeron-'+model).spec;
+  assert.equal(spec('g5905').cacheL3Mb,4);
+  assert.equal(spec('g5905t').cacheL3Mb,4);
+  assert.equal(spec('g5900').cacheL3Mb,2);
+  assert.equal(spec('g5905').igpuClockMhz,1050);
+  assert.equal(spec('g5900').igpuClockMhz,1050);
+  for(const model of ['g5905t','g5900t','g5900e','g5900te'])assert.equal(spec(model).igpuClockMhz,1000);
+  for(const model of ['g5900e','g5900te']){
+    assert.equal(spec(model).memorySupport,'DDR4-2400');
+    assert.equal(specOverlay20261229['intel-celeron-'+model].maxMemoryMt,2400);
+    assert.equal(specOverlay20261229['intel-celeron-'+model].ddr4MaxMt,2400);
+  }
+  assert.equal(spec('g5900').memorySupport,'DDR4-2666');
 });
