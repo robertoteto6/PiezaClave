@@ -547,7 +547,7 @@ test('las guías por presupuesto usan piezas reales compatibles, precios observa
       assert.equal(bench.fps, row[1], guide.slug + ': FPS de ' + example[0]);
       assert.equal(bench.low, row[2], guide.slug + ': métrica de fluidez de ' + example[0]);
       const fps = bench.fps.toLocaleString('es-ES', {minimumFractionDigits: 1, maximumFractionDigits: 1});
-      assert.ok(html.includes(escHtml(example[0]) + ' (' + escHtml(example[1]) + '): ' + fps + ' FPS medios'),
+      assert.ok(html.includes(escHtml(example[0]) + ' (' + escHtml(bench.settings) + '): ' + fps + ' FPS medios'),
         guide.slug + ': cifra visible de ' + example[0]);
     }
     // Precio total mezclando tiendas, con un envío por tienda y fecha de observación.
@@ -998,7 +998,7 @@ test('la guía 1440p monta tres niveles compatibles con precios observados, alte
       assert.equal(bench.fps, row[1], build.name + ': FPS de ' + example[0]);
       assert.equal(bench.low, row[2], build.name + ': percentil de ' + example[0]);
       const fps = bench.fps.toLocaleString('es-ES', {minimumFractionDigits: 1, maximumFractionDigits: 1});
-      assert.ok(html.includes(escHtml(example[0]) + ' (' + escHtml(example[1]) + '): ' + fps + ' FPS medios'),
+      assert.ok(html.includes(escHtml(example[0]) + ' (' + escHtml(bench.settings) + '): ' + fps + ' FPS medios'),
         build.name + ': cifra visible de ' + example[0]);
     }
   });
@@ -1102,7 +1102,7 @@ test('la guía de streaming monta dos niveles compatibles con NVENC declarado y 
       assert.equal(bench.fps, row[1], build.name + ': FPS de ' + example[0]);
       assert.equal(bench.low, row[2], build.name + ': percentil de ' + example[0]);
       const fps = bench.fps.toLocaleString('es-ES', {minimumFractionDigits: 1, maximumFractionDigits: 1});
-      assert.ok(html.includes(escHtml(example[0]) + ' (' + escHtml(example[1]) + '): ' + fps + ' FPS medios'),
+      assert.ok(html.includes(escHtml(example[0]) + ' (' + escHtml(bench.settings) + '): ' + fps + ' FPS medios'),
         build.name + ': cifra visible de ' + example[0]);
     }
   });
@@ -1221,7 +1221,7 @@ test('la guía silenciosa razona por TDP y tamaños sin cifras de ruido inventad
       assert.equal(bench.fps, row[1], build.name + ': FPS de ' + example[0]);
       assert.equal(bench.low, row[2], build.name + ': percentil de ' + example[0]);
       const fps = bench.fps.toLocaleString('es-ES', {minimumFractionDigits: 1, maximumFractionDigits: 1});
-      assert.ok(html.includes(escHtml(example[0]) + ' (' + escHtml(example[1]) + '): ' + fps + ' FPS medios'),
+      assert.ok(html.includes(escHtml(example[0]) + ' (' + escHtml(bench.settings) + '): ' + fps + ' FPS medios'),
         build.name + ': cifra visible de ' + example[0]);
     }
   });

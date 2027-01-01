@@ -175,3 +175,31 @@ test('ComputerBase RTX 5060 distingue el modo DLSS/FSR a resolución nativa del 
   const f1=campaign.find(g=>g.name==='F1 24');
   assert.match(f1.profiles.find(p=>p[0]==='1440p'&&p[3]==='off')[1],/TAA nativo$/);
 });
+
+test('ComputerBase 2026 usa DLSS 4.0, FSR por familia y XeSS según título, no DLSS 4.5',()=>{
+  const campaign=games.filter(g=>g.campaign==='cb-parcours-2026');
+  const q=(name,model,index=0)=>qualityForModel(campaign.find(g=>g.name===name).profiles[index][1],model);
+  assert.equal(q('Alan Wake 2','RTX 5090'),'Detalles máximos · DLSS 4.0 Calidad');
+  assert.equal(q('Alan Wake 2','Arc B580'),'Detalles máximos · FSR 2 Calidad');
+  assert.equal(q('Alan Wake 2','RX 9070 XT'),'Detalles máximos · FSR 2 Calidad');
+  assert.match(q('Alan Wake 2','RTX 5090',1),/RT bajo/);
+  assert.match(q('Anno 117: Pax Romana','RX 9070 XT'),/FSR 4\.1 Calidad$/);
+  assert.match(q('Anno 117: Pax Romana','RX 7800 XT'),/FSR 3\.1 Calidad$/);
+  assert.match(q('Anno 117: Pax Romana','Arc B580'),/XeSS Ultra Calidad$/);
+  assert.match(q('ARC Raiders','Arc B580'),/XeSS Nativo$/);
+  assert.match(q('Doom: The Dark Ages','RX 9070 XT'),/FSR 3\.1 Nativo$/);
+  assert.match(q('Pragmata','Arc B580'),/FSR 3\.1 Calidad$/);
+  assert.match(q('Resident Evil Requiem','Arc B580'),/FSR 3\.1 Calidad$/);
+  assert.match(q('Indiana Jones and the Great Circle','Arc B580'),/FSR 3\.1 Nativo$/);
+  assert.match(q('Kingdom Come: Deliverance 2','RTX 5090'),/^Ultra · DLSS 4\.0 Nativo$/);
+  let rows=0;
+  for(const game of campaign)for(const profile of game.profiles){
+    assert.doesNotMatch(profile[1],/DLSS 4\.5/);
+    for(const [model] of profile[2]){
+      const shown=qualityForModel(profile[1],model);
+      assert.doesNotMatch(shown,/\//,game.name+' '+model);
+      rows++;
+    }
+  }
+  assert.equal(rows,1329);
+});

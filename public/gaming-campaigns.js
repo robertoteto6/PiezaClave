@@ -117,7 +117,7 @@ export const campaigns={
     drivers:'AMD Adrenalin 26.3.1 · Nvidia GeForce 596.21 · Intel Arc 8629',
     os:'Windows 11 25H2 · ReBAR · VBS/HVCI · fuente Asus ROG Thor Platinum III 1200 W · SSD Team Group MP44 8 TB · caja Fractal Design Torrent',
     lowLabel:'Percentil 1',metricDescription:'ComputerBase publica FPS medios y percentil 1 (Perzentil-FPS) en esta campaña; no documenta las pasadas ni la herramienta de captura.',
-    metric:'FPS medios y percentil 1 (Perzentil-FPS) en 1440p, UWQHD y 4K, raster y ray tracing; sin 1080p ni frame generation. DLSS Ray Reconstruction donde está disponible y beneficia, excepto Crimson Desert. Los ratings de media geométrica del artículo no se incorporan como juego'
+    metric:'FPS medios y percentil 1 (Perzentil-FPS) en 1440p, UWQHD y 4K, raster y ray tracing; sin 1080p ni frame generation. DLSS 4.0 preset K (no 4.5); FSR 4.1/3.1 según GPU y juego, FSR 2 en Alan Wake 2. XeSS Ultra Calidad o nativo donde se usa; modos y calidad visual no intercambiables. DLSS/FSR Ray Reconstruction donde está disponible y beneficia, excepto Crimson Desert. Los ratings de media geométrica del artículo no se incorporan como juego'
   },
   'ts-battlefield6-2025-10-09':{
     lab:'ts',title:'Battlefield 6 — benchmark de 43 GPU de TechSpot',date:'9 de octubre de 2025',

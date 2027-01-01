@@ -644,6 +644,18 @@ export function metricInfo(game){
 export function qualityForModel(quality,model){
   const vendor=/^RTX/.test(model??'')?'DLSS':/^GTX/.test(model??'')?'TSR':/^RX/.test(model??'')?'FSR':/^Arc/.test(model??'')?'XeSS':null;
   if(!vendor)return quality;
+  // ComputerBase 2026 publica modo y versión por familia de GPU, no un
+  // único FSR para todas las Radeon ni XeSS para todos los juegos de Arc.
+  const explicit=/DLSS 4\.0 (?:Calidad|Nativo)(?:\/(?:FSR (?:4\.1|3\.1|2) (?:Calidad|Nativo)|XeSS (?:Ultra Calidad|Nativo)))+/g;
+  quality=quality.replace(explicit,group=>{
+    const options=group.split('/');
+    const fsr=options.filter(option=>option.startsWith('FSR'));
+    if(vendor==='FSR'&&fsr.length>1){
+      return fsr.find(option=>option.startsWith(/^RX 9\d{3}\b/.test(model)?'FSR 4.1':'FSR 3.1'))??group;
+    }
+    return options.find(option=>option.startsWith(vendor))
+      ??(vendor==='XeSS'?fsr.find(option=>option.startsWith('FSR 3.1'))??fsr[0]:undefined)??group;
+  });
   return quality.replace(/(?:DLSS|FSR|XeSS|TSR)(?: [\d.]+)?(?:\/(?:DLSS|FSR|XeSS|TSR)(?: [\d.]+)?)+/g,group=>{
     const options=group.split('/');
     // DLSS requiere GeForce RTX; GTX no dispone de DLSS. En Arc sin XeSS/TSR documentados
