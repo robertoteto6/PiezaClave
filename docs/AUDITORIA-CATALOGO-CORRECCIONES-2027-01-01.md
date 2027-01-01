@@ -46,3 +46,9 @@ Totales: 189 errores históricos detectados, 169 corregidos en main, 18 en esta 
 Threadripper 3990X: [especificaciones AMD exactas](https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen-threadripper/ryzen-threadripper-3000-series/amd-ryzen-threadripper-3990x.html) distinguen 64 carriles nativos totales, 56 utilizables y 16 adicionales utilizables procedentes de TRX40. Se corrige el campo de CPU de 88 (plataforma) a 64; no implica que 64 sean utilizables. Las fichas actuales 3960X y 3970X omiten el número de carriles nativos; el anuncio de 2019 especifica 88 totales/72 utilizables de CPU + chipset, por lo que conservamos la ambigüedad documentada y no extrapolamos. Threadripper PRO 7000/9000 tiene 148 totales, 144 utilizables y 128 Gen5: el escalar 128 indica Gen5, no el total; requiere aclaración del esquema, no un cambio numérico sin contexto. Los límites de RAM de TRX50/WRX90 son de plataforma, no de cualquier placa.
 
 Total: 190 errores históricos detectados, 169 corregidos en main, 19 preparados en esta rama, dos L2 pendientes. 269 entradas efectivas acumuladas. No se toca main ni producción.
+
+## Continuación corte 77 (1 de enero)
+
+Tres frecuencias base AMD PRO confirmadas tanto por la ficha exacta como por el anuncio de lanzamiento: Ryzen 5 PRO 7645, 3.7 → 3.8 GHz; Ryzen 5 PRO 4650GE, 3.1 → 3.3 GHz; Ryzen 3 PRO 4350GE, 3.2 → 3.5 GHz. Sin alterar el boost ni las variantes G no GE. En 33 Intel Alder/Raptor Lake, ECC depende de placa, chipset y memoria compatibles; las fichas AMD antiguas que omiten ECC o carriles totales no acreditan el dato por sí solas.
+
+Total: 193 errores históricos detectados, 169 corregidos en main, 22 preparados aquí, dos L2 pendientes. 272 entradas efectivas acumuladas. No se toca main, producción ni benchmarks.

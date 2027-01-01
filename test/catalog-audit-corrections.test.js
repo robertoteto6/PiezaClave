@@ -7,7 +7,7 @@ const fixes=JSON.parse(readFileSync(new URL('../docs/catalog-audit-corrections-2
 
 test('correcciones de auditoría llegan al catálogo diferido sin cambiar identidades',async ()=>{
   await loadFullCatalog({withImages:false});
-  assert.equal(fixes.length,269);
+  assert.equal(fixes.length,272);
   for(const entry of fixes){
     const part=realById.get(entry.id);
     assert.ok(part,entry.id);
@@ -104,4 +104,13 @@ test('Threadripper 3990X distingue carriles nativos de CPU de los de la platafor
   assert.equal(cpu.spec.pcieVersion,'4.0');
   assert.equal(cpu.spec.memoryChannels,4);
   assert.equal(cpu.browseOnly,true);
+});
+
+test('Ryzen PRO conserva frecuencia de base exacta por SKU y no confunde G con GE',async ()=>{
+  await loadFullCatalog({withImages:false});
+  for(const [id,base,boost] of [['5-pro-7645',3.8,5.1],['5-pro-4650ge',3.3,4.2],['3-pro-4350ge',3.5,4],['5-pro-4650g',3.7,4.2],['3-pro-4350g',3.8,4]]){
+    const p=realById.get('amd-ryzen-'+id);
+    assert.equal(p.spec.baseGhz,base);
+    assert.equal(p.spec.boostGhz,boost);
+  }
 });
