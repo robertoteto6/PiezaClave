@@ -3822,13 +3822,13 @@ export function bottleneckPageData(parts = realProducts) {
 export function bottleneckPage(version, {parts = realProducts} = {}) {
   const path = bottleneckPath;
   const title = 'Calculadora de cuello de botella CPU y GPU | PiezaClave';
-  const description = metaDescription('Comprueba si tu procesador frena a tu tarjeta gráfica con FPS medidos en juegos a 1080p, 1440p y 4K, sin porcentajes inventados.');
+  const description = metaDescription('Consulta FPS medidos de combinaciones CPU y GPU y compara referencias a 1080p, 1440p y 4K; distingue medición directa de estimación.');
   const data = bottleneckPageData(parts);
   const faq = [
     ['¿Qué es un cuello de botella?', 'Una pieza que impide que otra rinda lo que puede. En juegos, lo habitual es que mande la gráfica. El problema es que el procesador la frene, o que la gráfica se quede muy corta para el resto del equipo.'],
     ['¿Por qué no dais un porcentaje?', 'El límite cambia con el juego, la resolución y los ajustes, así que una cifra única no describe tu PC. Enseñamos los FPS medidos de cada juego para que veas cuándo importa.'],
-    ['¿Cómo se calcula?', 'Por cada juego se comparan los FPS que permitió tu procesador en una prueba con una gráfica muy potente con los que dio tu gráfica en una prueba con un procesador potente. Con menos de un 15 % de diferencia se consideran parejos, porque son pruebas distintas.'],
-    ['¿Por qué falta mi resolución o mi pieza?', 'Solo cuentan los juegos medidos con las dos piezas. A 1080p hay menos pruebas que a 1440p. Si no hay al menos tres juegos, no damos veredicto.'],
+    ['¿Cómo se calcula?', 'Si existe medición conjunta, la mostramos sin afirmar qué pieza limita. En otras pruebas, comparamos referencias; solo votan las que comparten resolución, escena, ajustes y estado RT documentado. Diferencias inferiores al 15 % se consideran próximas. No es una medición de tu equipo.'],
+    ['¿Por qué falta mi resolución o mi pieza?', 'Si faltan pruebas comparables, mostramos referencias con sus condiciones sin indicar un límite. Se necesitan al menos tres comparaciones comparables para una estimación.'],
   ];
   const jsonLd = [
     {
@@ -3847,7 +3847,7 @@ export function bottleneckPage(version, {parts = realProducts} = {}) {
   return head({title, description, path, jsonLd, version, pageContext: {page_type: 'bottleneck'}, stylesheet: '/bottleneck.css'}) + `    <main class="static-page" id="contenido" tabindex="-1">
       ${breadcrumbHtml([['Inicio', '/'], ['Cuello de botella']])}
       <h1>Calculadora de cuello de botella</h1>
-      <p class="static-summary">Elige tu gráfica y tu procesador: comparamos los FPS medidos que permite cada uno, juego por juego.</p>
+      <p class="static-summary">Elige tu gráfica y tu procesador: consulta mediciones directas o referencias de pruebas distintas. Solo se indica un posible límite si hay evidencia suficiente.</p>
       <form class="bottleneck-form" onsubmit="return false">
         <label>Tarjeta gráfica
           <select id="bottleneck-gpu" disabled><option value="">Elige tu gráfica</option>${options(Object.keys(data.gpus).map((model) => [model, model]))}</select>

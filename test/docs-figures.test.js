@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {games} from '../public/gaming.js';
+import {games,benchmarkTitle} from '../public/gaming.js';
 import {cpuCatalog} from '../public/cpu-gaming.js';
 
 // Las cifras de docs/FUNCIONES.md describen los datos publicados: si cambian
@@ -17,7 +17,7 @@ test('las cifras del generador por FPS coinciden con public/gaming-data.js',()=>
     rows+=list.length;
     byLab[game.lab]=(byLab[game.lab]||0)+list.length;
   }
-  const names=new Set(games.map(g=>g.name)).size;
+  const names=new Set(games.map(g=>benchmarkTitle(g.name))).size;
   assert.ok(doc.includes(`Las ${es(rows)} filas de \`public/gaming-data.js\` cubren ${names} juegos distintos (${games.length} entradas por campaña) y ${profiles} perfiles.`),
     `Actualiza docs/FUNCIONES.md: ${rows} filas, ${names} juegos, ${games.length} entradas, ${profiles} perfiles`);
   for(const [lab,label] of [['cb','ComputerBase'],['ts','TechSpot'],['kg','KitGuru']])

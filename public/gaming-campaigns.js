@@ -14,8 +14,8 @@ export const campaigns={
     gpuVariants:'28 modelos por nombre de GPU; variante de ensamblador no publicada',
     drivers:'AMD Adrenalin 24.3.1 · Nvidia GeForce 552.12 · Intel Arc 5382',
     os:'Windows 11 23H2 · HVCI activo · ReBAR en gráficas compatibles',
-    lowLabel:'Percentil',metricDescription:'ComputerBase publica FPS medios y un percentil; en esta campaña no define el percentil ni la herramienta de captura.',
-    metric:'FPS medios y percentil (ComputerBase no define el percentil en el artículo)'
+    lowLabel:'Percentil 1',metricDescription:'Las gráficas de ComputerBase identifican FPS medios y percentil 1 (1% Perzentil); no se presupone que su cálculo sea igual a 1% low de otros medios.',
+    metric:'FPS medios y percentil 1 (etiqueta de las gráficas)'
   },
   'cb-pubg-2024-04-23':{
     lab:'cb',title:'PUBG: Battlegrounds — benchmark ComputerBase',date:'23 de abril de 2024',
@@ -25,8 +25,8 @@ export const campaigns={
     gpuVariants:'28 modelos por nombre de GPU; variante de ensamblador no publicada',
     drivers:'AMD Adrenalin 24.3.1 · Nvidia GeForce 552.12 · Intel Arc 5382',
     os:'Windows 11 23H2 · HVCI activo',
-    lowLabel:'Percentil',metricDescription:'ComputerBase publica FPS medios y un percentil; en esta campaña no define el percentil ni la herramienta de captura.',
-    metric:'FPS medios y percentil (definición no publicada en el artículo)'
+    lowLabel:'Percentil 1',metricDescription:'Las gráficas de ComputerBase identifican FPS medios y percentil 1 (1% Perzentil); no se presupone que su cálculo sea igual a 1% low de otros medios.',
+    metric:'FPS medios y percentil 1 (etiqueta de las gráficas)'
   },
   'cb-cs2-2024-04-29':{
     lab:'cb',title:'Counter-Strike 2 — benchmark ComputerBase',date:'29 de abril de 2024',
@@ -36,8 +36,8 @@ export const campaigns={
     gpuVariants:'28 modelos por nombre de GPU; variante de ensamblador no publicada',
     drivers:'AMD Adrenalin 24.3.1 · Nvidia GeForce 552.12 · Intel Arc 5382',
     os:'Windows 11 23H2 · HVCI activo',
-    lowLabel:'Percentil',metricDescription:'ComputerBase publica FPS medios y un percentil; en esta campaña no define el percentil ni la herramienta de captura.',
-    metric:'FPS medios y percentil (definición no publicada en el artículo)'
+    lowLabel:'Percentil 1',metricDescription:'Las gráficas de ComputerBase identifican FPS medios y percentil 1 (1% Perzentil); no se presupone que su cálculo sea igual a 1% low de otros medios.',
+    metric:'FPS medios y percentil 1 (etiqueta de las gráficas)'
   },
   'cb-palworld-2024-05-13':{
     lab:'cb',title:'Palworld (Early Access) — benchmark ComputerBase',date:'13 de mayo de 2024',
@@ -47,8 +47,8 @@ export const campaigns={
     gpuVariants:'28 modelos por nombre de GPU; variante de ensamblador no publicada',
     drivers:'AMD Adrenalin 24.3.1 · Nvidia GeForce 552.22 · Intel Arc 5444',
     os:'Windows 11 23H2 · HVCI activo',
-    lowLabel:'Percentil',metricDescription:'ComputerBase publica FPS medios y un percentil; en esta campaña no define el percentil ni la herramienta de captura.',
-    metric:'FPS medios y percentil (definición no publicada en el artículo)'
+    lowLabel:'Percentil 1',metricDescription:'Las gráficas de ComputerBase identifican FPS medios y percentil 1 (1% Perzentil); no se presupone que su cálculo sea igual a 1% low de otros medios.',
+    metric:'FPS medios y percentil 1 (etiqueta de las gráficas)'
   },
   'cb-hunt-2024-08':{
     lab:'cb',title:'Hunt: Showdown 1896 — benchmark ComputerBase',date:'agosto de 2024',
@@ -58,8 +58,8 @@ export const campaigns={
     gpuVariants:'Modelos según gráfico; variante de ensamblador no publicada',
     drivers:'AMD Adrenalin 24.7.1 · Nvidia GeForce 560.81 · Intel Arc 5971',
     os:'Windows 11 23H2 · HVCI activo',
-    lowLabel:'Percentil',metricDescription:'ComputerBase publica FPS medios y un percentil; en esta campaña no define el percentil ni la herramienta de captura.',
-    metric:'FPS medios y percentil (definición no publicada en el artículo)'
+    lowLabel:'Percentil 1',metricDescription:'Las gráficas de ComputerBase identifican FPS medios y percentil 1 (1% Perzentil); no se presupone que su cálculo sea igual a 1% low de otros medios.',
+    metric:'FPS medios y percentil 1 (etiqueta de las gráficas)'
   },
   'cb-rtx5060-2025-06-02':{
     lab:'cb',title:'GeForce RTX 5060 — recorrido de 23 juegos de ComputerBase',date:'2 de junio de 2025',
@@ -69,8 +69,8 @@ export const campaigns={
     gpuVariants:'RTX 5060 Asus Prime OC (OC de fábrica); FE explícitas en RTX 3060 Ti, 3080 10 GB, 4090, 5080 y 5090; variante del resto no publicada. A 1080p solo 11 GPU lentas; campo completo a 1440p; sin 4K',
     drivers:'Por GPU: Radeon 24.20.19.05 (antiguas) y 24.30.31.03 (RX 9070/9070 XT) · GeForce 566.14 (antiguas), 571.86 (4090/4080 Super reprobadadas), 572.02 (5080), 572.43 (5070 Ti), 572.50 (5070), 575.94 (5060 Ti), 576.52 (5060) · Arc 6299 y 6249/6251 (B580)',
     os:'Windows 11 24H2 · VBS+HVCI · ReBAR en todas',
-    lowLabel:'Percentil',metricDescription:'ComputerBase publica FPS medios y un percentil; en esta campaña no define el percentil ni la herramienta de captura.',
-    metric:'FPS medios y percentil (definición, pasadas y herramienta no publicadas). Sin frame generation; DLSS Ray Reconstruction activado cuando existe'
+    lowLabel:'Percentil 1',metricDescription:'Las gráficas de ComputerBase identifican FPS medios y percentil 1 (1% Perzentil); no se presupone que su cálculo sea igual a 1% low de otros medios.',
+    metric:'FPS medios y percentil 1 (etiqueta de las gráficas; pasadas y herramienta no acreditadas). Sin frame generation; DLSS Ray Reconstruction activado cuando existe'
   },
   'cb-valorant-2025-08-05':{
     lab:'cb',title:'Valorant (Unreal Engine 5) — benchmark ComputerBase',date:'5 de agosto de 2025',
@@ -80,8 +80,8 @@ export const campaigns={
     gpuVariants:'Modelos según gráfico; variante de ensamblador no publicada',
     drivers:'AMD Adrenalin 25.6.3 · Nvidia GeForce 577.00 · Intel Arc 6972',
     os:'Windows 11 24H2 · HVCI activo',
-    lowLabel:'Percentil',metricDescription:'ComputerBase publica FPS medios y un percentil; en esta campaña no define el percentil ni la herramienta de captura.',
-    metric:'FPS medios y percentil (definición no publicada en el artículo)'
+    lowLabel:'Percentil 1',metricDescription:'Las gráficas de ComputerBase identifican FPS medios y percentil 1 (1% Perzentil); no se presupone que su cálculo sea igual a 1% low de otros medios.',
+    metric:'FPS medios y percentil 1 (etiqueta de las gráficas)'
   },
   'ts-rtx5070-2025-03-04':{
     lab:'ts',title:'GeForce RTX 5070 — review de TechSpot (16 juegos)',date:'4 de marzo de 2025',

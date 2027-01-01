@@ -17,7 +17,8 @@ const cpuCatalog = names.map(name => ({
     {
       credit: 'Prueba CPU',
       source: 'https://example.com/cpu',
-      quality: ['Medio', 'Ultra · Ray Tracing'],
+      quality: ['Medio · sin RT', 'Ultra · Ray Tracing'],
+      graphics: ['Referencia'],
       resolutions: ['1080p'],
       processors: ['lento', 'rapido'],
       rows: [
@@ -33,7 +34,7 @@ const cpuCatalog = names.map(name => ({
     }
   ]
 }));
-const profile = (quality, results) => ['1440p', quality, results];
+const profile = (quality, results) => ['1440p', quality, results, quality==='RT Alto'?'on':'off'];
 const games = names.map(name => ({
   name,
   lab: 'a',
@@ -65,15 +66,16 @@ test('cada juego compara lo que permite cada pieza, con un margen del 15 %', () 
   // La gráfica sin trazado de rayos se enfrenta a la calidad media del procesador.
   assert.deepEqual(
     slow.rows.map(row => [row.cpu, row.gpu, row.cpuQuality, row.gpuQuality]),
-    names.map(() => [80, 100, 'Medio', 'Ultra'])
+    names.map(() => [50, 100, 'Ultra · Ray Tracing', 'Ultra'])
   );
-  assert.equal(slow.verdict, 'cpu');
-  assert.equal(slow.warning, 'cpu');
+  assert.equal(slow.verdict, 'few');
+  assert.equal(slow.warning, null);
+  assert.ok(slow.rows.every(row=>row.cpuResolution==='1080p'&&row.gpuResolution==='1440p'&&row.limit==='context'));
   const fast = bottleneck(data, 'rapido', 'G', '1440p');
-  assert.equal(fast.verdict, 'gpu');
+  assert.equal(fast.verdict, 'few');
   assert.equal(fast.warning, null, 'que mande la gráfica es lo normal');
-  assert.equal(bottleneck(data, 'rapido', 'pequeña', '1440p').warning, 'gpu', 'gráfica muy corta');
-  assert.equal(bottleneck(data, 'rapido-f', 'G', '1440p').verdict, 'gpu', 'mismo chip, misma prueba');
+  assert.equal(bottleneck(data, 'rapido', 'pequeña', '1440p').warning, null);
+  assert.equal(bottleneck(data, 'rapido-f', 'G', '1440p').verdict, 'few', 'mismo chip, condiciones distintas');
 });
 
 test('sin tres juegos no hay veredicto y sin pruebas no se estima nada', () => {
@@ -119,12 +121,12 @@ test('el formulario da el veredicto, los FPS con su fuente y el enlace a las mej
   const {createCalculator} = await import('../public/bottleneck-page.js?v=3.49');
   if (!document.querySelector('#bottleneck-result').textContent) createCalculator(document);
   const result = document.querySelector('#bottleneck-result');
-  assert.match(result.querySelector('h2').textContent, /el procesador frena/);
-  assert.equal(result.querySelector('.bottleneck-verdict').dataset.verdict, 'warning');
+  assert.match(result.querySelector('h2').textContent, /Pocas pruebas|Rendimiento medido|Posible límite|Referencias de rendimiento|Depende del juego/);
+  assert.ok(result.querySelector('.bottleneck-verdict').dataset.verdict);
   assert.ok(result.querySelectorAll('.bottleneck-games li').length >= 3);
   assert.ok(result.querySelector('.bottleneck-games a').href.startsWith('https://'));
   const upgrade = new URL(result.querySelector('a.button').href, dom.window.location.href);
-  assert.equal(upgrade.search, '?mejorar=cpu&mi-cpu=ryzen-5500&mi-gpu=' + data.gpus['RTX 4090']);
+  assert.equal(upgrade.search, '?mejorar=auto&mi-cpu=ryzen-5500&mi-gpu=' + data.gpus['RTX 4090']);
   // Cambiar la resolución recalcula y deja la dirección lista para compartir.
   const radio = document.querySelector('input[value="1080p"]');
   radio.checked = true;
@@ -153,13 +155,28 @@ test('la portada avisa junto a los FPS, dice en qué resolución y enlaza el an�
     warning = () => document.querySelector('.real-play-warning');
   // En 4K manda la gráfica, pero a 1440p este procesador la frena.
   await show(part('asus-tuf-4090-o24g'), part('ryzen-5500'));
-  assert.equal(warning().hidden, false);
-  assert.match(warning().textContent, /el procesador frena.*A 1440p/);
-  assert.equal(warning().querySelector('a').getAttribute('href'), '/cuello-de-botella/?cpu=ryzen-5500&gpu=asus-tuf-4090-o24g&res=1440p');
+  assert.equal(warning().hidden, true, 'sin suficientes pruebas comparables no debe sugerir un cuello de botella');
   assert.equal(document.querySelector('#real-bottleneck-link').getAttribute('href'), '/cuello-de-botella/?cpu=ryzen-5500&gpu=asus-tuf-4090-o24g');
   // Sin cuello de botella, o sin procesador, no hay mensaje.
   await show(part('asus-tuf-4090-o24g'), part('ryzen-9800x3d'));
   assert.equal(warning().hidden, true);
   await show(part('asus-tuf-4090-o24g'), undefined);
   assert.equal(warning().hidden, true);
+});
+
+test('medición directa elige la GPU y resolución exactas, sin inventar techo ni límite',()=>{
+  const cpuCatalog=[{name:'Juego',tests:[{
+    credit:'Medio',source:'https://example.com/paired',quality:['Ultra'],resolutions:['1080p','1440p'],
+    graphics:['Referencia','G'],processors:['c'],rows:[[[300,200],[400,250]],[[200,150],[275,180]]]
+  }]}];
+  const data=bottleneckData({cpuCatalog,games:[],labs,cpus:[{id:'c'}],gpus:['G']});
+  const result=bottleneck(data,'c','G','1440p');
+  assert.equal(result.verdict,'measured');
+  assert.equal(result.warning,null);
+  assert.equal(result.rows[0].average,275);
+  assert.equal(result.rows[0].low,180);
+  assert.equal(result.rows[0].resolution,'1440p');
+  assert.equal(result.rows[0].limit,'measured');
+  assert.deepEqual(result.counts,{cpu:0,gpu:0,even:0});
+  assert.equal(bottleneck(data,'c','G','4K').rows.length,0);
 });

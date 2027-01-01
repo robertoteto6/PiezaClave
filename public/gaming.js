@@ -4,6 +4,10 @@
 import {realProducts,realById,realStarter,realChecks,nominalStorageGb} from './real-catalog.js?v=3.49';
 
 import {games} from './gaming-data.js?v=3.49';
+import {benchmarkTitle} from './benchmark-identity.js?v=3.49';
+export {benchmarkTitle};
+import {profileRtMode,profileHasRayTracing,profileHasNoRayTracing,profileRtLabel} from './benchmark-rt.js?v=3.49';
+export {profileRtMode,profileHasRayTracing,profileHasNoRayTracing,profileRtLabel};
 import {campaigns,labs} from './gaming-campaigns.js?v=3.49';
 import {gpuEntry,matchGpu,parseGpuVram} from './gpu-models.js?v=3.49';
 export {games,campaigns};
@@ -96,24 +100,19 @@ export function bestTest(names,resolution,strict=false){
     if(!names.includes(game.name))continue;
     const own=[...game.profiles.keys()].filter(i=>game.profiles[i][0]===resolution);
     if(!own.length)continue;
-    const plain=own.filter(i=>!profileHasRayTracing(game.profiles[i][1]));
-    const profile=plain.find(i=>strict||!/^Overkill\b/.test(game.profiles[i][1]))??plain[0]??own[0];
+    const plain=own.filter(i=>profileHasNoRayTracing(game.profiles[i]));
+    const unknown=own.filter(i=>profileRtMode(game.profiles[i])==='unknown');
+    const preferred=plain.length?plain:unknown.length?unknown:own;
+    const profile=preferred.find(i=>strict||!/^Overkill\b/.test(game.profiles[i][1]))??preferred[0];
     const count=game.profiles[profile][2].length,year=gameYear(game);
     if(!best||count>best.count||(count===best.count&&year>best.year))best={index,profile,count,year,game,rows:game.profiles[profile][2]};
   }
   return best;
 }
 // El mismo juego con el título que usó cada medio.
-const sameGame={
-  'Alan Wake II':'Alan Wake 2','Kingdom Come: Deliverance II':'Kingdom Come: Deliverance 2',
-  'Indiana Jones and the Great Circle':'Indiana Jones y el Gran Círculo',
-  'Warhammer 40k: Space Marine 2':'Warhammer 40,000: Space Marine 2',
-  'S.T.A.L.K.E.R. 2: Heart of Chornobyl':'Stalker 2: Heart of Chornobyl'
-};
-// Título único → nombres con los que aparece en las campañas.
 export const gameTitles=new Map();
 for(const {name} of games){
-  const title=sameGame[name]??name,list=gameTitles.get(title)??[];
+  const title=benchmarkTitle(name),list=gameTitles.get(title)??[];
   if(!list.includes(name))list.push(name);
   gameTitles.set(title,list);
 }
@@ -155,7 +154,8 @@ export function gameProfileBreakdown(gameIndex,model,{goal='max',metric='average
       resolution,
       quality:qualityForModel(rawQuality,model),
       rawQuality,
-      hasRayTracing:profileHasRayTracing(rawQuality),
+      hasRayTracing:profileHasRayTracing(game.profiles[profileIndex]),
+      rtMode:profileRtMode(game.profiles[profileIndex]),
       average,
       low,
       lowLabel,
@@ -165,8 +165,8 @@ export function gameProfileBreakdown(gameIndex,model,{goal='max',metric='average
   }
   let rtCounterpart=null;
   const current=Number.isInteger(activeProfile)?entries.find(e=>e.profileIndex===activeProfile):null;
-  if(current){
-    const peer=entries.find(e=>e.resolution===current.resolution&&e.hasRayTracing!==current.hasRayTracing);
+  if(current&&current.rtMode!=='unknown'){
+    const peer=entries.find(e=>e.rtMode!=='unknown'&&e.resolution===current.resolution&&e.hasRayTracing!==current.hasRayTracing);
     if(peer&&current.average>0&&current.low>0){
       rtCounterpart={
         profileIndex:peer.profileIndex,
@@ -185,30 +185,27 @@ export function gameProfileBreakdown(gameIndex,model,{goal='max',metric='average
   return {entries,rtCounterpart};
 }
 
-export function profileHasRayTracing(quality){
-  return Boolean(quality&&/\bRT\b/i.test(quality)&&!/\bsin\s+RT\b/i.test(quality));
-}
-
 export function gameYear(game){
   const match=/(\d{4})/.exec(String(game?.date??''));
   return match?Number(match[1]):0;
 }
 
-export function filterGames({query='',resolution='',rayTracing='all',recentOnly=false,gpuModel=''}={}){
+export function filterGames({query='',resolution='',rayTracing='all',recentOnly=false,gpuModel='',compareModel=''}={}){
   const needle=normalizeText(query);
   const candidates=[];
   for(const [index,game] of games.entries()){
     if(recentOnly&&gameYear(game)<2025)continue;
     if(needle){
       const labName=labs[game.lab]?.name??'';
-      if(!normalizeText(game.name+' '+labName+' '+game.date).includes(needle))continue;
+      if(!normalizeText(game.name+' '+labName+' '+game.date).includes(needle)&&!normalizeText(benchmarkTitle(game.name)+' '+labName+' '+game.date).includes(needle))continue;
     }
     const profiles=[];
-    for(const [position,[res,quality,rows]] of game.profiles.entries()){
+    for(const [position,[res,,rows]] of game.profiles.entries()){
       if(resolution&&res!==resolution)continue;
-      if(rayTracing==='on'&&!profileHasRayTracing(quality))continue;
-      if(rayTracing==='off'&&profileHasRayTracing(quality))continue;
+      if(rayTracing==='on'&&!profileHasRayTracing(game.profiles[position]))continue;
+      if(rayTracing==='off'&&!profileHasNoRayTracing(game.profiles[position]))continue;
       if(gpuModel&&!rows.some(([model])=>model===gpuModel))continue;
+      if(compareModel&&!rows.some(([model])=>model===compareModel))continue;
       profiles.push(position);
     }
     if(profiles.length)candidates.push({index,game,profiles});
@@ -220,12 +217,12 @@ export function filterGames({query='',resolution='',rayTracing='all',recentOnly=
   const latestByName=new Map();
   for(const candidate of candidates){
     const {index,game}=candidate;
-    const key=normalizeText(game.name);
+    const key=normalizeText(benchmarkTitle(game.name));
     const month=Number(/^(\d{2})\//.exec(String(game.date??''))?.[1]??0);
     const score=gameYear(game)*10000+month*100+game.profiles.reduce((sum,profile)=>sum+profile[2].length,0)/1000;
     if(score>(latestByName.get(key)?.score??0))latestByName.set(key,{index,score});
   }
-  return candidates.filter(({index,game})=>latestByName.get(normalizeText(game.name))?.index===index);
+  return candidates.filter(({index,game})=>latestByName.get(normalizeText(benchmarkTitle(game.name)))?.index===index);
 }
 
 // Compara la GPU seleccionada/recomendada frente a la GPU actual del montaje
@@ -370,7 +367,7 @@ export function gpuPerformanceOverview(model,{query='',resolution='',rayTracing=
   if(!model||!Object.hasOwn(cards,model)||!['average','low'].includes(metric))return null;
   const numericTarget=Number.isFinite(target)&&target>0?target:60;
   const effectiveCompare=compareModel&&compareModel!==model&&Object.hasOwn(cards,compareModel)?compareModel:'';
-  const filtered=filterGames({query,resolution,rayTracing,recentOnly,gpuModel:model});
+  const filtered=filterGames({query,resolution,rayTracing,recentOnly,gpuModel:model,compareModel:effectiveCompare});
   const rows=[];
   for(const {index,game,profiles} of filtered){
     const lowLabel=metricInfo(game).lowLabel;
@@ -630,9 +627,9 @@ export function adaptCpuBuild(currentBuild,cpuId,{testGpuModel}={}){
 }
 
 // Etiqueta y descripción de la métrica de fluidez según la campaña, no el
-// medio: ComputerBase no define el percentil en sus artículos antiguos pero
-// el parcours 2026 sí publica percentil 1. Sin campaña documentada no se
-// afirma definición alguna.
+// medio: ComputerBase identifica el percentil 1 en las gráficas, pero
+// no se presupone que equivalga a 1% low de otro laboratorio. Sin campaña
+// documentada no se afirma definición alguna.
 export function metricInfo(game){
   const campaign=campaigns[game?.campaign]??{};
   return {
@@ -682,6 +679,7 @@ function gameRows(game,profile,model,prefix){
     [prefix+'Escena o ruta',doc.scene??null],
     [prefix+'Versión del juego',doc.version??null],
     [prefix+'Perfil',profile?profile[0]+' · '+(model?qualityForModel(profile[1],model):profile[1]):null],
+    [prefix+'Ray Tracing (hardware)',profile?profileRtLabel(profile):null],
     [prefix+'Ajustes y advertencias',doc.settings??null]
   ];
 }

@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {compareGaming,gamingCsv,upgradeProfiles,upgradeSuggestions,games,gamingPlan,budgetPlan,gamingCents,gamingBuildKey,filterGames,profileHasRayTracing,gpuModelForPart,gpuVendor,gpuModels,gpuCardSpecs,gameProfileBreakdown,gpuResolutionSummary,compareWithCurrentGpu,serializeGamingParams,parseGamingParams,gpuPerformanceOverview,gpuOverviewCsv,frametimeStability,formatGamingSummaryText,adaptGpuBuild,adaptCpuBuild} from '../public/gaming.js';
+import {compareGaming,gamingCsv,upgradeProfiles,upgradeSuggestions,games,gamingPlan,budgetPlan,gamingCents,gamingBuildKey,filterGames,benchmarkTitle,profileRtMode,profileHasRayTracing,profileHasNoRayTracing,gpuModelForPart,gpuVendor,gpuModels,gpuCardSpecs,gameProfileBreakdown,gpuResolutionSummary,compareWithCurrentGpu,serializeGamingParams,parseGamingParams,gpuPerformanceOverview,gpuOverviewCsv,frametimeStability,formatGamingSummaryText,adaptGpuBuild,adaptCpuBuild} from '../public/gaming.js';
 import {realProducts,realById,realChecks,} from '../public/real-catalog.js';
 import {fixedBuilds} from './fixtures/fixed-builds.js';
 
@@ -59,7 +59,8 @@ test('la cobertura cuenta una vez cada combinación de prueba, perfil y GPU',()=
   const keys=new Set(), totals={};
   assert.equal(games.length,160);
   assert.equal(new Set(games.map(game=>game.name)).size,70);
-  assert.equal(games.flatMap(game=>game.profiles).length,507);
+  assert.equal(new Set(games.map(game=>benchmarkTitle(game.name))).size,64);
+  assert.equal(games.flatMap(game=>game.profiles).length,510);
   for(const game of games){
     for(const [resolution,quality,rows] of game.profiles){
       for(const [gpu,average,low] of rows){
@@ -144,15 +145,15 @@ test('la descarga conserva las mediciones y la fuente de cada perfil',()=>{
   const csv=gamingCsv(options);
   assert.equal(csv.trim().split('\r\n').length,options.length+1);
   assert.ok(csv.includes(games[0].url));
-  assert.ok(csv.includes('"94.9","Percentil","71.6"'));
+  assert.ok(csv.includes('"94.9","Percentil 1","71.6"'));
 });
 
 test('filterGames busca por texto y combina resolución, Ray Tracing y campañas recientes',()=>{
   assert.equal(filterGames().length,games.length);
-  assert.equal(profileHasRayTracing('RT Ultra · DLSS 4.5/FSR 3.1/XeSS 2 Calidad'),true);
-  assert.equal(profileHasRayTracing('Ultra · RT máximo sin RTXDI · DLSS/FSR Calidad'),true);
-  assert.equal(profileHasRayTracing('Muy alto · sin RT · Nativo'),false);
-  assert.equal(profileHasRayTracing('Ultra · Nativo'),false);
+  assert.equal(profileHasRayTracing(['4K','RT Ultra · DLSS 4.5/FSR 3.1/XeSS 2 Calidad',[],'on']),true);
+  assert.equal(profileHasRayTracing(['4K','Ultra · RT máximo sin RTXDI · DLSS/FSR Calidad',[],'required']),true);
+  assert.equal(profileHasRayTracing(['4K','Muy alto · sin RT · Nativo',[],'off']),false);
+  assert.equal(profileHasRayTracing(['4K','Ultra · Nativo',[],'unknown']),false);
 
   const ragnarok=filterGames({query:'ragnarok'});
   assert.equal(ragnarok.length,3);
@@ -163,13 +164,13 @@ test('filterGames busca por texto y combina resolución, Ray Tracing y campañas
   for(const {game,profiles} of uhdRt){
     for(const pos of profiles){
       assert.equal(game.profiles[pos][0],'4K');
-      assert.equal(profileHasRayTracing(game.profiles[pos][1]),true);
+      assert.equal(profileHasRayTracing(game.profiles[pos]),true);
     }
   }
 
   const recent=filterGames({recentOnly:true});
   assert.ok(recent.length<games.length);
-  const recentNames=recent.map(item=>item.game.name);
+  const recentNames=recent.map(item=>benchmarkTitle(item.game.name));
   assert.equal(new Set(recentNames).size,recentNames.length,'sin duplicados de campañas antiguas en recientes');
   const hogwarts=recent.find(item=>item.game.name==='Hogwarts Legacy');
   assert.equal(hogwarts.game.date,'2026');
@@ -380,4 +381,103 @@ test('serializeGamingParams y parseGamingParams conservan juegos adicionales vá
   // Rechaza juegos de otra campaña o perfiles de otra resolución.
   const invalid=parseGamingParams('benchmarks=gpu&g=8&p=0&x=0.0,9.1,9.0,9.0');
   assert.deepEqual(invalid.extra,[{index:9,position:0}]);
+});
+
+test('RT por hardware: metadatos explícitos, obligatorio, desactivado y desconocido',()=>{
+  const counts={required:0,on:0,off:0,unknown:0};
+  for(const game of games)for(const profile of game.profiles){
+    assert.equal(profile.length,4,'cada perfil tiene estado estructurado');
+    const mode=profileRtMode(profile);
+    assert.equal(mode,profile[3]);
+    assert.ok(Object.hasOwn(counts,mode));
+    counts[mode]+=profile[2].length;
+  }
+  assert.deepEqual(counts,{required:896,on:2440,off:3961,unknown:1990});
+  const kgStar=games.filter(g=>g.lab==='kg'&&g.name==='Star Wars Outlaws').flatMap(g=>g.profiles);
+  const kgIndiana=games.filter(g=>g.lab==='kg'&&g.name==='Indiana Jones and the Great Circle').flatMap(g=>g.profiles);
+  const kgDragon=games.filter(g=>g.campaign==='kg-rx9060xt-2025-06-04'&&g.name==='Dragon Age: The Veilguard').flatMap(g=>g.profiles);
+  assert.equal(kgStar.reduce((sum,p)=>sum+p[2].length,0),183);
+  assert.equal(kgIndiana.reduce((sum,p)=>sum+p[2].length,0),69);
+  assert.equal(kgDragon.reduce((sum,p)=>sum+p[2].length,0),69);
+  assert.ok([...kgStar,...kgIndiana].every(p=>profileRtMode(p)==='required'));
+  assert.ok(kgDragon.every(profileHasNoRayTracing));
+  for (const [q,source,count] of [['doom: the dark ages','TechSpot',210],['star wars outlaws','TechSpot',84],['indiana jones y el gran círculo','ComputerBase',40]]){
+    const hits=filterGames({query:q+' '+source});
+    // El filtro textual acepta cadenas contiguas; se comprueba por separado la fuente.
+    const profiles=filterGames({query:q}).filter(({game})=>({ts:'TechSpot',cb:'ComputerBase',kg:'KitGuru'})[game.lab]===source&&game.name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()===q.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()).flatMap(({game,profiles})=>profiles.map(i=>game.profiles[i]));
+    assert.equal(profiles.reduce((sum,p)=>sum+p[2].length,0),count);
+    assert.ok(profiles.every(p=>profileRtMode(p)==='required'));
+    assert.equal(hits.length,filterGames({query:q+' '+source,rayTracing:'on'}).length);
+  }
+  assert.equal(profileRtMode(['1440p','RT desactivado',[]]),'unknown','sin metadato no se interpreta texto como evidencia');
+  assert.equal(profileHasNoRayTracing(['1440p','Ultra',[],'unknown']),false);
+  assert.equal(profileHasRayTracing(['1440p','Ultra',[],'unknown']),false);
+  assert.equal(filterGames({query:'star wars outlaws',rayTracing:'off'}).length,0);
+  assert.ok(filterGames({query:'star wars outlaws',resolution:'4K',rayTracing:'on',gpuModel:'RTX 5070',recentOnly:true}).length);
+  const uncertain=filterGames({query:'Dragon Age: The Veilguard TechSpot 06/2025'});
+  assert.ok(uncertain.length);
+  assert.equal(filterGames({query:'Dragon Age: The Veilguard TechSpot 06/2025',rayTracing:'off'}).length,0);
+  assert.equal(filterGames({query:'Dragon Age: The Veilguard TechSpot 06/2025',rayTracing:'on'}).length,0);
+});
+
+test('la campaña reciente nunca oculta juegos que cumplen los filtros combinados',()=>{
+  const key=name=>name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+  const names=arr=>[...new Set(arr.map(x=>key(benchmarkTitle(x.game.name))))].sort();
+  for(const resolution of ['1080p','1440p','4K','UWQHD'])for(const rayTracing of ['all','on','off'])for(const gpuModel of gpuModels()){
+    const opts={resolution,rayTracing,gpuModel};
+    const available=filterGames(opts).filter(({game})=>Number(game.date.match(/\d{4}/)?.[0])>=2025);
+    const recent=filterGames({...opts,recentOnly:true});
+    assert.deepEqual(names(recent),names(available),JSON.stringify(opts));
+    assert.equal(recent.length,names(recent).length);
+  }
+});
+
+test('recientes con dos GPU conserva la campaña reciente que midió ambas',()=>{
+  const opts={resolution:'1440p',gpuModel:'RX 9060 XT 16 GB',compareModel:'RTX 5060 Ti 8 GB'};
+  const expected=new Set(filterGames(opts).filter(({game})=>Number(game.date.match(/\d{4}/)?.[0])>=2025).map(x=>benchmarkTitle(x.game.name)));
+  const recent=filterGames({...opts,recentOnly:true});
+  assert.ok(expected.size>5);
+  assert.deepEqual(new Set(recent.map(x=>benchmarkTitle(x.game.name))),expected);
+  for(const {game,profiles} of recent)for(const pos of profiles){
+    const rows=game.profiles[pos][2];
+    assert.ok(rows.some(r=>r[0]===opts.gpuModel)&&rows.some(r=>r[0]===opts.compareModel));
+  }
+  const overview=gpuPerformanceOverview(opts.gpuModel,{resolution:opts.resolution,compareModel:opts.compareModel,recentOnly:true});
+  assert.deepEqual(new Set(overview.rows.map(r=>benchmarkTitle(r.game.name))),expected);
+});
+
+test('los alias del mismo juego no duplican campañas recientes ni votos de rendimiento',()=>{
+  const results=filterGames({recentOnly:true});
+  for(const name of ['Alan Wake 2','Indiana Jones y el Gran Círculo','Kingdom Come: Deliverance 2','Stalker 2: Heart of Chornobyl','Warhammer 40,000: Space Marine 2','Senua’s Saga: Hellblade II']){
+    assert.ok(results.filter(x=>benchmarkTitle(x.game.name)===name).length<=1,name);
+  }
+  assert.equal(benchmarkTitle('Cyberpunk 2077: Phantom Liberty'),'Cyberpunk 2077: Phantom Liberty','no unir expansiones por título parecido');
+});
+
+test('la media geométrica da un voto por título aunque se mida con dos nombres',async()=>{
+  const {gpuRatio}=await import('../public/performance-compare.js');
+  const results=[['A',120,90],['B',60,45]];
+  const samples=[
+    {name:'Alan Wake 2',profiles:[['1440p','Alto',results,'off']]},
+    {name:'Alan Wake II',profiles:[['4K','Alto',results,'off']]},
+    {name:'Cyberpunk 2077',profiles:[['1440p','Alto',[['A',60,45],['B',120,90]],'off']]}
+  ];
+  assert.deepEqual(gpuRatio(samples,'A','B'),{ratio:1,count:3,games:2});
+});
+
+test('Indiana Jones separa los perfiles de texturas reducidas de la prueba normal',()=>{
+  const game=games.find(g=>g.campaign==='cb-rtx5060-2025-06-02'&&g.name==='Indiana Jones y el Gran Círculo');
+  assert.equal(game.profiles.length,4);
+  for(const res of ['1080p','1440p']){
+    const normal=game.profiles.find(p=>p[0]===res&&!p[1].includes('texturas medias'));
+    const reduced=game.profiles.find(p=>p[0]===res&&p[1].includes('texturas medias'));
+    assert.ok(normal&&reduced);
+    assert.ok(!normal[2].some(r=>r[0]==='RTX 5060 Ti 8 GB'));
+    assert.deepEqual(reduced[2].map(r=>r[0]),['RTX 5060 Ti 8 GB']);
+  }
+  const newer=games.find(g=>g.campaign==='cb-parcours-2026'&&g.name==='Indiana Jones and the Great Circle');
+  assert.equal(newer.profiles.length,4);
+  const reduced=newer.profiles.find(p=>p[1].includes('texturas bajas'));
+  assert.deepEqual(new Set(reduced[2].map(r=>r[0])),new Set(['RTX 4060','RX 7600']));
+  assert.ok(newer.profiles.filter(p=>p!==reduced).every(p=>!p[2].some(r=>['RTX 4060','RX 7600'].includes(r[0]))));
 });
