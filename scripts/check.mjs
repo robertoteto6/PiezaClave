@@ -31,4 +31,4 @@ run(['node_modules/prettier/bin/prettier.cjs','--check','.prettierrc.json','esli
 run(['scripts/catalog-spec-overlays.mjs']);
 run(['scripts/catalog-coverage.mjs','--check']);
 run(['scripts/component-pages.mjs']);
-run(['--test']);
+if(!process.argv.includes('--sin-pruebas'))run(['--test']);

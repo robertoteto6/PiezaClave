@@ -2,6 +2,7 @@
 
 ## Sin publicar
 
+- Teclado y lectores de pantalla: si los precios tardaban en llegar, el foco de «Tus piezas» se perdía al actualizarse la lista. Ahora se mantiene en el mismo botón.
 - Calculadora de cuello de botella en `/cuello-de-botella/`: con tu gráfica y tu procesador dice cuál pone el límite, juego por juego y con los FPS medidos, y enlaza las mejoras con precio. La portada avisa junto a los FPS cuando lo que has elegido tiene cuello de botella.
 - Si algún archivo de la web no llega y el configurador no arranca, ahora lo dice y ofrece «Recargar». Antes se quedaba en «Total: calculando…» con los botones sin responder.
 - Lectores de pantalla: cada casilla de «Mi PC» dice también su precio y tienda, y los buscadores ya no declaran un estado que un cuadro de búsqueda no admite.

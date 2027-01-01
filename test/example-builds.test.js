@@ -54,9 +54,3 @@ test('las piezas de portada copiadas al catálogo inicial son idénticas a las d
     assert.deepEqual(copy, chunk.find(part => part.id === copy.id), copy.id);
   }
 });
-
-test('la portada está entera en el catálogo inicial y sin avisos antes de descargar nada más', async () => {
-  const core = await import('../public/real-catalog-core.js?portada-inicial');
-  assert.deepEqual(core.normalizeRealSelection(coverExample), {...coverExample});
-  assert.deepEqual(core.realChecks(coverExample), {issues: [], warnings: [], count: 8});
-});

@@ -15,16 +15,28 @@ test.beforeAll(async ()=>{
   await once(server,'listening');
   url='http://127.0.0.1:'+server.address().port;
 });
-test.beforeEach(async ({page})=>{
-  // Las pruebas del configurador no deben cargar anuncios ni enviar analíticas:
-  // se aborta GTM/AdSense y se presupone el consentimiento rechazado para que
-  // el aviso no tape los controles durante las interacciones.
-  await page.route(/^https:\/\/(www\.googletagmanager\.com|pagead2\.googlesyndication\.com)\//,route=>route.abort());
+// En paralelo un proceso puede repetir el arranque: el servidor se cierra al acabar cada tanda.
+test.afterAll(async ()=>{
+  server.closeAllConnections();
+  await new Promise(resolve=>server.close(resolve));
+});
+test.beforeEach(async ({page,context})=>{
+  // Nada sale a internet: las pruebas no dependen de webs ajenas ni cuentan en la
+  // analítica. Las fotos de tienda se sustituyen por un marcador; lo demás se corta.
+  // Una prueba que necesite otra respuesta registra su ruta, que tiene prioridad.
+  // El consentimiento se presupone rechazado para que el aviso no tape los controles.
+  await context.route(/^https:\/\//,route=>route.request().resourceType()==='image'
+    ?route.fulfill({contentType:'image/svg+xml',body:photoStub})
+    :route.abort());
   await page.addInitScript(()=>{try{localStorage.setItem('piezaclave-consent-v1','denied');}catch{}});
   // Ejemplos fijos: los publicados cambian con las ofertas y tienen sus propias pruebas.
   await page.route(examplesFile,route=>route.fulfill({contentType:'text/javascript',body:fixedExamplesModule()}));
 });
 const examplesFile='**/example-builds.js*';
+const photoStub='<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="400" height="300" fill="#ddd"/></svg>';
+// Marca para las pruebas que fijan su propio ancho antes de cargar la página: en
+// «movil-estrecho» harían exactamente lo mismo que en «movil», así que allí no se repiten.
+const anchoPropio={tag:'@ancho-propio'};
 
 // Gráfica que, en el ejemplo «Compacto · Mini-ITX», no tiene conflictos pero deja
 // medidas por confirmar (altura y grosor sin documentar). Si un lote del catálogo
@@ -73,6 +85,8 @@ async function openDetails(details){
   if(await details.getAttribute('open')===null)await details.locator(':scope > summary').click();
   await expect(details).toHaveAttribute('open','');
 }
+// El botón de una ficha dice «Elegir X» y pasa a «Elegida: X» cuando ya está montada.
+const pickButton=(scope,name)=>scope.getByRole('button',{name:new RegExp('(Elegir|Elegida:) '+name)});
 // Comparar, probar y ver tiendas quedan en «Más opciones» dentro de cada tarjeta.
 async function inMore(button){
   const more=button.locator('xpath=ancestor::details[contains(@class,"real-card-more")]');
@@ -127,6 +141,13 @@ async function openSummary(page){
 // Desde que las fichas muestran filas de datos en lugar del resumen en una línea,
 // se localiza la tarjeta por su identificador y se lee el valor de una fila.
 const partCard=(scope,id)=>scope.locator('#real-parts article:has([data-compare-id="'+id+'"])');
+// La caja de un elemento visible. Si la vista se repinta justo al medirlo, boundingBox()
+// devuelve null: se vuelve a medir en lugar de fallar al leer sus lados.
+async function boxOf(locator){
+  let box=null;
+  await expect.poll(async ()=>Boolean(box=await locator.boundingBox())).toBe(true);
+  return box;
+}
 // Dos cajas no se pisan: una queda a la izquierda o encima de la otra.
 const apart=(a,b)=>a.x+a.width<=b.x+1||b.x+b.width<=a.x+1||a.y+a.height<=b.y+1||b.y+b.height<=a.y+1;
 const specValue=(card,label)=>card.locator('dt').filter({hasText:new RegExp('^'+label+'$')}).locator('xpath=following-sibling::dd[1]');
@@ -482,7 +503,7 @@ test('el aviso de cookies permite elegir medición y publicidad por separado y r
   const banner=page.locator('#consent-banner');
   await expect(banner).toBeVisible();
   // Una frase y tres botones: menos de un tercio de la pantalla más pequeña.
-  expect((await banner.boundingBox()).height).toBeLessThan(page.viewportSize().height/3);
+  expect((await boxOf(banner)).height).toBeLessThan(page.viewportSize().height/3);
   // Sin elección, el evento del aviso queda en cola: GTM lo descartaría.
   const bannerEvents=()=>page.evaluate(()=>(window.dataLayer||[]).filter(x=>x&&x.event==='consent_banner_shown').length);
   expect(await bannerEvents()).toBe(0);
@@ -512,7 +533,7 @@ test('el contador une intervalo y total y se actualiza al navegar o buscar',asyn
   await expect(status).toHaveAttribute('role','status');
   const suffix=status.locator('.visually-hidden');
   await expect(suffix).toHaveText('documentados.');
-  expect((await suffix.boundingBox()).height).toBeLessThanOrEqual(1);
+  expect((await boxOf(suffix)).height).toBeLessThanOrEqual(1);
   await page.locator('#real-next').press('Enter');
   await expect(status).toHaveText((realPageSize+1)+'–'+(realPageSize*2)+' de '+realProducts.length+' modelos documentados.');
   await page.locator('#real-search').fill('MZ-V9P2T0BW');
@@ -550,7 +571,7 @@ async function openCatalogFromSlot(page,target,mode='enter'){
   await expect(page.locator('#real-replace')).toBeVisible();
 }
 
-test('las alternativas dejan a la vista las fichas y recuerdan los filtros abiertos en cada pieza',async ({page})=>{
+test('las alternativas dejan a la vista las fichas y recuerdan los filtros abiertos en cada pieza',anchoPropio,async ({page})=>{
   await page.setViewportSize({width:1440,height:900});
   await page.goto(url+'/#catalogo-real');
   const advanced=page.locator('#real-advanced'), toggle=page.locator('#real-advanced-toggle');
@@ -745,7 +766,7 @@ test('el filtro único de compatibilidad deja más espacio a las fichas móviles
   const chip=panel.getByRole('button',{name:'Quitar filtro Compatibilidad: Sin conflictos (con avisos)',exact:true});
   await expect(panel).toHaveAttribute('data-single-compatibility','');
   await expect(heading).toHaveText('Filtros activos 1');
-  expect((await heading.boundingBox()).height).toBe(1);
+  expect((await boxOf(heading)).height).toBe(1);
   await expect.poll(async()=>(await chip.boundingBox())?.height??0).toBeGreaterThanOrEqual(44);
   await expect(page.locator('#real-compat-filter-status')).toContainText('fichas ocultas');
   await page.locator('#real-search').fill('RTX');
@@ -855,7 +876,7 @@ test('la ficha separa compatibilidad y elección de las acciones secundarias',as
   }
 });
 
-test('las fichas juntan las acciones secundarias solo cuando caben en móvil',async ({page})=>{
+test('las fichas juntan las acciones secundarias solo cuando caben en móvil',anchoPropio,async ({page})=>{
   for(const width of [320,390]){
     await page.setViewportSize({width,height:800});
     await page.goto(url+'/#real-builder');
@@ -893,7 +914,7 @@ test('las fichas juntan las acciones secundarias solo cuando caben en móvil',as
   }
 });
 
-test('en ordenador el total y las acciones del montaje quedan en la misma fila cuando caben',async ({page})=>{
+test('en ordenador el total y las acciones del montaje quedan en la misma fila cuando caben',anchoPropio,async ({page})=>{
   for(const [width,large] of [[1440,false],[1440,true],[390,false]]){
     await page.setViewportSize({width,height:900});
     await page.goto(url+'/#real-builder');
@@ -919,7 +940,7 @@ test('en ordenador el total y las acciones del montaje quedan en la misma fila c
   }
 });
 
-test('el catálogo ocupa todo el ancho y la revisión se abre en una ventana que devuelve al buscador',async ({page})=>{
+test('el catálogo ocupa todo el ancho y la revisión se abre en una ventana que devuelve al buscador',anchoPropio,async ({page})=>{
   // Diseño C (v3.46): la revisión ya no comparte columna con el catálogo; se abre
   // como ventana modal desde la barra de accesos y al cerrarla se vuelve al mismo punto.
   await page.setViewportSize({width:768,height:900});
@@ -958,7 +979,7 @@ test('el acceso al montaje sigue disponible al explorar y conserva búsqueda y s
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   await search.fill('RTX 5070');
   await expect(catalog.locator('#real-results')).toContainText('modelos documentados');
-  // La barra de accesos se queda fija al recorrer los resultados, sin desbordar.
+  // La barra de accesos queda encima del catálogo, sin desbordar, y acompaña al bajar.
   await expect(dock).toBeVisible();
   await expect(dock.locator('#real-dock-state')).toHaveText(await catalog.locator('#real-builder-health').innerText());
   expect(await dock.evaluate(el=>getComputedStyle(el).position)).toBe('sticky');
@@ -971,6 +992,7 @@ test('el acceso al montaje sigue disponible al explorar y conserva búsqueda y s
     expect(compact).toMatchObject({taps:true});
   }
   await catalog.locator('#real-parts article').last().scrollIntoViewIfNeeded();
+  await expect(dock).toBeInViewport();
   await dock.getByRole('link',{name:'Revisar el montaje',exact:true}).click();
   await expect(page.locator('#dc-modal-title')).toHaveText('Compatibilidad y piezas');
   await expect(page.locator('#real-checks')).toBeInViewport();
@@ -990,7 +1012,7 @@ test('la barra del montaje conserva sus dos accesos sin tapar la revisión con l
   await expect(backward.locator(isMobile?'.real-dock-short':'.real-dock-label')).toBeVisible();
   expect(await dock.evaluate(el=>({height:el.offsetHeight,links:[...el.querySelectorAll('a')].every(a=>a.offsetHeight>=44&&a.scrollWidth<=a.clientWidth+1),fits:el.scrollWidth<=el.clientWidth+1}))).toMatchObject({height:expect.any(Number),links:true,fits:true});
   if(isMobile){
-    expect((await dock.boundingBox()).height).toBeLessThanOrEqual(125);
+    expect((await boxOf(dock)).height).toBeLessThanOrEqual(125);
     expect(await dock.evaluate(el=>getComputedStyle(el).flexDirection)).toBe('column');
   }
   await review.press('Enter');
@@ -1008,7 +1030,7 @@ test('la portada prioriza montar el PC sin simulador',async ({page,isMobile})=>{
   await expect(builder).toBeVisible();
   await expect(headerSearch.getByRole('searchbox')).toBeVisible();
   await expect(page.locator('.hero, .top-nav')).toHaveCount(0);
-  expect((await builder.boundingBox()).y).toBeLessThan(isMobile?240:190);
+  expect((await boxOf(builder)).y).toBeLessThan(isMobile?240:190);
   const catalog=page.getByRole('region',{name:'Catálogo de piezas'});
   await expect(page.locator('#demo-precios, #premontados, .mobile-cart')).toHaveCount(0);
   const slots=catalog.getByRole('list',{name:'Piezas de mi PC'});
@@ -1084,7 +1106,7 @@ test('al abrir un cambio deja la pieza actual y el buscador fuera de la barra fi
 });
 
 for(const [width,scale,empty] of [[1440,100,false],[390,100,false],[320,200,true]]){
-  test(`Ver resultados conserva los filtros a ${width}px y ${scale}%`,async ({page})=>{
+  test(`Ver resultados conserva los filtros a ${width}px y ${scale}%`,anchoPropio,async ({page})=>{
     await page.setViewportSize({width,height:780});
     const base=page.locator('#real-build-slots .real-slot-model');
     await page.goto(url+'/#catalogo-real');
@@ -1100,7 +1122,7 @@ for(const [width,scale,empty] of [[1440,100,false],[390,100,false],[320,200,true
     await order.selectOption('name');
     const done=page.getByRole('button',{name:/^Ver resultados/});
     await expect(done).toBeVisible();
-    expect((await done.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    expect((await boxOf(done)).height).toBeGreaterThanOrEqual(44);
     await done.press('Enter');
     const results=page.locator('#real-results');
     await expect(results).toBeFocused();
@@ -1116,7 +1138,7 @@ for(const [width,scale,empty] of [[1440,100,false],[390,100,false],[320,200,true
 }
 
 for(const [width,scale] of [[1440,100],[320,200]]){
-  test(`el recuento y la limpieza técnica conservan los otros filtros a ${width}px y ${scale}%`,async ({page})=>{
+  test(`el recuento y la limpieza técnica conservan los otros filtros a ${width}px y ${scale}%`,anchoPropio,async ({page})=>{
     await page.setViewportSize({width,height:780});
     await page.goto(url+'/#catalogo-real');
     if(scale===200)await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
@@ -1156,7 +1178,7 @@ for(const [width,scale] of [[1440,100],[320,200]]){
 }
 
 for(const [width,scale] of [[1440,100],[320,200]]){
-  test(`recuperar resultados quita solo un filtro técnico y anuncia el recuento a ${width}px y ${scale}%`,async ({page,isMobile})=>{
+  test(`recuperar resultados quita solo un filtro técnico y anuncia el recuento a ${width}px y ${scale}%`,anchoPropio,async ({page,isMobile})=>{
     await page.setViewportSize({width,height:780});
     await page.goto(url+'/#catalogo-real');
     if(scale===200)await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
@@ -1182,7 +1204,7 @@ for(const [width,scale] of [[1440,100],[320,200]]){
     await expect(results).toHaveText(/No hay modelos con estos filtros/);
     const recover=page.getByRole('button',{name:`Quitar longitud máxima · ${expected} ${expected===1?'modelo':'modelos'}`,exact:true});
     await expect(recover).toBeVisible();
-    expect((await recover.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    expect((await boxOf(recover)).height).toBeGreaterThanOrEqual(44);
     if(isMobile)await recover.tap();else await recover.press('Enter');
     await expect(results).toBeFocused();
     await expect(results).toContainText(new RegExp(`${expected} modelos?`));
@@ -1200,7 +1222,7 @@ for(const [width,scale] of [[1440,100],[320,200]]){
 }
 
 for(const [width,scale,compact] of [[1440,100,true],[1440,200,true],[760,200,false],[390,100,false],[320,200,false]]){
-  test(`buscador, tipo y filtros aprovechan el ancho a ${width}px y ${scale}%`,async ({page})=>{
+  test(`buscador, tipo y filtros aprovechan el ancho a ${width}px y ${scale}%`,anchoPropio,async ({page})=>{
     await page.setViewportSize({width,height:820});
     await page.goto(url+'/#catalogo-real');
     if(scale===200) await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
@@ -1237,7 +1259,7 @@ for(const [width,scale,compact] of [[1440,100,true],[1440,200,true],[760,200,fal
   });
 }
 
-test('el selector de otra pieza se distingue de los filtros con letra ampliada',async ({page})=>{
+test('el selector de otra pieza se distingue de los filtros con letra ampliada',anchoPropio,async ({page})=>{
   await page.setViewportSize({width:320,height:680});
   await page.goto(url+'/#real-builder');
   await openCatalogFromSlot(page,'gpu');
@@ -1252,7 +1274,7 @@ test('el selector de otra pieza se distingue de los filtros con letra ampliada',
   await expect(filters).toHaveAccessibleName('Filtros avanzados 1 activo');
   const hiddenLabel=filters.locator('.visually-hidden');
   await expect(hiddenLabel).toHaveText('avanzados');
-  expect((await hiddenLabel.boundingBox()).height).toBeLessThanOrEqual(1);
+  expect((await boxOf(hiddenLabel)).height).toBeLessThanOrEqual(1);
   await search.press('Tab');
   await expect(toggle).toBeFocused();
   await toggle.press('Enter');
@@ -1289,8 +1311,8 @@ test('muestra un solo selector de pieza y recupera el filtro al salir de alterna
   await expect(target).toHaveCount(0);
   await openPieceJump(page);
   await expect(target).toBeVisible();
-  expect((await target.boundingBox()).height).toBeGreaterThanOrEqual(44);
-  expect((await page.getByRole('button',{name:'Ver alternativas',exact:true}).boundingBox()).height).toBeGreaterThanOrEqual(44);
+  expect((await boxOf(target)).height).toBeGreaterThanOrEqual(44);
+  expect((await boxOf(page.getByRole('button',{name:'Ver alternativas',exact:true}))).height).toBeGreaterThanOrEqual(44);
   await search.fill('RTX 5070');
   const toggle=page.locator('#real-replace-switch-toggle');
   await search.press('Tab');
@@ -1733,7 +1755,7 @@ test('recorre los avisos de una pieza sin mezclar conflictos ni cambiar el monta
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>innerWidth));
 });
 
-test('ir a mi pieza deja su cabecera visible incluso en una pantalla baja',async ({page})=>{
+test('ir a mi pieza deja su cabecera visible incluso en una pantalla baja',anchoPropio,async ({page})=>{
   await page.setViewportSize({width:320,height:520});
   await page.goto(url+'/#catalogo-real');
   await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
@@ -1766,8 +1788,9 @@ test('volver de la revisión recupera el punto del catálogo y conserva la selec
   const catalog=page.getByRole('region',{name:'Catálogo de piezas'});
   const search=catalog.getByRole('searchbox',{name:/Buscar por modelo/});
   await search.fill('MZ-V9P2T0BW');
-  const card=catalog.getByRole('button',{name:/Elegi(r|da:) Samsung 990 PRO 2 TB/});
+  const card=pickButton(catalog,'Samsung 990 PRO 2 TB');
   await card.press('Enter');
+  await expect(card).toHaveAttribute('aria-pressed','true');
   await card.focus();
   const original=await page.evaluate(()=>localStorage.getItem('piezaclave-real-v1'));
   const check=catalog.getByRole('link',{name:'Revisar el montaje',exact:true});
@@ -2359,7 +2382,8 @@ test('avanza al acabar de leer las fichas con ambas botoneras sincronizadas',asy
   await openCatalogFromSlot(page,'gpu');
   const search=page.locator('#real-search'), models=page.locator('#real-build-slots .real-slot-model');
   const before=await models.allTextContents();
-  await search.fill('RTX');
+  // Una búsqueda con varias páginas, no todas las RTX: se recorren una a una.
+  await search.fill('MSI RTX 5060');
   const top=page.getByRole('navigation',{name:'Páginas del catálogo',exact:true});
   const end=page.getByRole('navigation',{name:'Páginas del catálogo al final de las fichas',exact:true});
   const topLabel=top.locator('[data-page-label]'), bottomLabel=end.locator('[data-page-label]');
@@ -2387,14 +2411,14 @@ test('avanza al acabar de leer las fichas con ambas botoneras sincronizadas',asy
   await back.press('Enter');
   await expect(topLabel).toBeFocused();
   await expect(bottomLabel).toHaveText('Página '+(total-1)+' de '+total);
-  await expect(search).toHaveValue('RTX');
+  await expect(search).toHaveValue('MSI RTX 5060');
   expect(await models.allTextContents()).toEqual(before);
   await search.fill('MZ-V9P2T0BW');
   await expect(top).toBeHidden();
   await expect(end).toBeHidden();
 });
 
-test('los desplegables de revisión comparten estructura y se abren con texto ampliado',async ({page})=>{
+test('los desplegables de revisión comparten estructura y se abren con texto ampliado',anchoPropio,async ({page})=>{
   await page.setViewportSize({width:320,height:680});
   await page.goto(url+'/#real-builder');
   await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
@@ -2429,7 +2453,7 @@ test('los desplegables de revisión comparten estructura y se abren con texto am
   expect(await page.locator('#real-build-slots .real-slot-model').allTextContents()).toEqual(slots);
 });
 
-test('la página actual es legible y ambos botones encajan con texto ampliado',async ({page})=>{
+test('la página actual es legible y ambos botones encajan con texto ampliado',anchoPropio,async ({page})=>{
   await page.setViewportSize({width:320,height:620});
   await page.goto(url+'/#catalogo-real');
   const search=page.locator('#real-search');
@@ -2463,7 +2487,7 @@ test('la página actual es legible y ambos botones encajan con texto ampliado',a
   await expect(search).toHaveValue('RTX');
 });
 
-test('desde la última ficha vuelve al buscador sin cambiar resultados ni montaje',async ({page,isMobile})=>{
+test('desde la última ficha vuelve al buscador sin cambiar resultados ni montaje',anchoPropio,async ({page,isMobile})=>{
   await page.setViewportSize({width:320,height:560});
   await page.goto(url+'/#real-builder');
   await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
@@ -2583,7 +2607,7 @@ test('enlace directo a una ficha sin cambiar el montaje y búsqueda de referenci
   await expect(catalog.getByRole('article').first()).toContainText('990 PRO 2 TB');
   const card=catalog.getByRole('article').first();
   const source=card.getByRole('link',{name:/Ficha oficial de Samsung 990 PRO 2 TB/});
-  const select=card.getByRole('button',{name:/Elegi(r|da:) Samsung 990 PRO 2 TB/});
+  const select=pickButton(card,'Samsung 990 PRO 2 TB');
   const compare=await cardAction(card,{name:/Comparar ficha: Samsung 990 PRO 2 TB/});
   await expect(card.getByRole('button',{name:/Copiar enlace/i})).toHaveCount(0);
   await expect(source).toHaveAttribute('href',/^https:\/\//);
@@ -2618,9 +2642,10 @@ test('filtro para mi montaje: oculta avisos, se actualiza al cambiar la fuente y
   await expect(page.locator('#real-compat-filter-status')).toContainText('1 ficha oculta');
   await expect(page.locator('#real-checks')).toContainText('Todo encaja');
   await search.fill('VERTEX GX ATX 3.1 750 W');
-  const psu=catalog.getByRole('button',{name:/Elegi(r|da:) Seasonic VERTEX GX 750 W/});
+  const psu=pickButton(catalog,'Seasonic VERTEX GX 750 W');
   await psu.focus();
   await psu.press('Enter');
+  await expect(psu).toHaveAttribute('aria-pressed','true');
   await expect(psu).toBeFocused();
   await search.fill('GV-R9070GAMING OC-16GD');
   await expect(catalog.getByRole('article')).toHaveCount(1);
@@ -2797,7 +2822,7 @@ test('cerrar la comparación recupera la última ficha si sigue entre los result
   await expect(panel.getByRole('columnheader')).toHaveCount(3);
 });
 
-test('el encabezado y el enlace de salto caben con una fuente ancha',async ({page})=>{
+test('el encabezado y el enlace de salto caben con una fuente ancha',anchoPropio,async ({page})=>{
   await page.setViewportSize({width:320,height:680});
   await page.goto(url);
   await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
@@ -2878,7 +2903,7 @@ test('el texto al 200% no ensancha la página ni atrapa los controles del montaj
   await expect(choose).toBeFocused();
   await expectFit();
 });
-test('elegir y deshacer dejan visible el foco de comparación con texto al 200%',async ({page})=>{
+test('elegir y deshacer dejan visible el foco de comparación con texto al 200%',anchoPropio,async ({page})=>{
   await page.setViewportSize({width:320,height:520});
   await page.goto(url+'/#real-builder');
   await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
@@ -3000,7 +3025,7 @@ test('desde la comparación distingue una comprobación pendiente de un bloqueo'
   await expect(gpu).toContainText('RTX 2070 SUPER');
   await expect(catalog.locator('#real-builder-health')).toContainText('por mirar');
 });
-test('la barra del catálogo devuelve el foco a la pieza que se está cambiando',async ({page,isMobile})=>{
+test('la barra del catálogo devuelve el foco a la pieza que se está cambiando',anchoPropio,async ({page,isMobile})=>{
   await page.setViewportSize({width:320,height:560});
   await page.goto(url+'/#real-builder');
   await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
@@ -3103,7 +3128,7 @@ test('compara la pieza actual aunque no aparezca en los resultados, sin reemplaz
   const current=catalog.getByRole('button',{name:'Comparar pieza actual'});
   const note=catalog.locator('#real-replace-compare-note');
   const check=current.locator('.real-current-compare-check');
-  expect((await current.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  expect((await boxOf(current)).height).toBeGreaterThanOrEqual(44);
   await expect(note).toHaveClass(/visually-hidden/);
   await expect(current).toHaveAccessibleDescription('Añádela sin cambiar tu montaje.');
   await expect(check).toBeHidden();
@@ -3570,7 +3595,7 @@ test('filtra gráficas por medida exacta y cable sin cambiar el montaje',async (
   await expect(presetButton(page,'Gaming 1440p · AM5')).toHaveAttribute('aria-pressed','true');
 });
 
-test('la categoría de alternativas no se quita como un filtro normal',async ({page,isMobile})=>{
+test('la categoría de alternativas no se quita como un filtro normal',anchoPropio,async ({page,isMobile})=>{
   await page.setViewportSize({width:320,height:560});
   await page.goto(url+'/#real-builder');
   await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
@@ -3696,7 +3721,7 @@ test('el mensaje sin resultados distingue la explicación de los botones con tex
   await expect(results.locator('.real-empty-title')).toHaveCount(0);
 });
 
-test('sin resultados al buscar una referencia propone quitar solo el filtro que la excluye',async ({page,isMobile})=>{
+test('sin resultados al buscar una referencia propone quitar solo el filtro que la excluye',anchoPropio,async ({page,isMobile})=>{
   await page.setViewportSize({width:320,height:560});
   await page.goto(url+'/#real-builder');
   await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
@@ -3885,7 +3910,7 @@ test('las tarjetas guardadas separan cargar y comparar de las opciones de la cop
   await expect(load).toBeFocused();
 });
 
-test('las copias guardadas indican cuántas piezas cambiarían antes de cargarlas',async ({page})=>{
+test('las copias guardadas indican cuántas piezas cambiarían antes de cargarlas',anchoPropio,async ({page})=>{
   await page.setViewportSize({width:320,height:590});
   await page.goto(url+'/#real-builder');
   await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
@@ -3953,7 +3978,7 @@ test('consulta las ocho referencias de una copia sin cargarla',async ({page})=>{
   await expect(expand).toBeFocused();
 });
 
-test('los selectores A y B y el botón invertir se recorren juntos con teclado',async ({page})=>{
+test('los selectores A y B y el botón invertir se recorren juntos con teclado',anchoPropio,async ({page})=>{
   await page.setViewportSize({width:320,height:680});
   await page.goto(url+'/#real-builder');
   await applyPreset(page,'Compacto · Mini-ITX');
@@ -3981,7 +4006,7 @@ test('los selectores A y B y el botón invertir se recorren juntos con teclado',
   await expect(b).toHaveValue('current');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(await page.evaluate(()=>document.documentElement.clientWidth));
 });
-test('la comparación de montajes apila las tarjetas de pieza cuando falta ancho',async ({page})=>{
+test('la comparación de montajes apila las tarjetas de pieza cuando falta ancho',anchoPropio,async ({page})=>{
   await page.setViewportSize({width:320,height:680});
   await page.goto(url+'/#real-builder');
   await applyPreset(page,'Compacto · Mini-ITX');
@@ -4012,7 +4037,7 @@ test('la comparación de montajes apila las tarjetas de pieza cuando falta ancho
   expect(await page.locator('#real-build-slots .real-slot-model').allTextContents()).toEqual(models);
 });
 for(const [width,scale] of [[320,100],[390,200],[1280,100],[1440,100],[1440,200]]){
-  test(`resultado y acción de comparar montajes a ${width}px, ${scale}%`,async ({page})=>{
+  test(`resultado y acción de comparar montajes a ${width}px, ${scale}%`,anchoPropio,async ({page})=>{
     await page.setViewportSize({width,height:900});
     await page.goto(url+'/#real-builder');
     if(scale===200) await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
@@ -4045,7 +4070,7 @@ for(const [width,scale] of [[320,100],[390,200],[1280,100],[1440,100],[1440,200]
 }
 
 for(const [width,scale,stack] of [[320,100,true],[390,200,true],[1280,100,false],[1440,100,false],[1440,200,null]]){
-  test(`avisos de los montajes alineados a ${width}px, ${scale}%`,async ({page})=>{
+  test(`avisos de los montajes alineados a ${width}px, ${scale}%`,anchoPropio,async ({page})=>{
     await page.setViewportSize({width,height:900});
     await page.goto(url+'/#real-builder');
     if(scale===200) await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
@@ -4068,7 +4093,7 @@ for(const [width,scale,stack] of [[320,100,true],[390,200,true],[1280,100,false]
     else if(stack===false){expect(ra.y).toBe(rb.y);expect(rb.x).toBeGreaterThanOrEqual(ra.x+ra.width);}
     await a.locator('summary').press('Tab');
     await expect(b.locator('summary')).toBeFocused();
-    expect((await b.locator('summary').boundingBox()).height).toBeGreaterThanOrEqual(44);
+    expect((await boxOf(b.locator('summary'))).height).toBeGreaterThanOrEqual(44);
     await b.locator('summary').press('Enter');
     await expect(b.getByRole('heading',{name:'Avisos pendientes'})).toBeVisible();
     await expect(a).not.toHaveAttribute('open');
@@ -4134,7 +4159,7 @@ test('compara montajes guardados sin cambiar la selección actual',async ({page}
   await expect(diff.getByRole('combobox',{name:'Montaje B',exact:true}).getByRole('option')).toHaveCount(4);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>window.innerWidth));
 });
-test('la comparación presenta primero las comprobaciones sin cargar ninguna configuración',async ({page})=>{
+test('la comparación presenta primero las comprobaciones sin cargar ninguna configuración',anchoPropio,async ({page})=>{
   await page.setViewportSize({width:320,height:560});
   await page.goto(url+'/#real-builder');
   await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
@@ -4173,7 +4198,7 @@ test('la comparación presenta primero las comprobaciones sin cargar ninguna con
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>innerWidth));
 });
 
-test('la comparación distingue incompatibilidades y avisos pendientes de cada montaje',async ({page})=>{
+test('la comparación distingue incompatibilidades y avisos pendientes de cada montaje',anchoPropio,async ({page})=>{
   await page.setViewportSize({width:320,height:560});
   await page.goto(url+'/#real-builder');
   await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
@@ -4210,7 +4235,7 @@ test('la comparación distingue incompatibilidades y avisos pendientes de cada m
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>innerWidth));
 });
 
-test('cambiar un montaje conserva abiertas solo las comprobaciones del que permanece',async ({page})=>{
+test('cambiar un montaje conserva abiertas solo las comprobaciones del que permanece',anchoPropio,async ({page})=>{
   await page.setViewportSize({width:320,height:560});
   await page.goto(url+'/#real-builder');
   await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
@@ -4250,7 +4275,7 @@ test('cambiar un montaje conserva abiertas solo las comprobaciones del que perma
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>innerWidth));
 });
 
-test('invertir los montajes cambia los lados sin aplicar piezas',async ({page})=>{
+test('invertir los montajes cambia los lados sin aplicar piezas',anchoPropio,async ({page})=>{
   await page.setViewportSize({width:320,height:560});
   await page.goto(url+'/#real-builder');
   await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
@@ -4296,7 +4321,7 @@ test('invertir los montajes cambia los lados sin aplicar piezas',async ({page})=
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(()=>innerWidth));
 });
 
-test('elegir otras copias al comparar no toca el montaje y se vuelve a la copia de la que se salió',async ({page})=>{
+test('elegir otras copias al comparar no toca el montaje y se vuelve a la copia de la que se salió',anchoPropio,async ({page})=>{
   await page.setViewportSize({width:320,height:560});
   await page.goto(url+'/#real-builder');
   await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
@@ -4341,7 +4366,7 @@ test('elegir otras copias al comparar no toca el montaje y se vuelve a la copia 
   await expect(saved.locator('#real-saved-undo')).toBeHidden();
 });
 
-test('los saltos de comparar montajes dejan sus títulos debajo de la barra fija',async ({page})=>{
+test('los saltos de comparar montajes dejan sus títulos debajo de la barra fija',anchoPropio,async ({page})=>{
   await page.setViewportSize({width:320,height:560});
   await page.goto(url+'/#real-builder');
   await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
@@ -4376,7 +4401,7 @@ test('los saltos de comparar montajes dejan sus títulos debajo de la barra fija
   await expect(diff.locator('#real-diff-target')).toHaveValue('saved:compacto');
 });
 
-test('compara la copia elegida directamente y vuelve a su tarjeta sin cargarla',async ({page})=>{
+test('compara la copia elegida directamente y vuelve a su tarjeta sin cargarla',anchoPropio,async ({page})=>{
   await page.setViewportSize({width:320,height:680});
   await page.goto(url+'/#real-builder');
   const saved=page.locator('#real-saved');
@@ -4489,7 +4514,7 @@ test('los accesos a guardar y exportar abren su ventana y devuelven el foco con 
   expect(await models.allTextContents()).toEqual(original);
 });
 
-test('mis montajes enlaza directamente al selector de archivos sin cambiar piezas',async ({page})=>{
+test('mis montajes enlaza directamente al selector de archivos sin cambiar piezas',anchoPropio,async ({page})=>{
   await page.setViewportSize({width:320,height:590});
   await page.goto(url+'/#real-builder');
   await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
@@ -4919,7 +4944,7 @@ test('un PC compartido se ve entero, con total y fotos, y solo se usa si se acep
   await page.reload();
   expect(await slotNames(page)).toEqual(after);
 });
-test('usar un PC compartido guarda el propio y permite recuperarlo',async ({page})=>{
+test('usar un PC compartido guarda el propio y permite recuperarlo',anchoPropio,async ({page})=>{
   await storeOwn(page);
   await page.setViewportSize({width:320,height:590});
   await page.goto(catalogBuildUrl(fixedBuilds.sff,url));
@@ -4964,18 +4989,22 @@ test('un PC compartido igual al propio, uno con conflictos y uno roto lo dicen',
   await expect(page).not.toHaveURL(/montaje-real=/);
   expect(await slotNames(page)).toEqual(before);
 });
-test('«Usar este PC» desde una guía no pregunta dos veces, salvo que haya un montaje propio',async ({page})=>{
-  const target=new URL(catalogBuildUrl(fixedBuilds.sff,url));
-  await page.route('**/guias/prueba/',route=>route.fulfill({contentType:'text/html',body:'<a href="'+target.pathname+target.search+target.hash+'">Usar este PC</a>'}));
-  await page.goto(url+'/guias/prueba/');
-  await page.getByRole('link',{name:'Usar este PC'}).click();
-  await expect(page.locator('#real-shared-load-status')).toHaveText('Ya es tu PC.');
-  await expect(sharedPc(page)).toBeHidden();
-  expect((await slotNames(page)).join()).toContain('NR200');
-  await page.evaluate(build=>localStorage.setItem('piezaclave-real-v1',JSON.stringify(build)),ownBuild);
-  await page.goto(url+'/guias/prueba/');
-  await page.getByRole('link',{name:'Usar este PC'}).click();
-  await expect(sharedPc(page).getByRole('button',{name:'Seguir con el mío'})).toBeVisible();
+// El service worker pide las navegaciones por su cuenta y se salta la guía simulada.
+test.describe(()=>{
+  test.use({serviceWorkers:'block'});
+  test('«Usar este PC» desde una guía no pregunta dos veces, salvo que haya un montaje propio',async ({page})=>{
+    const target=new URL(catalogBuildUrl(fixedBuilds.sff,url));
+    await page.route('**/guias/prueba/',route=>route.fulfill({contentType:'text/html',body:'<a href="'+target.pathname+target.search+target.hash+'">Usar este PC</a>'}));
+    await page.goto(url+'/guias/prueba/');
+    await page.getByRole('link',{name:'Usar este PC'}).click();
+    await expect(page.locator('#real-shared-load-status')).toHaveText('Ya es tu PC.');
+    await expect(sharedPc(page)).toBeHidden();
+    expect((await slotNames(page)).join()).toContain('NR200');
+    await page.evaluate(build=>localStorage.setItem('piezaclave-real-v1',JSON.stringify(build)),ownBuild);
+    await page.goto(url+'/guias/prueba/');
+    await page.getByRole('link',{name:'Usar este PC'}).click();
+    await expect(sharedPc(page).getByRole('button',{name:'Seguir con el mío'})).toBeVisible();
+  });
 });
 
 test('el buscador entiende frases y siempre ofrece algo',async ({page})=>{
@@ -5011,7 +5040,7 @@ test('los enlaces con presupuesto, juego o gráfica abren su ventana una sola ve
   await expect(page.locator('#my-games-status')).toContainText('RTX 5070');
 });
 
-test('la vista previa de un archivo permite ver solo las piezas que cambiarían',async ({page})=>{
+test('la vista previa de un archivo permite ver solo las piezas que cambiarían',anchoPropio,async ({page})=>{
   await page.setViewportSize({width:320,height:590});
   await page.goto(url);
   await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
@@ -5196,7 +5225,7 @@ test('la lista copiada y descargada coincide y conserva la fuente de BIOS',async
   await expect(page.locator('#real-list-copy-status')).toBeEmpty();
 });
 
-test('los avisos del montaje enlazan las fichas exactas sin modificar la selección',async ({page})=>{
+test('los avisos del montaje enlazan las fichas exactas sin modificar la selección',anchoPropio,async ({page})=>{
   await page.setViewportSize({width:320,height:800});
   await page.goto(url+'/#real-builder');
   const catalog=page.getByRole('region',{name:'Catálogo de piezas'});
@@ -5618,7 +5647,7 @@ test('el archivo real permite recuperar un montaje sin reemplazarlo hasta revisa
   await expect(undo).toBeHidden();
 });
 
-test('la vista previa de archivo distingue cambios y se actualiza sin cargarlo',async ({page})=>{
+test('la vista previa de archivo distingue cambios y se actualiza sin cargarlo',anchoPropio,async ({page})=>{
   await page.setViewportSize({width:320,height:560});
   await page.goto(url+'/#real-builder');
   await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
@@ -5706,7 +5735,7 @@ test('flujo de publicación: ajustar una pieza, resolver un conflicto y exportar
   await expect(cpu).toContainText('Ryzen 5 7600');
 });
 
-test('guardar y exportar se distinguen con teclado y no desbordan a 320 px',async ({page})=>{
+test('guardar y exportar se distinguen con teclado y no desbordan a 320 px',anchoPropio,async ({page})=>{
   await page.setViewportSize({width:320,height:680});
   await page.goto(url+'/#real-builder');
   const share=page.getByRole('region',{name:'Enlace a mi PC'});
@@ -5732,7 +5761,7 @@ test('guardar y exportar se distinguen con teclado y no desbordan a 320 px',asyn
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
 });
 
-for(const width of [320,390,1440])test(`formato y acciones de exportación se distinguen a ${width} px con texto al 200%`,async ({page})=>{
+for(const width of [320,390,1440])test(`formato y acciones de exportación se distinguen a ${width} px con texto al 200%`,anchoPropio,async ({page})=>{
   await page.setViewportSize({width,height:800});
   await page.goto(url+'/#real-builder');
   await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
@@ -5761,7 +5790,7 @@ for(const width of [320,390,1440])test(`formato y acciones de exportación se di
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
 });
 
-test('la cabecera separa el montaje activo de la revisión sin tapar controles',async ({page})=>{
+test('la cabecera separa el montaje activo de la revisión sin tapar controles',anchoPropio,async ({page})=>{
   for(const width of [320,390,1440]){
     await page.setViewportSize({width,height:800});
     await page.goto(url+'/#real-builder');
@@ -5782,7 +5811,7 @@ test('la cabecera separa el montaje activo de la revisión sin tapar controles',
     expect(box.height).toBeGreaterThanOrEqual(32);
     expect(box.height).toBeLessThan(56);
     await expect(link).toHaveText('Revisar');
-    if(width<540)expect((await active.boundingBox()).y).toBeLessThan((await review.boundingBox()).y);
+    if(width<540)expect((await boxOf(active)).y).toBeLessThan((await boxOf(review)).y);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
     await link.press('Enter');
     await expect(page.locator('#dc-modal-title')).toHaveText('Compatibilidad y piezas');
@@ -5791,7 +5820,7 @@ test('la cabecera separa el montaje activo de la revisión sin tapar controles',
   }
 });
 
-test('la pieza actual y la búsqueda de alternativas se distinguen sin cambiar la selección',async ({page})=>{
+test('la pieza actual y la búsqueda de alternativas se distinguen sin cambiar la selección',anchoPropio,async ({page})=>{
   for(const width of [320,390,1440]){
     await page.setViewportSize({width,height:800});
     await page.goto(url+'/#real-builder');
@@ -5806,13 +5835,13 @@ test('la pieza actual y la búsqueda de alternativas se distinguen sin cambiar l
     await expect(current.locator('.real-current-part')).toContainText('RTX 5070');
     await expect(current.getByRole('button',{name:'Comparar pieza actual',exact:true})).toBeVisible();
     await expect(step).toHaveCount(1);
-    expect((await step.boundingBox()).height).toBeLessThanOrEqual(1);
+    expect((await boxOf(step)).height).toBeLessThanOrEqual(1);
     await expect(search).toBeFocused();
     await expect(search).toHaveAccessibleName('Buscar por modelo o referencia');
     await expect(search).toHaveAccessibleDescription(/Cambiar pieza: Tarjeta gráfica.*RTX 5070/);
     const visibleSearchLabel=page.locator('#real-search-visible-label');
     await expect(visibleSearchLabel).toHaveText('Modelo o referencia');
-    expect((await visibleSearchLabel.boundingBox()).y).toBeGreaterThan((await current.boundingBox()).y);
+    expect((await boxOf(visibleSearchLabel)).y).toBeGreaterThan((await boxOf(current)).y);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
     await current.getByRole('button',{name:'Ver todo el catálogo',exact:true}).press('Enter');
     await expect(step).toHaveCount(0);
@@ -5822,7 +5851,7 @@ test('la pieza actual y la búsqueda de alternativas se distinguen sin cambiar l
 });
 
 for(const width of [320,390,1280,1440])for(const scale of [100,200]){
-  test(`la pieza actual gana sitio al cambiar a ${width}px, ${scale}%`,async ({page})=>{
+  test(`la pieza actual gana sitio al cambiar a ${width}px, ${scale}%`,anchoPropio,async ({page})=>{
     await page.setViewportSize({width,height:820});
     await page.goto(url+'/#real-builder');
     if(scale===200)await page.addStyleTag({content:'html{font-size:200% !important} body{font-family:monospace !important}'});
@@ -5853,7 +5882,7 @@ for(const width of [320,390,1280,1440])for(const scale of [100,200]){
 }
 
 for(const width of [320,390,1280,1440])for(const scale of [100,200]){
-  test(`barra de alternativas compacta a ${width}px, ${scale}%`,async ({page})=>{
+  test(`barra de alternativas compacta a ${width}px, ${scale}%`,anchoPropio,async ({page})=>{
     await page.setViewportSize({width,height:820});
     await page.goto(url+'/#real-builder');
     if(scale===200)await page.addStyleTag({content:'html{font-size:200% !important} body{font-family:monospace !important}'});
@@ -5879,13 +5908,13 @@ for(const width of [320,390,1280,1440])for(const scale of [100,200]){
     await expect(other).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(page.locator('#real-replace-switch')).toHaveAttribute('open','');
-    expect((await other.boundingBox()).width).toBeGreaterThan((await form.boundingBox()).width-4);
+    expect((await boxOf(other)).width).toBeGreaterThan((await boxOf(form)).width-4);
     await other.press('Enter');
     await page.keyboard.press('Tab');
     await expect(filters).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(page.locator('#real-advanced')).toHaveAttribute('open','');
-    expect((await filters.boundingBox()).width).toBeGreaterThan((await form.boundingBox()).width-4);
+    expect((await boxOf(filters)).width).toBeGreaterThan((await boxOf(form)).width-4);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
     await filters.press('Enter');
     await expect(search).toHaveValue('RTX');
@@ -5894,7 +5923,7 @@ for(const width of [320,390,1280,1440])for(const scale of [100,200]){
 }
 
 for(const width of [320,390,1280,1440])for(const scale of [100,200]){
-  test(`filtros activos legibles a ${width}px, ${scale}%`,async ({page})=>{
+  test(`filtros activos legibles a ${width}px, ${scale}%`,anchoPropio,async ({page})=>{
     await page.setViewportSize({width,height:820});
     await page.goto(url+'/#real-builder');
     if(scale===200)await page.addStyleTag({content:'html{font-size:200% !important} body{font-family:monospace !important}'});
@@ -5909,15 +5938,17 @@ for(const width of [320,390,1280,1440])for(const scale of [100,200]){
     const query=active.getByRole('button',{name:/Quitar filtro Búsqueda: RTX/});
     await expect(compatibility).toBeVisible();
     await expect(label).toHaveText('Filtros activos 2');
-    // La búsqueda vuelve a pintar los filtros: se espera a que el botón quede estable.
-    await expect.poll(async()=>Boolean(await compatibility.boundingBox())).toBe(true);
-    const [head,chip,list]=await Promise.all([label.boundingBox(),compatibility.boundingBox(),active.boundingBox()]);
-    if(width>=1280&&scale===100){
-      expect(head.x+head.width).toBeLessThan(list.x);
-      expect(Math.abs(head.y-chip.y)).toBeLessThan(2);
-    // En pantallas estrechas el rótulo queda solo para lectores de pantalla.
-    }else if(head?.height>1)expect(apart(head,chip)).toBe(true);
-    expect(chip.height).toBeGreaterThanOrEqual(44);
+    // La búsqueda vuelve a pintar los filtros: se repite hasta medir las tres cajas a la vez.
+    await expect(async ()=>{
+      const [head,chip,list]=await Promise.all([label.boundingBox(),compatibility.boundingBox(),active.boundingBox()]);
+      expect(chip&&list).toBeTruthy();
+      if(width>=1280&&scale===100){
+        expect(head.x+head.width).toBeLessThan(list.x);
+        expect(Math.abs(head.y-chip.y)).toBeLessThan(2);
+      // En pantallas estrechas el rótulo queda solo para lectores de pantalla.
+      }else if(head?.height>1)expect(apart(head,chip)).toBe(true);
+      expect(chip.height).toBeGreaterThanOrEqual(44);
+    }).toPass({timeout:10000});
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
     await query.press('Enter');
     await expect(search).toHaveValue('');
@@ -5928,7 +5959,7 @@ for(const width of [320,390,1280,1440])for(const scale of [100,200]){
 }
 
 for(const width of [1280,1440])for(const scale of [100,200]){
-  test(`fichas de alternativas sin categoría repetida a ${width}px, ${scale}%`,async ({page})=>{
+  test(`fichas de alternativas sin categoría repetida a ${width}px, ${scale}%`,anchoPropio,async ({page})=>{
     await page.setViewportSize({width,height:820});
     await page.goto(url+'/#real-builder');
     if(scale===200)await page.addStyleTag({content:'html{font-size:200% !important} body{font-family:monospace !important}'});
@@ -5944,7 +5975,7 @@ for(const width of [1280,1440])for(const scale of [100,200]){
     expect(await category.evaluate(el=>el.offsetWidth)).toBeLessThanOrEqual(1);
     await expect(card).toHaveAttribute('data-reference','DUAL-RTX5070-O12G');
     await expect(card.locator('.real-candidate-badge')).toHaveText('Pieza actual');
-    expect((await card.getByRole('button',{name:/Elegi(r|da:) ASUS Dual/}).boundingBox()).height).toBeGreaterThanOrEqual(44);
+    expect((await boxOf(pickButton(card,'ASUS Dual'))).height).toBeGreaterThanOrEqual(44);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
     await page.locator('#real-replace-all').press('Enter');
     await search.fill('DUAL-RTX5070-O12G');
@@ -5953,7 +5984,7 @@ for(const width of [1280,1440])for(const scale of [100,200]){
   });
 }
 
-test('guardar y exportar explican su destino y conservan la navegación de ida y vuelta',async ({page})=>{
+test('guardar y exportar explican su destino y conservan la navegación de ida y vuelta',anchoPropio,async ({page})=>{
   for(const width of [320,390,1440]){
     await page.setViewportSize({width,height:800});
     await page.goto(url+'/#real-builder');
@@ -5963,9 +5994,9 @@ test('guardar y exportar explican su destino y conservan la navegación de ida y
     await expect(save).toHaveAccessibleDescription('Montajes guardados en este navegador.');
     await expect(output).toHaveAccessibleDescription('Enlace, WhatsApp, lista de piezas o archivo.');
     expect(await tools.locator('.visually-hidden').evaluateAll(hints=>hints.length===2&&hints.every(hint=>hint.offsetHeight===1))).toBe(true);
-    if(width===1440)expect((await save.boundingBox()).y).toBe((await output.boundingBox()).y);
+    if(width===1440)expect((await boxOf(save)).y).toBe((await boxOf(output)).y);
     await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
-    if(width<540)expect((await output.boundingBox()).y).toBeGreaterThan((await save.boundingBox()).y);
+    if(width<540)expect((await boxOf(output)).y).toBeGreaterThan((await boxOf(save)).y);
     await save.press('Enter');
     await expect(page.locator('#dc-modal-title')).toHaveText('Mis montajes');
     await expect(modalClose(page)).toBeFocused();
@@ -5981,7 +6012,7 @@ test('guardar y exportar explican su destino y conservan la navegación de ida y
   }
 });
 
-test('las medidas distinguen el resultado y los datos de referencia con texto ampliado',async ({page})=>{
+test('las medidas distinguen el resultado y los datos de referencia con texto ampliado',anchoPropio,async ({page})=>{
   await page.setViewportSize({width:320,height:780});
   await page.goto(url+'/#real-builder');
   await applyPreset(page,'Compacto · Mini-ITX');
@@ -5991,13 +6022,13 @@ test('las medidas distinguen el resultado y los datos de referencia con texto am
   const measuresList=panel.getByRole('list',{name:'Medidas de la caja',exact:true});
   await expect(measuresList).toHaveAccessibleDescription('Márgenes nominales. Comprueba cables, ventiladores y radiadores antes de comprar.');
   const calculation=panel.getByText('Margen = límite publicado de la caja menos la medida de la pieza. Si falta un dato, no se calcula.',{exact:true});
-  expect((await measuresList.boundingBox()).y).toBeLessThan((await calculation.boundingBox()).y);
+  expect((await boxOf(measuresList)).y).toBeLessThan((await boxOf(calculation)).y);
   const thickness=panel.locator('#real-clearance-gpu-thickness');
   const label=thickness.locator('.real-clearance-label');
   const measures=thickness.locator('small');
   await expect(label).toHaveText('9,4 mm de margen nominal');
   await expect(measures).toHaveText('50,6 mm de pieza · 60 mm de límite');
-  expect((await label.boundingBox()).y).toBeLessThan((await measures.boundingBox()).y);
+  expect((await boxOf(label)).y).toBeLessThan((await boxOf(measures)).y);
   const fittingColor=await label.evaluate(el=>getComputedStyle(el).backgroundColor);
   const search=page.locator('#real-search');
   await closeModal(page);
@@ -6013,7 +6044,7 @@ test('las medidas distinguen el resultado y los datos de referencia con texto am
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
 });
 
-test('el atajo a las holguras desplaza al dato en escritorio con texto al 200%',async ({page})=>{
+test('el atajo a las holguras desplaza al dato en escritorio con texto al 200%',anchoPropio,async ({page})=>{
   await page.setViewportSize({width:1440,height:900});
   await page.goto(url+'/#real-builder');
   await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
@@ -6029,7 +6060,7 @@ test('el atajo a las holguras desplaza al dato en escritorio con texto al 200%',
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(1440);
 });
 
-test('las piezas seleccionadas distinguen el modelo y las acciones a 320 px con texto al 200%',async ({page})=>{
+test('las piezas seleccionadas distinguen el modelo y las acciones a 320 px con texto al 200%',anchoPropio,async ({page})=>{
   await page.setViewportSize({width:320,height:780});
   await page.goto(url+'/#real-builder');
   await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
@@ -6055,7 +6086,7 @@ test('las piezas seleccionadas distinguen el modelo y las acciones a 320 px con 
   await expect(page.locator('#real-replace-reference')).toHaveText('DUAL-RTX5070-O12G');
 });
 
-for(const width of [320,390,1440])test(`la revisión muestra el resultado sin preámbulo y conserva el regreso a ${width} px con texto al 200%`,async ({page})=>{
+for(const width of [320,390,1440])test(`la revisión muestra el resultado sin preámbulo y conserva el regreso a ${width} px con texto al 200%`,anchoPropio,async ({page})=>{
   await page.setViewportSize({width,height:800});
   await page.goto(url+'/#real-builder');
   await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
@@ -6071,7 +6102,7 @@ for(const width of [320,390,1440])test(`la revisión muestra el resultado sin pr
   const results=review.getByRole('region',{name:'Resultado de la revisión',exact:true});
   await expect(results).toContainText('Todo encaja');
   await expect(results).toBeInViewport();
-  expect((await modalClose(page).boundingBox()).height).toBeGreaterThanOrEqual(44);
+  expect((await boxOf(modalClose(page))).height).toBeGreaterThanOrEqual(44);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
   await page.keyboard.press('Escape');
   await expect(modalBackdrop(page)).toBeHidden();
@@ -6079,7 +6110,7 @@ for(const width of [320,390,1440])test(`la revisión muestra el resultado sin pr
   expect(await parts.allTextContents()).toEqual(before);
 });
 
-for(const width of [320,390,1440])test(`la bandeja solo ocupa espacio cuando hay fichas a ${width} px con texto al 200%`,async ({page})=>{
+for(const width of [320,390,1440])test(`la bandeja solo ocupa espacio cuando hay fichas a ${width} px con texto al 200%`,anchoPropio,async ({page})=>{
   await page.setViewportSize({width,height:800});
   await page.goto(url+'/#catalogo-real');
   await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
@@ -6095,7 +6126,7 @@ for(const width of [320,390,1440])test(`la bandeja solo ocupa espacio cuando hay
   await expect(status).toBeEmpty();
   await expect(jump).toBeHidden();
   await expect(tray).toHaveAttribute('data-idle','');
-  expect((await tray.boundingBox()).height).toBeLessThanOrEqual(1);
+  expect((await boxOf(tray)).height).toBeLessThanOrEqual(1);
   const cardOffset=()=>button.evaluate(el=>el.closest('article').getBoundingClientRect().top + scrollY);
   const beforeOffset=await cardOffset();
   const buttonPosition=()=>button.evaluate(el=>el.getBoundingClientRect().top);
@@ -6112,7 +6143,7 @@ for(const width of [320,390,1440])test(`la bandeja solo ocupa espacio cuando hay
   await expect(jump).toHaveAttribute('aria-expanded','false');
   await expect(tray).not.toHaveAttribute('data-idle','');
   expect(await cardOffset()).toBeGreaterThan(beforeOffset+44);
-  expect((await jump.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  expect((await boxOf(jump)).height).toBeGreaterThanOrEqual(44);
   await jump.press('Enter');
   await expect(page.locator('#real-comparison-title')).toBeFocused();
   await page.getByRole('button',{name:'Vaciar comparación',exact:true}).press('Enter');
@@ -6125,7 +6156,7 @@ for(const width of [320,390,1440])test(`la bandeja solo ocupa espacio cuando hay
   expect(await slots.allTextContents()).toEqual(before);
 });
 
-test('el catálogo lleva directo a la búsqueda y las alternativas conservan su contexto',async ({page})=>{
+test('el catálogo lleva directo a la búsqueda y las alternativas conservan su contexto',anchoPropio,async ({page})=>{
   for(const width of [320,390,1440]){
     await page.setViewportSize({width,height:800});
     await page.goto(url+'/#real-builder');
@@ -6140,11 +6171,11 @@ test('el catálogo lleva directo a la búsqueda y las alternativas conservan su 
     await expect(catalog).toBeVisible();
     await expect(discovery.getByRole('heading')).toHaveCount(0);
     await expect(discovery.locator(':scope > :not([hidden]):visible').first()).toHaveAttribute('role','search');
-    expect((await catalog.boundingBox()).y).toBeLessThan((await search.boundingBox()).y);
+    expect((await boxOf(catalog)).y).toBeLessThan((await boxOf(search)).y);
     await openCatalogFromSlot(page,'gpu');
     await expect(discovery.getByRole('heading')).toHaveCount(1);
     await expect(alternative).toHaveCount(1);
-    expect((await alternative.boundingBox()).height).toBeLessThanOrEqual(1);
+    expect((await boxOf(alternative)).height).toBeLessThanOrEqual(1);
     await expect(search).toBeFocused();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
     await page.getByRole('button',{name:'Ver todo el catálogo',exact:true}).press('Enter');
@@ -6156,7 +6187,7 @@ test('el catálogo lleva directo a la búsqueda y las alternativas conservan su 
   }
 });
 
-test('cerrar queda antes que vaciar y conserva las fichas al 200% de texto',async ({page})=>{
+test('cerrar queda antes que vaciar y conserva las fichas al 200% de texto',anchoPropio,async ({page})=>{
   for(const width of [320,390,1440]){
     await page.setViewportSize({width,height:800});
     await page.goto(url+'/#real-builder');
@@ -6191,7 +6222,7 @@ test('cerrar queda antes que vaciar y conserva las fichas al 200% de texto',asyn
   }
 });
 
-test('las fichas conservan los datos técnicos completos separados de sus acciones',async ({page})=>{
+test('las fichas conservan los datos técnicos completos separados de sus acciones',anchoPropio,async ({page})=>{
   for(const width of [320,390,1440]){
     await page.setViewportSize({width,height:800});
     await page.goto(url+'/#real-builder');
@@ -6218,7 +6249,7 @@ test('las fichas conservan los datos técnicos completos separados de sus accion
   }
 });
 
-test('el catálogo marca la pieza seleccionada junto al modelo y actualiza la etiqueta',async ({page})=>{
+test('el catálogo marca la pieza seleccionada junto al modelo y actualiza la etiqueta',anchoPropio,async ({page})=>{
   for(const width of [320,390,1440]){
     await page.setViewportSize({width,height:800});
     await page.goto(url+'/#catalogo-real');
@@ -6280,13 +6311,13 @@ test('la vista previa distingue comparar, cerrar y aplicar aun con texto ampliad
   await close.press('Enter');
   await expect(toggle).toBeFocused();
   const firstExample=presetButton(page,'Gaming 1080p · AM4');
-  expect((await toggle.boundingBox()).y).toBeLessThan((await firstExample.boundingBox()).y);
+  expect((await boxOf(toggle)).y).toBeLessThan((await boxOf(firstExample)).y);
   await page.keyboard.press('Tab');
   await expect(firstExample).toBeFocused();
   expect(await models.allTextContents()).toEqual(before);
 });
 
-test('la vista previa separa tu pieza de la del ejemplo sin cargar el montaje',async ({page})=>{
+test('la vista previa separa tu pieza de la del ejemplo sin cargar el montaje',anchoPropio,async ({page})=>{
   for(const [width,stacked] of [[320,true],[390,true],[1440,false]]){
     await page.setViewportSize({width,height:800});
     // Otra URL por vuelta: con el mismo hash no se recarga y la ventana seguiría abierta.
@@ -6307,9 +6338,13 @@ test('la vista previa separa tu pieza de la del ejemplo sin cargar el montaje',a
     await expect(current.locator('.real-preset-preview-model')).toHaveText('be quiet! Pure Base 501 DX negra');
     await expect(target.getByText('Con el ejemplo',{exact:true})).toBeVisible();
     await expect(target.locator('.real-preset-preview-model')).toContainText('Cooler Master MasterBox NR200');
-    const a=await current.boundingBox(),b=await target.boundingBox();
-    if(stacked)expect(b.y).toBeGreaterThanOrEqual(a.y+a.height);
-    else expect(b.x).toBeGreaterThanOrEqual(a.x+a.width);
+    // La lista se vuelve a pintar al llegar los precios: se mide hasta tener las dos cajas.
+    await expect(async ()=>{
+      const a=await current.boundingBox(),b=await target.boundingBox();
+      expect(a&&b).toBeTruthy();
+      if(stacked)expect(b.y).toBeGreaterThanOrEqual(a.y+a.height);
+      else expect(b.x).toBeGreaterThanOrEqual(a.x+a.width);
+    }).toPass({timeout:5000});
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
     await preview.getByRole('button',{name:'Cerrar vista previa',exact:true}).press('Enter');
     await expect(toggle).toBeFocused();
@@ -6317,7 +6352,7 @@ test('la vista previa separa tu pieza de la del ejemplo sin cargar el montaje',a
   }
 });
 
-test('la cabecera integra el buscador y el chip de filtro eliminable al ampliar texto',async ({page})=>{
+test('la cabecera integra el buscador y el chip de filtro eliminable al ampliar texto',anchoPropio,async ({page})=>{
   for(const width of [320,390,1440]){
     await page.setViewportSize({width,height:800});
     await page.goto(url);
@@ -6376,7 +6411,7 @@ test('cargar un ejemplo reúne la confirmación y deshacer, incluso con texto am
   }
 });
 
-test('la entrada al catálogo muestra el alcance y lleva directamente a la búsqueda',async ({page})=>{
+test('la entrada al catálogo muestra el alcance y lleva directamente a la búsqueda',anchoPropio,async ({page})=>{
   for(const width of [320,390,1440]){
     await page.setViewportSize({width,height:800});
     await page.goto(url+'/#catalogo-real');
@@ -6401,7 +6436,7 @@ test('la entrada al catálogo muestra el alcance y lleva directamente a la búsq
 });
 
 for(const [width,scale] of [[320,100],[390,200],[1280,100],[1440,200]]){
-  test('las medidas se abren en su propia ventana y devuelven el foco a '+width+'px, '+scale+'%',async ({page})=>{
+  test('las medidas se abren en su propia ventana y devuelven el foco a '+width+'px, '+scale+'%',anchoPropio,async ({page})=>{
     await page.setViewportSize({width,height:800});
     await page.goto(url+'/#real-builder');
     await page.addStyleTag({content:'html {font-size:'+scale+'% !important} body {font-family:monospace !important}'});
@@ -6409,7 +6444,7 @@ for(const [width,scale] of [[320,100],[390,200],[1280,100],[1440,200]]){
     const slots=page.locator('#real-build-slots .real-slot-model');
     const before=await slots.allTextContents();
     expect(before).toHaveLength(8);
-    expect((await trigger.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    expect((await boxOf(trigger)).height).toBeGreaterThanOrEqual(44);
     await trigger.focus();
     await page.keyboard.press('Enter');
     await expect(page.locator('#dc-modal-title')).toHaveText('Espacio en caja');
@@ -6427,7 +6462,7 @@ for(const [width,scale] of [[320,100],[390,200],[1280,100],[1440,200]]){
 }
 
 for(const [width,scale] of [[320,100,false],[390,200,false],[1280,100,true],[1440,200,false]]){
-  test('el acceso a comparar ejemplos aprovecha el ancho a '+width+'px, '+scale+'%',async ({page})=>{
+  test('el acceso a comparar ejemplos aprovecha el ancho a '+width+'px, '+scale+'%',anchoPropio,async ({page})=>{
     await page.setViewportSize({width,height:800});
     await page.goto(url+'/#real-builder');
     await page.addStyleTag({content:'html {font-size:'+scale+'% !important} body {font-family:monospace !important}'});
@@ -6455,7 +6490,7 @@ for(const [width,scale] of [[320,100,false],[390,200,false],[1280,100,true],[144
 }
 
 for(const [width,scale,cols] of [[320,100,2],[320,200,1],[900,100,2],[1280,100,4],[1440,200,2]]){
-  test('el montaje deja espacio al modelo a '+width+'px, '+scale+'%',async ({page})=>{
+  test('el montaje deja espacio al modelo a '+width+'px, '+scale+'%',anchoPropio,async ({page})=>{
     await page.setViewportSize({width,height:800});
     await page.goto(url+'/#real-builder');
     await page.addStyleTag({content:'html {font-size:'+scale+'% !important} body {font-family:monospace !important}'});
@@ -6475,7 +6510,7 @@ for(const [width,scale,cols] of [[320,100,2],[320,200,1],[900,100,2],[1280,100,4
 }
 
 for(const [width,scale,beside] of [[320,100,false],[390,200,false],[1440,100,true],[1440,200,false]]){
-  test('las acciones de Tus piezas comparten fila cuando caben a '+width+'px, '+scale+'%',async ({page})=>{
+  test('las acciones de Tus piezas comparten fila cuando caben a '+width+'px, '+scale+'%',anchoPropio,async ({page})=>{
     await page.setViewportSize({width,height:800});
     await page.goto(url+'/#catalogo-real');
     await page.addStyleTag({content:'html {font-size:'+scale+'% !important} body {font-family:monospace !important}'});
@@ -6506,7 +6541,7 @@ for(const [width,scale,beside] of [[320,100,false],[390,200,false],[1440,100,tru
 }
 
 for(const [width,scale] of [[320,200],[1440,100]]){
-  test('volver de alternativas devuelve a la acción de la pieza a '+width+'px, '+scale+'%',async ({page})=>{
+  test('volver de alternativas devuelve a la acción de la pieza a '+width+'px, '+scale+'%',anchoPropio,async ({page})=>{
     await page.setViewportSize({width,height:800});
     await page.goto(url+'/#real-builder');
     await page.addStyleTag({content:'html {font-size:'+scale+'% !important} body {font-family:monospace !important}'});
@@ -6535,8 +6570,23 @@ for(const [width,scale] of [[320,200],[1440,100]]){
   });
 }
 
+test('el foco en Tus piezas se conserva cuando los precios llegan tarde',async ({page})=>{
+  let release;
+  const held=new Promise(resolve=>{release=resolve;});
+  await page.route('**/price-data.js*',async route=>{await held;await route.continue();});
+  await page.goto(url+'/#real-builder');
+  await openSummary(page);
+  const button=page.locator('#real-summary-alternatives-ram');
+  await button.focus();
+  const before=await button.elementHandle();
+  release();
+  // Al llegar los precios la lista se pinta de nuevo: el botón es otro y sigue enfocado.
+  await page.waitForFunction(element=>!element.isConnected,before);
+  await expect(button).toBeFocused();
+});
+
 for(const [width,scale,link] of [[320,200,'#real-dock-back'],[1440,100,'#real-replace-back']]){
-  test('otra pieza conserva el regreso a Tus piezas a '+width+'px, '+scale+'%',async ({page})=>{
+  test('otra pieza conserva el regreso a Tus piezas a '+width+'px, '+scale+'%',anchoPropio,async ({page})=>{
     await page.setViewportSize({width,height:800});
     await page.goto(url+'/#real-builder');
     await page.addStyleTag({content:'html {font-size:'+scale+'% !important} body {font-family:monospace !important}'});
@@ -6601,7 +6651,7 @@ test('un clic sin datos táctiles también abre alternativas sin teclado en móv
 });
 
 for(const [width,scale,beside] of [[320,100,false],[390,100,true],[390,200,false]]){
-  test('el selector móvil deja más sitio a las tarjetas a '+width+'px, '+scale+'%',async ({page})=>{
+  test('el selector móvil deja más sitio a las tarjetas a '+width+'px, '+scale+'%',anchoPropio,async ({page})=>{
     await page.setViewportSize({width,height:820});
     await page.goto(url+'/#real-builder');
     if(scale===200)await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
@@ -6623,13 +6673,13 @@ for(const [width,scale,beside] of [[320,100,false],[390,100,true],[390,200,false
     // El título enlaza a la ficha como texto (excepción de enlace en línea); el resto son controles táctiles.
     expect(await cards.first().evaluate(el=>[...el.querySelectorAll('button,a')].filter(c=>c.offsetParent&&!c.matches('.part-link')).every(c=>c.offsetHeight>=44&&c.scrollWidth<=c.clientWidth+1))).toBe(true);
     await other.press('Enter');
-    expect((await other.boundingBox()).width).toBeGreaterThanOrEqual((await page.locator('.real-filters').boundingBox()).width-4);
+    expect((await boxOf(other)).width).toBeGreaterThanOrEqual((await boxOf(page.locator('.real-filters'))).width-4);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
   });
 }
 
 for(const [width,scale] of [[320,200],[390,100],[1440,100]]){
-  test('filtros directos sin desplegables a '+width+'px, '+scale+'%',async ({page,isMobile})=>{
+  test('filtros directos sin desplegables a '+width+'px, '+scale+'%',anchoPropio,async ({page,isMobile})=>{
     await page.setViewportSize({width,height:800});
     await page.goto(url+'/#real-builder');
     if(scale===200)await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
@@ -6670,7 +6720,7 @@ for(const [width,scale] of [[320,200],[390,100],[1440,100]]){
 }
 
 for(const [width,scale] of [[320,200],[390,100],[1440,100],[1440,200]]){
-  test('compatibilidad directa en '+width+'px, '+scale+'%',async ({page,isMobile})=>{
+  test('compatibilidad directa en '+width+'px, '+scale+'%',anchoPropio,async ({page,isMobile})=>{
     await page.setViewportSize({width,height:800});
     await page.goto(url+'/#real-builder');
     if(scale===200)await page.addStyleTag({content:'html {font-size:200% !important} body {font-family:monospace !important}'});
@@ -6709,7 +6759,7 @@ for(const [width,scale] of [[320,200],[390,100],[1440,100],[1440,200]]){
 }
 
 for(const [width,scale,beside] of [[390,100,false],[1440,100,true],[1440,200,false]]){
-  test(`recuento junto a compatibilidad a ${width}px, ${scale}%`,async ({page})=>{
+  test(`recuento junto a compatibilidad a ${width}px, ${scale}%`,anchoPropio,async ({page})=>{
     await page.setViewportSize({width,height:820});
     await page.goto(url+'/#catalogo-real');
     if(scale===200)await page.addStyleTag({content:'html{font-size:200% !important} body{font-family:monospace !important}'});
@@ -6732,7 +6782,7 @@ for(const [width,scale,beside] of [[390,100,false],[1440,100,true],[1440,200,fal
     await search.fill('piezaclave-prueba-sin-coincidencias-305');
     await expect(bar).toHaveAttribute('data-empty','');
     await expect(page.getByRole('button',{name:'Borrar solo la búsqueda',exact:true})).toBeVisible();
-    expect((await bar.boundingBox()).y).toBeLessThan((await page.locator('#real-active-filters').boundingBox()).y);
+    expect((await boxOf(bar)).y).toBeLessThan((await boxOf(page.locator('#real-active-filters'))).y);
     await page.getByRole('button',{name:'Borrar solo la búsqueda',exact:true}).press('Enter');
     await chip.press('Enter');
     await expect(active).toBeHidden();
@@ -6810,7 +6860,7 @@ test('la portada ofrece tres formas de empezar y se recoge con un montaje propio
   for(const link of await budgets.all()){
     expect((await page.request.get(url+await link.getAttribute('href'))).status()).toBe(200);
     // Con ratón son enlaces de texto; al tacto conservan 44 px.
-    expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(isMobile?44:24);
+    expect((await boxOf(link)).height).toBeGreaterThanOrEqual(isMobile?44:24);
   }
   // Los importes abren la misma ventana que escribir una cantidad.
   await expect(page.locator('#start-budget')).toBeHidden();
@@ -6853,8 +6903,11 @@ test('la segunda unidad se añade, se cambia y se quita dentro de la tarjeta del
   expect(Math.abs(disk.y+disk.height-box.y)).toBeLessThan(2);
   expect(box.height).toBeGreaterThanOrEqual(44);
   await add.click();
-  await page.locator('button[data-real-id]').first().click();
-  await expect(active).toBeVisible();
+  // Las fichas se repintan al terminar de cargar y un clic a medias se pierde: se repite.
+  await expect(async ()=>{
+    await page.locator('#real-parts button[data-real-id]').first().click();
+    await expect(active).toBeVisible({timeout:2000});
+  }).toPass();
   await expect(add).toBeHidden();
   await expect(page.locator('#real-build-slots .real-slot')).toHaveCount(8);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(page.viewportSize().width);
@@ -7331,7 +7384,8 @@ test('amplía la foto bajo demanda y conserva la vista previa si falla el origin
   await page.goto(url+'/#catalogo-real');
   await page.locator('#real-search').fill(part.reference);
   const area=page.locator('#real-parts .real-card-photo-area').first();
-  await area.scrollIntoViewIfNeeded();
+  // La ficha se repinta al llegar los datos: si cambia a mitad del desplazamiento, se repite.
+  await expect(()=>area.scrollIntoViewIfNeeded()).toPass();
   const zoom=area.getByRole('button',{name:/^(Ampliar foto|Ver \d+ fotos) de /});
   await expect(zoom).toBeVisible();
   expect(originals).toBe(0);
@@ -7414,7 +7468,7 @@ test('el selector deja a mano el catálogo y permite volver a la pieza sin cambi
   await last.scrollIntoViewIfNeeded();
   await expect(back).toBeInViewport({ratio:1});
   const box=await last.boundingBox();
-  expect(box.y+box.height).toBeLessThanOrEqual((await footer.boundingBox()).y);
+  expect(box.y+box.height).toBeLessThanOrEqual((await boxOf(footer)).y);
   await input.fill('5060');
   await expect(results.locator('.real-quick-item').first()).toBeInViewport({ratio:1});
   await back.click();
@@ -7681,7 +7735,7 @@ test('la lista de compra junta las piezas por tienda, cuenta un envío y ofrece 
   await expect(list.locator('.shopping-total')).toContainText('833,00');
   expect(await list.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
   if(isMobile)for(const row of await list.locator('.shopping-item').all())
-    expect((await row.boundingBox()).height).toBeLessThan(110);
+    expect((await boxOf(row)).height).toBeLessThan(110);
 });
 
 test('las tres tarjetas de la portada miden lo mismo y no dejan huecos',async ({page,isMobile})=>{
@@ -7708,7 +7762,7 @@ test('en una tableta táctil los importes de la portada se pulsan bien y no agra
     await page.route('https://**',route=>route.abort());
     await page.goto(url);
     const cards=page.locator('#builder-cover .start-way');
-    for(const link of await cards.locator('.start-budgets a').all())expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    for(const link of await cards.locator('.start-budgets a').all())expect((await boxOf(link)).height).toBeGreaterThanOrEqual(44);
     const gaps=await cards.evaluateAll(els=>els.map(el=>{
       const [above,last]=[...el.children].filter(child=>child.offsetHeight).slice(-2).map(child=>child.getBoundingClientRect());
       return last.top-above.bottom;
@@ -7739,7 +7793,7 @@ test('por juego y FPS basta con tres preguntas y el resto queda en «Más opcion
   await quick.getByLabel('Juego').selectOption('Valorant');
   await expect(quick.getByRole('button',{name:'1080p'})).toBeDisabled();
   await expect(answer.locator('h3')).toContainText('1440p');
-  for(const button of await quick.getByRole('button').all())expect((await button.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  for(const button of await quick.getByRole('button').all())expect((await boxOf(button)).height).toBeGreaterThanOrEqual(44);
   expect(await page.locator('#gaming').evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
 });
 
@@ -7788,8 +7842,8 @@ test('mi presupuesto usa las ofertas sin escribir precios y admite los propios',
   await expect(total).toHaveText(/^Te pasas/);
   expect(await page.locator('#personal-budget').evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
   // En móvil el campo y el nombre de la pieza conservan sitio para leerse.
-  expect((await page.locator('#personal-rows strong').first().boundingBox()).height).toBeLessThan(40);
-  expect((await total.boundingBox()).height).toBeLessThan(70);
+  expect((await boxOf(page.locator('#personal-rows strong').first())).height).toBeLessThan(40);
+  expect((await boxOf(total)).height).toBeLessThan(70);
   await closeModal(page);
   await expect(kpi).toHaveText(/^Te pasas/);
 });
@@ -7940,7 +7994,7 @@ test('en el móvil el buscador, el tipo y los filtros caben en una barra fina',a
   await expect(page.locator('#real-active-filters')).toBeHidden();
   await expect.poll(gap).toBeLessThan(270);
   for(const id of ['#real-search','#real-category','#real-advanced-toggle'])
-    expect((await page.locator(id).boundingBox()).height).toBeGreaterThanOrEqual(44);
+    expect((await boxOf(page.locator(id))).height).toBeGreaterThanOrEqual(44);
   expect(await page.locator('#real-search').evaluate(el=>parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(16);
   await expect(page.getByRole('combobox',{name:'Tipo de pieza',exact:true})).toBeVisible();
   expect(await fitsWidth(page)).toBe(true);
@@ -8123,7 +8177,7 @@ test('montar desde cero guía pieza a pieza, deja saltar pasos y seguir después
     await page.keyboard.press('Tab');
     await expect(option).toBeFocused();
     const box=await option.boundingBox();
-    expect(box.y+box.height).toBeLessThanOrEqual((await guide.locator('.guided-foot').boundingBox()).y+1);
+    expect(box.y+box.height).toBeLessThanOrEqual((await boxOf(guide.locator('.guided-foot'))).y+1);
   }
   // Se cierra a medias y se retoma donde faltaba.
   await closeModal(page);
@@ -8388,16 +8442,21 @@ test('por juego y FPS empieza por la calidad que no dispara el precio y respeta 
   await openModalWith(page,page.locator('#gaming'),page.locator('#cover-tool-fps'));
   const chips=page.locator('#game-quick-quality .game-chip'), chosen=page.locator('#game-quick-quality [aria-pressed=true]');
   const euros=async locator=>Number((await locator.locator('small').textContent()).replace(/[^\d,]/g,'').replace(',','.'));
-  for(const [game,resolution] of [['Fortnite','1080p'],['Battlefield 6','1440p']]){
-    await page.locator('#game-quick-title').selectOption(game);
-    await page.locator('[data-quick-res="'+resolution+'"]').click();
-    await page.locator('[data-quick-fps="120"]').click();
+  // Fortnite a 1080p es el caso con dos calidades sin trazado de rayos: a 120 FPS la
+  // más alta apenas encarece el PC y se queda; a 144 lo encarece demasiado y se baja.
+  await page.locator('#game-quick-title').selectOption('Fortnite');
+  await page.locator('[data-quick-res="1080p"]').click();
+  for(const [fps,position] of [['120',0],['144',1]]){
+    await page.locator('[data-quick-fps="'+fps+'"]').click();
     await expect(chips).toHaveCount(2);
+    await expect(chips.nth(position)).toBeVisible();
+    await expect(chips.nth(position)).toHaveAttribute('aria-pressed','true');
     const cheapest=Math.min(await euros(chips.nth(0)),await euros(chips.nth(1)));
     expect(await euros(chosen)).toBeLessThanOrEqual(cheapest*1.25);
   }
   await chips.nth(0).click();
   const picked=await chosen.evaluate(el=>el.firstChild.textContent);
+  await page.locator('[data-quick-fps="120"]').click();
   await page.locator('[data-quick-fps="144"]').click();
   await expect(chosen).toContainText(picked);
   expect(await fitsWidth(page)).toBe(true);
@@ -8522,19 +8581,26 @@ test('al volver de una ficha el catálogo sigue abierto, en su página y en la m
   await page.locator('#real-next').click();
   await expect(label).toHaveText(/^Página 2 de/);
   const text=await label.textContent(), card=page.locator('.real-card').nth(5), id=await card.getAttribute('data-part-id');
-  // Al pasar página, la web sujeta su posición un instante.
-  await page.waitForTimeout(300);
-  await card.evaluate(element=>element.scrollIntoView({block:'center',behavior:'instant'}));
-  const top=(await card.boundingBox()).y;
+  // Al pasar página la web sujeta su posición y las fotos aún la mueven: se mide cuando
+  // la ficha se queda quieta, que con la máquina cargada tarda más.
+  let top;
+  await expect(async ()=>{
+    await card.evaluate(element=>element.scrollIntoView({block:'center',behavior:'instant'}));
+    top=(await boxOf(card)).y;
+    await page.waitForTimeout(500);
+    expect((await boxOf(card)).y).toBe(top);
+  }).toPass();
   await page.evaluate(()=>{location.href='/404.html';});
   await page.waitForURL(/404/);
-  await page.goBack();
+  // Como el botón Atrás; goBack() de Playwright falla a veces al restaurar la página.
+  await page.evaluate(()=>{setTimeout(()=>history.back());});
+  await page.waitForURL(url+'/');
   await expect(label).toHaveText(text);
   await expect(toggle).toHaveAttribute('aria-expanded','true');
   await expect(page.locator('#real-category')).toHaveValue('gpu');
   await expect(page.locator('#real-order')).toHaveValue(order);
   const same=page.locator('.real-card[data-part-id="'+id+'"]');
-  await expect.poll(async()=>Math.abs((await same.boundingBox()).y-top)).toBeLessThan(4);
+  await expect.poll(async()=>Math.abs((await boxOf(same)).y-top)).toBeLessThan(4);
   // Una visita nueva empieza con el catálogo cerrado.
   await page.goto(url);
   await expect(toggle).toHaveAttribute('aria-expanded','false');
