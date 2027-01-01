@@ -25,3 +25,12 @@ No es certificación integral del catálogo, el comparador de precios ni el viso
 - El resto de campos de auditoría aún no contrastados individualmente, conflictos entre fuentes y casos ambiguos no se consideran validados con este cambio.
 
 - PG-1000G: laboratorio Cybenetics identifica cinco terminales en tres cables, pero las fichas del fabricante y las revisiones de cableado no son inequívocas. Se corrige longitud; conteo de terminales pendiente hasta identificar versión exacta.
+
+## Continuación cortes 73–74 (1 de enero)
+
+Base de esta continuación: `d1967525bfc13d03d8aa2ac2c62d55fd3fcecb32`. La primera serie (PR #540) ya está en main. Se corrigen otros diez campos históricos vigentes:
+
+- Crucial P510 2 TB `CT2000P510SSD8` y `CT2000P510SSD5` (con disipador): lectura aleatoria 1.400.000 IOPS en lugar de 1.500.000; escritura 1.500.000 sin cambio. No se toca 1 TB. [Folleto Micron, p. 2](https://gzhls.at/blob/ldb/a/1/3/0/6ca22d33de5b59f7237b8bc3efee6608f823.pdf#page=2) y [copia alemana](https://m.media-amazon.com/images/I/71nQmJ0Yn8L.pdf#page=2).
+- Pentium Gold G6505, G6505T, G6605, G6500, G6500T, G6600, G5600T y G5620: UHD Graphics 630 en lugar de 610 según ARK de cada SKU (enlaces en el registro JSON). Ocho campos efectivos y sus ocho duplicados documentales `igpuModel` de la capa 2026-12-29; no cambian frecuencias, identificadores ni otras variantes con UHD 610. El registro contiene 260 cambios efectivos acumulados; los duplicados documentales se documentan aparte y no se suman como nuevos errores históricos.
+- Ryzen 8500G: la ficha oficial actual [ES](https://www.amd.com/es/products/processors/desktops/ryzen/8000-series/amd-ryzen-5-8500g.html) / [EN](https://www.amd.com/en/products/processors/desktops/ryzen/8000-series/amd-ryzen-5-8500g.html) anuncia DDR5 96 GB y LPDDR5 64 GB, aunque describe AM5/UDIMM y dos SKU tray. El modelo PRO tiene ficha distinta. No se altera el máximo 256 GB hasta resolver la discrepancia. Tampoco se inferirá ECC de la ausencia del campo en ARK ni se interpretarán carriles PCIe totales de AMD como utilizables.
+- En conjunto quedan 181 errores históricos detectados, 169 corregidos en main, 10 preparados aquí y dos L2 Intel pendientes. La discrepancia 8500G no se cuenta como error inequívoco. Auditoría independiente de benchmarks #541, sin tocar su código ni datos.

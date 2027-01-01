@@ -7,7 +7,7 @@ const fixes=JSON.parse(readFileSync(new URL('../docs/catalog-audit-corrections-2
 
 test('correcciones de auditoría llegan al catálogo diferido sin cambiar identidades',async ()=>{
   await loadFullCatalog({withImages:false});
-  assert.equal(fixes.length,250);
+  assert.equal(fixes.length,260);
   for(const entry of fixes){
     const part=realById.get(entry.id);
     assert.ok(part,entry.id);
@@ -54,5 +54,27 @@ test('Lian Li RS no se declara compatible con LANCOOL 207 o 207 Digital',async (
       assert.match(issues.join(' '),/posición del conector de 24 pines/,psu+' '+box);
     }
     assert.ok(!realChecks({psu,case:'fractal-pop-air-solid'}).issues.some(i=>i.includes('posición del conector de 24 pines')));
+  }
+});
+
+
+test('Pentium Gold UHD 630 y Crucial P510 2 TB conservan variantes exactas',async ()=>{
+  await loadFullCatalog({withImages:false});
+  const {specOverlay20261229}=await import('../data/spec-overlays/2026-12-29.js');
+  const models=['g6505','g6505t','g6605','g6500','g6500t','g6600','g5600t','g5620'];
+  for(const model of models){
+    const id='intel-pentium-gold-'+model;
+    assert.equal(realById.get(id).spec.igpu,'Intel UHD Graphics 630');
+    assert.equal(specOverlay20261229[id].igpuModel,'Intel UHD Graphics 630');
+  }
+  for(const model of ['g6405','g6405t','g6400','g6400t','g5400','g5400t','g5420','g5420t']){
+    assert.equal(realById.get('intel-pentium-gold-'+model).spec.igpu,'Intel UHD Graphics 610');
+  }
+  for(const suffix of ['','-heatsink']){
+    const one=realById.get('crucial-p510-1tb'+suffix);
+    const two=realById.get('crucial-p510-2tb'+suffix);
+    assert.equal(one.spec.randomReadIops,1500000);
+    assert.equal(two.spec.randomReadIops,1400000);
+    assert.equal(two.spec.randomWriteIops,1500000);
   }
 });
