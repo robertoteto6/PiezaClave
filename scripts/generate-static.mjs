@@ -3192,7 +3192,7 @@ export const gpuComparisons = [
       'Las cifras de esta página salen de los benchmarks de gaming documentados de PiezaClave: solo perfiles donde ambas tarjetas aparecen en el mismo juego, resolución y ajustes, resumidos con la media geométrica de los FPS medios. Cada campaña documenta equipo, drivers y método.',
     ],
     faqs: [
-      ['¿Cuál rinde más, la RTX 5070 o la RX 9070?', 'En los perfiles comunes documentados, la RX 9070 rinde más en rasterizado en las tres resoluciones resumidas (1440p, UWQHD y 4K), y su ventaja es mayor en 4K. La RTX 5070 compensa con DLSS y mejor trazado de rayos en los juegos que los aprovechan.'],
+      ['¿Cuál rinde más, la RTX 5070 o la RX 9070?', 'En los perfiles comunes documentados, la RX 9070 rinde más en rasterizado en las tres resoluciones resumidas (1440p, UWQHD y 4K), y su ventaja es mayor en 4K, seguida de cerca por UWQHD. La RTX 5070 compensa con DLSS y mejor trazado de rayos en los juegos que los aprovechan.'],
       ['¿Importan los 16 GB de VRAM de la RX 9070?', 'A 1440p con texturas altas y pensando en varios años, 16 GB dan más margen que 12 GB. Cuando la VRAM se agota, el juego baja texturas o pierde fluidez aunque el chip sea potente.'],
       ['¿Qué fuente necesita cada una?', 'Según sus fichas verificadas, la ASUS Dual RTX 5070 OC usa un conector de 16 pines (12V-2x6) y ASUS recomienda una fuente de 750 W; la Sapphire PULSE RX 9070 usa dos conectores PCIe de 8 pines y Sapphire recomienda 650 W. Otros modelos pueden pedir otra fuente: el configurador comprueba la compatibilidad con tu fuente y tu caja.'],
     ],
@@ -3822,13 +3822,13 @@ export function bottleneckPageData(parts = realProducts) {
 export function bottleneckPage(version, {parts = realProducts} = {}) {
   const path = bottleneckPath;
   const title = 'Calculadora de cuello de botella CPU y GPU | PiezaClave';
-  const description = metaDescription('Comprueba si tu procesador frena a tu tarjeta gráfica con FPS medidos en juegos a 1080p, 1440p y 4K, sin porcentajes inventados.');
+  const description = metaDescription('Consulta FPS medidos de combinaciones CPU y GPU y compara referencias a 1080p, 1440p y 4K; distingue medición directa de estimación.');
   const data = bottleneckPageData(parts);
   const faq = [
     ['¿Qué es un cuello de botella?', 'Una pieza que impide que otra rinda lo que puede. En juegos, lo habitual es que mande la gráfica. El problema es que el procesador la frene, o que la gráfica se quede muy corta para el resto del equipo.'],
     ['¿Por qué no dais un porcentaje?', 'El límite cambia con el juego, la resolución y los ajustes, así que una cifra única no describe tu PC. Enseñamos los FPS medidos de cada juego para que veas cuándo importa.'],
-    ['¿Cómo se calcula?', 'Por cada juego se comparan los FPS que permitió tu procesador en una prueba con una gráfica muy potente con los que dio tu gráfica en una prueba con un procesador potente. Con menos de un 15 % de diferencia se consideran parejos, porque son pruebas distintas.'],
-    ['¿Por qué falta mi resolución o mi pieza?', 'Solo cuentan los juegos medidos con las dos piezas. A 1080p hay menos pruebas que a 1440p. Si no hay al menos tres juegos, no damos veredicto.'],
+    ['¿Cómo se calcula?', 'Si existe medición conjunta, la mostramos sin afirmar qué pieza limita. En otras pruebas, comparamos referencias; solo votan las que comparten resolución, escena, ajustes y estado RT documentado. Diferencias inferiores al 15 % se consideran próximas. No es una medición de tu equipo.'],
+    ['¿Por qué falta mi resolución o mi pieza?', 'Si faltan pruebas comparables, mostramos referencias con sus condiciones sin indicar un límite. Se necesitan al menos tres comparaciones comparables para una estimación.'],
   ];
   const jsonLd = [
     {
@@ -3847,7 +3847,7 @@ export function bottleneckPage(version, {parts = realProducts} = {}) {
   return head({title, description, path, jsonLd, version, pageContext: {page_type: 'bottleneck'}, stylesheet: '/bottleneck.css'}) + `    <main class="static-page" id="contenido" tabindex="-1">
       ${breadcrumbHtml([['Inicio', '/'], ['Cuello de botella']])}
       <h1>Calculadora de cuello de botella</h1>
-      <p class="static-summary">Elige tu gráfica y tu procesador: comparamos los FPS medidos que permite cada uno, juego por juego.</p>
+      <p class="static-summary">Elige tu gráfica y tu procesador: consulta mediciones directas o referencias de pruebas distintas. Solo se indica un posible límite si hay evidencia suficiente.</p>
       <form class="bottleneck-form" onsubmit="return false">
         <label>Tarjeta gráfica
           <select id="bottleneck-gpu" disabled><option value="">Elige tu gráfica</option>${options(Object.keys(data.gpus).map((model) => [model, model]))}</select>

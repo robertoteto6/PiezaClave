@@ -1,3 +1,5 @@
+import {benchmarkTitle} from './benchmark-identity.js?v=3.49';
+
 // Cuánto rinde una pieza frente a otra en las pruebas donde se midieron las dos,
 // con los mismos ajustes: media geométrica de los cocientes. Sin pruebas en
 // común no hay resultado: nunca se encadenan campañas distintas.
@@ -20,7 +22,8 @@ export function gpuRatio(games, model, reference) {
       const own = results.find(([row]) => row === model)?.[1],
         other = results.find(([row]) => row === reference)?.[1];
       if (!(own > 0 && other > 0) || Math.max(own, other) < 30) continue;
-      byGame.set(name, [...(byGame.get(name) ?? []), Math.log(own / other)]);
+      const key = benchmarkTitle(name);
+      byGame.set(key, [...(byGame.get(key) ?? []), Math.log(own / other)]);
       count++;
     }
   return {ratio: mean([...byGame.values()].map(middle)), count, games: byGame.size};

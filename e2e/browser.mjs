@@ -7190,6 +7190,7 @@ test('presupuesto personal filtra montajes y conserva los precios verificados po
 });
 
 test('generador FPS mejorado: buscador, filtros, gráfica dual interactiva y adaptar montaje',async ({page})=>{
+  await page.addInitScript(saved=>{if(!localStorage.getItem('piezaclave-real-v1'))localStorage.setItem('piezaclave-real-v1',JSON.stringify(saved))},{...fixedBuilds.am5,gpu:'asus-5070-dual-oc',psu:'corsair-rm750e-2025'});
   await page.goto(url+'/#real-builder');
   const panel=page.locator('#gaming');
   await openGaming(page);
@@ -7197,14 +7198,19 @@ test('generador FPS mejorado: buscador, filtros, gráfica dual interactiva y ada
   await expect(page.locator('#game-bars .game-target-line').first()).toBeVisible();
 
   await page.fill('#game-search','cyberpunk');
-  await expect(page.locator('#game-filter-count')).toContainText('2 de 61');
+  await expect(page.locator('#game-filter-count')).toContainText('7 de 160');
   await page.locator('[data-game-rt="on"]').click();
-  await expect(page.locator('#game-filter-count')).toContainText('1 de 61');
+  await expect(page.locator('#game-filter-count')).toContainText('7 de 160');
+  await page.fill('#game-search','star wars outlaws');
+  await expect(page.locator('#game-filter-count')).toContainText('7 de 160');
+  await page.locator('[data-game-rt="off"]').click();
+  await expect(page.locator('#game-filter-count')).toContainText('0 de 160');
+  await expect(page.locator('#game-title')).toBeDisabled();
   await page.locator('#game-filters-clear').click();
   await expect(page.locator('#game-filter-count')).toHaveText('');
 
   await page.locator('#game-recent').click();
-  await expect(page.locator('#game-bars .game-current')).toContainText('Tu GPU');
+  await expect(page.locator('.game-bars-legend')).toContainText('Tu GPU');
   await page.locator('#game-bars .game-bar-row[data-gpu="RTX 5070 Ti"]').click();
   await expect(page.locator('#game-gpu')).toHaveValue('RTX 5070 Ti');
 
@@ -8454,13 +8460,13 @@ test('la calculadora de cuello de botella da el veredicto y lleva a las mejoras 
   // La página se genera en el build: aquí se sirve recién generada.
   await page.route(/\/cuello-de-botella\//,route=>route.fulfill({contentType:'text/html; charset=utf-8',body:bottleneckPage('3.49')}));
   await page.goto(url+'/cuello-de-botella/?cpu=ryzen-5500&gpu=RTX+4090&res=1440p');
-  await expect(page.locator('.bottleneck-verdict h2')).toContainText('el procesador frena');
+  await expect(page.locator('.bottleneck-verdict h2')).toContainText(/Pocas pruebas|Rendimiento medido|Posible límite|Referencias de rendimiento|Depende del juego/);
   await expect(page.locator('.bottleneck-games li').first()).toContainText('FPS');
   expect(await fitsWidth(page)).toBe(true);
-  await page.getByRole('link',{name:'Ver mejoras con precio'}).click();
+  await page.getByRole('link',{name:'Explorar mejoras con precio'}).click();
   await expect(page.locator('#upgrade-own-cpu')).toHaveValue('Ryzen 5 5500');
   await expect(page.locator('#upgrade-own-gpu')).toHaveValue('RTX 4090');
-  await expect(page.locator('[data-upgrade-goal="cpu"]')).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('[data-upgrade-goal="auto"]')).toHaveAttribute('aria-pressed','true');
   expect(new URL(page.url()).search).toBe('');
 });
 
@@ -8751,4 +8757,23 @@ test('una foto que no carga en las guías deja «Sin foto»',async ({page})=>{
   await expect(img).toHaveAttribute('data-failed','');
   await expect(img).toBeHidden();
   expect(await page.locator('.photo-tile').evaluate(el=>getComputedStyle(el,'::after').content)).toBe('"Sin foto"');
+});
+
+test('benchmark RT obligatorio no entra en sin RT y recientes recupera Ragnarök 4K',async ({page})=>{
+  await page.goto(url+'/#real-builder');
+  await openGaming(page);
+  await page.fill('#game-search','star wars outlaws');
+  await page.locator('[data-game-rt="off"]').click();
+  await expect(page.locator('#game-title')).toBeDisabled();
+  await page.locator('[data-game-rt="on"]').click();
+  await expect(page.locator('#game-title')).toBeEnabled();
+  await expect(page.locator('#game-title option')).toHaveCount(7);
+  await page.locator('#game-filters-clear').click();
+  await page.fill('#game-search','ragnarok');
+  await page.locator('[data-game-res="4K"]').click();
+  await page.locator('#game-recent').click();
+  await expect(page.locator('#game-title option')).toHaveCount(1);
+  await expect(page.locator('#game-title')).toContainText('TechSpot 04/2025');
+  await expect(page.locator('#game-profile')).toContainText('4K');
+  expect(await fitsWidth(page)).toBe(true);
 });

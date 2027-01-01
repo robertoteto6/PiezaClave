@@ -3,7 +3,13 @@
 import {$, node, extLink} from './dom-utils.js?v=3.49';
 import {bottleneck, verdictText} from './bottleneck.js?v=3.49';
 
-const limitLabels = {cpu: 'Frena el procesador', gpu: 'Manda la gráfica', even: 'Van parejos'};
+const limitLabels = {
+  cpu: 'Posible límite CPU',
+  gpu: 'Posible límite GPU',
+  even: 'Referencias próximas',
+  context: 'Condiciones distintas',
+  measured: 'Medición directa'
+};
 
 export function createCalculator(doc = document) {
   const data = JSON.parse($('#bottleneck-data').textContent),
@@ -52,7 +58,7 @@ export function createCalculator(doc = document) {
           'p',
           missing.length
             ? 'No tenemos pruebas de juegos de tu ' + missing.join(' ni de tu ') + '. Elige en la lista las que sí están medidas.'
-            : 'Elige tu gráfica y tu procesador para ver cuál de los dos pone el límite.'
+            : 'Elige tu gráfica y tu procesador para consultar mediciones y referencias comparables.'
         )
       );
       return;
@@ -64,8 +70,8 @@ export function createCalculator(doc = document) {
     box.dataset.verdict = result.warning ? 'warning' : result.verdict;
     box.append(node('h2', title), node('p', text));
     if (cpu.via) box.append(node('p', 'Medido con el ' + cpu.viaName + ', el mismo procesador en otra versión.', 'bottleneck-note'));
-    const goal = result.verdict === 'cpu' ? 'cpu' : result.verdict === 'gpu' ? 'gpu' : 'auto',
-      upgrade = node('a', 'Ver mejoras con precio', 'button');
+    const goal = 'auto',
+      upgrade = node('a', 'Explorar mejoras con precio', 'button');
     upgrade.href = '/?' + new URLSearchParams({mejorar: goal, 'mi-cpu': cpu.id, 'mi-gpu': data.gpus[model]});
     const actions = node('div', '', 'static-actions');
     actions.append(upgrade);
@@ -76,11 +82,22 @@ export function createCalculator(doc = document) {
         head = node('div', '', 'bottleneck-game');
       item.dataset.limit = row.limit;
       head.append(node('h3', row.game), node('span', limitLabels[row.limit]));
-      item.append(
-        head,
-        source('Permite el procesador', row.cpu, row.cpuQuality, row.cpuSource),
-        source('Da la gráfica', row.gpu, row.gpuQuality, row.gpuSource)
-      );
+      if (row.measured)
+        item.append(
+          head,
+          source(
+            'CPU y GPU medidas juntas',
+            row.average,
+            row.resolution + ' · ' + row.quality + ' · ' + row.lowLabel + ': ' + row.low + ' FPS',
+            row.source
+          )
+        );
+      else
+        item.append(
+          head,
+          source('Prueba de CPU', row.cpu, row.cpuResolution + ' · ' + row.cpuReferenceGpu + ' · ' + row.cpuQuality, row.cpuSource),
+          source('Prueba de GPU', row.gpu, row.gpuResolution + ' · ' + row.gpuReferenceCpu + ' · ' + row.gpuQuality, row.gpuSource)
+        );
       list.append(item);
     }
     out.replaceChildren(box, ...(result.rows.length ? [list] : []));

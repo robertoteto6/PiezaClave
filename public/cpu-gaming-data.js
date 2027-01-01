@@ -118,7 +118,7 @@ cpuCatalog.push(
   }]},
   {name:'Valorant',tests:[{
     label:'Intel y AMD',credit:'Chimolog · 12 de diciembre de 2025',source:'https://chimolog.co/bto-valorant-specs/',
-    setup:'The Range en dificultad alta con bots. La carga difiere de una partida real. 32 GB de memoria con velocidad según la plataforma.',doc:{campaign:'Chimolog · especificaciones para Valorant · 12 de diciembre de 2025',scene:'The Range en dificultad alta con bots; la carga difiere de una partida real',platforms:'Ryzen 7000-9000: ASUS TUF B850-PLUS WIFI, 32 GB DDR5 a 5200/5600 según CPU. Ryzen 5000: ASUS X570-E GAMING, 32 GB DDR4-3200. Intel 12.ª-14.ª gen: ASUS TUF Z790 PRO WiFi, 32 GB DDR5 a 4800/5600 según CPU. Core Ultra: ASUS TUF Z890-PLUS WIFI, 32 GB DDR5-5600',drivers:'GeForce Game Ready 581.94 Beta · Adrenalin 25.11.1 WHQL · Intel Arc 32.0.101.8331 WHQL',os:'Windows 11 Pro 25H2',metric:'FPS medios y 1% low'},
+    setup:'The Range en dificultad alta con bots. La carga difiere de una partida real. 32 GB de memoria con velocidad según la plataforma.',doc:{campaign:'Chimolog · especificaciones para Valorant · 12 de diciembre de 2025',scene:'The Range en dificultad alta con bots; la carga difiere de una partida real',platforms:'Ryzen 7000-9000: ASUS TUF B850-PLUS WIFI, 32 GB DDR5 a 5200/5600 según CPU. Ryzen 5000: ASUS X570-E GAMING, 32 GB DDR4-3200. Intel 12.ª-14.ª gen: ASUS TUF Z790 PRO WiFi, 32 GB DDR5 a 4800/5600 según CPU. Core Ultra: ASUS TUF Z890-PLUS WIFI, 32 GB DDR5-5600',drivers:'GeForce Game Ready 581.94 Beta · Adrenalin 25.11.1 WHQL · Intel Arc 32.0.101.8331 WHQL',os:'Windows 11 Pro 25H2',gpuVariants:'RTX 5090 (confirmada expresamente en la sección de comparativa de 18 CPU; ensamblador no publicado)',metric:'FPS medios y 1% low'},
     quality:['Máxima · The Range'],resolutions,graphics:['RTX 5090'],base:9,selected:1,
     processors:["ryzen-9950x3d","ryzen-9800x3d","ryzen-9700x","ryzen-9600x","ryzen-7800x3d","ryzen-7700","ryzen-7500f","ryzen-5700x","ryzen-4500","intel-core-ultra-7-265k","intel-core-ultra-5-225","intel-core-ultra-3-205","intel-core-i7-14700","intel-core-i5-14400","ryzen-3600","intel-core-i5-12400","intel-core-i7-10700k","intel-core-i5-11400"],
     rows:[
@@ -233,4 +233,70 @@ for(const entry of [
     doc:{...budgetTest.doc,scene:entry.scene}};
   const game=cpuCatalog.find(g=>g.name===entry.name);
   if(game)game.tests.push(test);else cpuCatalog.push({name:entry.name,tests:[test]});
+}
+
+// TechSpot, abril de 2026: Ryzen 5 5500X3D frente a ocho CPU en 14 juegos a
+// 1080p con RTX 5090, dos presets por juego. Orden: 7500X3D, 9600X, 14600K,
+// 5600X3D, 5500X3D, 5600X, 225F, 3800X y 2700X. Cifras leídas de las gráficas
+// PNG originales (OCR + lectura visual + geometría de barras); la media
+// geométrica reproduce el gráfico resumen en 34 de 36 valores.
+const r5500x3dTest={
+  label:'5500X3D frente a 5600X, 225F, 9600X y 14600K',credit:'TechSpot · abril de 2026',
+  source:'https://www.techspot.com/review/3109-amd-ryzen-5500x3d/',
+  setup:'1080p con RTX 5090 y dos presets por juego. AM5 con X670E y DDR5-6000 CL30, AM4 con X570S y DDR4-3600 CL14, Core Ultra con Z890 y DDR5-8200 CUDIMM e Intel 14.ª gen con Z790 y DDR5-7200.',
+  doc:{campaign:'TechSpot · AMD Ryzen 5 5500X3D Review: AM4 Keeps on Giving · abril de 2026',
+    platforms:'Ryzen 9000/7000: Gigabyte X670E Aorus Master BIOS F41, 32 GB G.Skill Trident Z5 RGB DDR5-6000 CL30-38-38-96. Ryzen 5000 según la tabla del artículo (3800X y 2700X no tienen fila propia en la tabla): MSI MPG X570S Carbon MAX WiFi BIOS 7D52v1D1, 32 GB G.Skill Ripjaws V DDR4-3600 CL14-15-15-35. Core Ultra 200S (perfil por defecto): MSI Z890 Tomahawk WiFi II BIOS 7E32v1B12, 32 GB G.Skill Trident Z5 CK DDR5-8200 CL40-52-52-131 CUDIMM. Intel 14.ª gen (perfil por defecto): MSI MPG Z790 Carbon WiFi BIOS 7D89v1H, 32 GB G.Skill Trident Z5 RGB DDR5-7200 CL34-45-45-115',
+    gpuVariants:'Asus ROG Astral GeForce RTX 5090 32GB OC Edition',
+    drivers:'GeForce Game Ready 595.79 WHQL',
+    metric:'FPS medios y 1% low a 1080p, dos presets por juego; definición del 1% low, pasadas y sistema operativo no publicados',
+    notes:'El gráfico «14 Game Average (Against More CPUs)» solo publica medias de 14 juegos para CPU adicionales (9800X3D, 250K Plus, 5800X3D, 245K, 7500F, 10900K, 5800X, 9900K, 8700K, 1800X), sin desglose por juego: no se integra'},
+  resolutions:['1080p'],graphics:['RTX 5090'],base:5,selected:4,
+  processors:['amd-ryzen-5-7500x3d','ryzen-9600x','intel-core-i5-14600k','amd-ryzen-5-5600x3d','amd-ryzen-5-5500x3d','ryzen-5600x','intel-core-ultra-5-225f','ryzen-3800x','ryzen-2700x']
+};
+for(const entry of [
+  {name:"Arc Raiders",scene:"Gameplay, zona no nombrada",quality:["Medio", "Epic · TAAU · RT estático"],rows:[[[201, 130], [202, 130], [170, 119], [185, 121], [171, 120], [132, 79], [164, 114], [118, 76], [102, 65]], [[183, 110], [201, 128], [167, 117], [174, 107], [154, 98], [131, 71], [147, 94], [111, 73], [96, 63]]]},
+  {name:"Assetto Corsa Competizione",scene:"Gameplay, circuito no nombrado",quality:["Medio", "Epic"],rows:[[[260, 208], [215, 175], [194, 163], [223, 176], [205, 163], [161, 134], [143, 113], [117, 98], [98, 82]], [[204, 171], [173, 145], [152, 132], [174, 144], [159, 129], [124, 108], [112, 91], [95, 81], [81, 71]]]},
+  {name:"Baldur's Gate 3",scene:"Gameplay DX11, zona no nombrada",quality:["Medio", "Ultra"],rows:[[[172, 117], [142, 97], [157, 112], [152, 94], [137, 84], [107, 72], [112, 82], [86, 57], [75, 52]], [[156, 111], [124, 93], [139, 106], [142, 86], [128, 81], [100, 68], [105, 81], [79, 55], [71, 50]]]},
+  {name:"Battlefield 6",scene:"Gameplay, zona no nombrada",quality:["Medio", "Overkill"],rows:[[[165, 106], [163, 105], [172, 132], [147, 92], [145, 91], [126, 84], [144, 100], [111, 73], [89, 61]], [[161, 103], [157, 105], [170, 125], [147, 92], [144, 91], [115, 78], [137, 95], [103, 70], [88, 61]]]},
+  {name:"Borderlands 4",scene:"Gameplay, zona no nombrada",quality:["Medio", "Badass"],rows:[[[154, 114], [158, 120], [164, 130], [145, 107], [137, 101], [118, 91], [130, 102], [98, 72], [84, 62]], [[100, 77], [99, 74], [101, 78], [98, 73], [96, 71], [90, 67], [96, 70], [89, 67], [70, 52]]]},
+  {name:"Counter-Strike 2",scene:"Repetición profesional (Pro Replay)",quality:["Medio", "Muy alta"],rows:[[[450, 264], [431, 228], [318, 195], [368, 218], [362, 211], [307, 180], [268, 173], [205, 132], [160, 102]], [[420, 244], [379, 206], [316, 192], [352, 206], [348, 201], [290, 165], [264, 170], [201, 126], [156, 100]]]},
+  {name:"Cyberpunk 2077: Phantom Liberty",scene:"Gameplay, zona no nombrada",quality:["Medio", "Ray Tracing Ultra"],rows:[[[192, 141], [168, 113], [156, 116], [148, 112], [144, 102], [133, 98], [141, 107], [109, 80], [87, 65]], [[123, 92], [110, 86], [116, 94], [97, 73], [96, 70], [86, 68], [94, 74], [77, 60], [63, 48]]]},
+  {name:"Horizon Zero Dawn Remastered",scene:"Benchmark integrado",quality:["Medio", "Muy alta"],rows:[[[209, 134], [185, 124], [185, 126], [177, 113], [166, 105], [143, 96], [162, 111], [123, 86], [101, 69]], [[175, 104], [152, 94], [164, 109], [145, 86], [134, 78], [115, 70], [141, 93], [102, 64], [81, 50]]]},
+  {name:"Mafia: The Old Country",scene:"Gameplay, zona no nombrada",quality:["Medio", "Epic"],rows:[[[127, 89], [124, 87], [122, 88], [99, 68], [93, 62], [82, 53], [101, 67], [73, 49], [58, 39]], [[101, 76], [100, 65], [98, 68], [85, 58], [79, 55], [75, 51], [99, 65], [66, 46], [54, 36]]]},
+  {name:"Marvel Rivals",scene:"Benchmark integrado",quality:["Medio", "Ultra"],rows:[[[197, 149], [188, 136], [190, 152], [159, 125], [147, 117], [131, 105], [157, 118], [113, 90], [90, 68]], [[143, 111], [137, 105], [147, 116], [120, 91], [106, 84], [98, 80], [122, 93], [84, 66], [69, 53]]]},
+  {name:"Rainbow Six Siege X",scene:"Benchmark integrado",quality:["Medio", "Ultra+"],rows:[[[501, 431], [498, 422], [419, 371], [390, 338], [361, 310], [354, 308], [319, 283], [255, 220], [217, 195]], [[476, 353], [468, 333], [401, 347], [367, 284], [331, 250], [328, 231], [302, 257], [237, 184], [206, 155]]]},
+  {name:"Spider-Man 2",scene:"Gameplay, zona no nombrada",quality:["Medio", "Ultimate Ray Tracing"],rows:[[[215, 161], [186, 144], [195, 149], [174, 132], [156, 119], [135, 109], [187, 145], [121, 95], [96, 67]], [[84, 69], [85, 70], [93, 77], [70, 56], [66, 55], [63, 53], [80, 59], [56, 47], [46, 34]]]},
+  {name:"The Last of Us Part II Remastered",scene:"Gameplay, zona no nombrada",quality:["Medio", "Muy alta"],rows:[[[177, 146], [167, 117], [181, 136], [159, 127], [151, 117], [139, 108], [162, 114], [110, 93], [89, 80]], [[171, 141], [166, 117], [180, 134], [157, 127], [148, 115], [133, 103], [160, 113], [107, 91], [88, 78]]]},
+  {name:"Warhammer 40,000: Space Marine 2",scene:"Gameplay, zona no nombrada",quality:["Medio", "Ultra"],rows:[[[112, 96], [103, 88], [109, 94], [95, 84], [89, 77], [80, 67], [92, 80], [68, 56], [56, 49]], [[110, 91], [96, 79], [106, 90], [94, 80], [87, 72], [78, 65], [91, 78], [68, 55], [51, 42]]]},
+]){
+  const test={...r5500x3dTest,quality:entry.quality,rows:entry.rows,
+    doc:{...r5500x3dTest.doc,scene:entry.scene}};
+  const game=cpuCatalog.find(g=>g.name===entry.name);
+  if(game)game.tests.push(test);else cpuCatalog.push({name:entry.name,tests:[test]});
+}
+
+// TechSpot, 16 de octubre de 2025: 33 CPU en Battlefield 6 multijugador con
+// bots (Portal, mapa Empire State) a 1080p con RTX 5090, presets Low, High y
+// Overkill con TAA nativo. El 7800X3D no se midió (prestado a otro medio; el
+// texto solo estima su resultado): no se integra estimación alguna.
+{
+  const test={
+    label:'33 CPU · multijugador con bots (Empire State)',credit:'TechSpot · 16 de octubre de 2025',
+    source:'https://www.techspot.com/review/3043-battlefield-6-cpu-benchmark/',
+    setup:'Partida con bots creada con Portal Builder en Empire State, recorrido de ida y vuelta por la calle principal, media de 3 pasadas con reinicio de partida. 1080p con RTX 5090, TAA nativo, CPU de serie con perfil de memoria cargado, sin PBO ni overclock de un clic.',
+    doc:{campaign:'TechSpot · Battlefield 6 Benchmark: 33 CPUs Tested in Multiplayer · 16 de octubre de 2025',
+      scene:'Multijugador con bots (Portal Builder) en Empire State, uno de los mapas más exigentes para CPU según el medio; recorrido de un extremo a otro de la calle y vuelta, partida reiniciada entre pasadas. No es la campaña ni una partida en línea real',
+      platforms:'Ryzen 9000/7000: Gigabyte X670E Aorus Master BIOS F38e, 32 GB G.Skill Trident Z5 RGB DDR5-6000 CL30-38-38-96. Ryzen 5000/3000/2000: MSI MPG X570S Carbon MAX WiFi BIOS 7D52v1D1, 32 GB G.Skill Ripjaws V DDR4-3600 CL14-15-15-35. Core Ultra 200S: Asus ROG Maximus Z890 Hero BIOS 2201, 32 GB G.Skill Trident Z5 CK DDR5-8200 CL40-52-52-131 CUDIMM. Intel 12.ª y 14.ª gen: MSI MPG Z790 Carbon WiFi BIOS 7D89v1H, 32 GB G.Skill Trident Z5 RGB DDR5-7200 CL34-45-45-115. Intel 10.ª gen: Asus ROG Maximus XIII Hero BIOS 2302, 32 GB G.Skill Ripjaws V DDR4-3600 CL14-15-15-35. CPU de serie con perfil de memoria cargado; sin overclock, PBO desactivado en Ryzen y sin 200S Boost en Intel',
+      gpuVariants:'Asus ROG Astral RTX 5090 OC Edition',
+      drivers:'GeForce Game Ready 581.42 WHQL',
+      settings:'1080p · presets Low, High y Overkill · TAA nativo (sin upscaling)',
+      metric:'FPS medios y 1% low; cada resultado es la media de 3 pasadas (definición exacta del 1% low y sistema operativo no publicados)',
+      notes:'La tabla de equipo del texto dice «low, medium, and overkill», pero las secciones y las tres gráficas originales dicen Low, High y Overkill: se sigue la gráfica. El 7800X3D no estaba disponible y su cifra del texto es una estimación, no una medición: excluido'},
+    quality:['Baja · TAA nativo','Alta · TAA nativo','Overkill · TAA nativo'],
+    resolutions:['1080p'],graphics:['RTX 5090'],base:14,selected:0,
+    processors:["ryzen-9800x3d", "ryzen-9950x3d", "ryzen-9900x3d", "amd-ryzen-5-7600x3d", "ryzen-9950x", "ryzen-9700x", "intel-core-ultra-9-285k", "ryzen-7700x", "intel-core-i9-14900k", "intel-core-ultra-7-265k", "intel-core-i7-14700k", "intel-core-i9-12900k", "intel-core-i5-14600k", "ryzen-9600x", "ryzen-7600x", "intel-core-ultra-5-245k", "intel-core-i7-12700k", "ryzen-7500f", "ryzen-5800x3d", "intel-core-i5-12600k", "intel-core-i5-12400f", "ryzen-5800x", "intel-core-i9-11900k", "ryzen-8400f", "intel-core-i9-10900k", "ryzen-5600", "intel-core-i7-10700k", "ryzen-3600", "intel-core-i5-10600k", "ryzen-5500", "intel-core-i3-12100f", "ryzen-2700x", "ryzen-2600"],
+    rows:[[[205, 155], [201, 152], [198, 150], [162, 143], [161, 132], [160, 132], [161, 140], [158, 130], [167, 146], [160, 136], [163, 140], [153, 124], [159, 133], [159, 131], [158, 130], [154, 131], [147, 117], [153, 126], [144, 111], [136, 104], [124, 95], [116, 86], [118, 93], [128, 97], [116, 91], [101, 74], [109, 84], [92, 67], [97, 73], [96, 70], [106, 70], [91, 65], [80, 59]], [[198, 147], [197, 145], [194, 142], [159, 132], [159, 127], [157, 126], [157, 131], [154, 124], [154, 129], [149, 125], [150, 126], [142, 112], [144, 116], [148, 118], [147, 117], [139, 111], [138, 108], [141, 112], [142, 106], [133, 101], [122, 93], [111, 83], [110, 81], [113, 84], [103, 79], [94, 70], [100, 75], [91, 68], [95, 70], [89, 67], [85, 51], [77, 59], [67, 52]], [[192, 136], [190, 134], [187, 132], [151, 119], [146, 115], [144, 114], [143, 118], [141, 112], [140, 116], [140, 116], [138, 114], [135, 110], [135, 110], [133, 109], [131, 108], [130, 109], [127, 104], [125, 101], [124, 89], [119, 92], [108, 84], [108, 80], [107, 79], [105, 78], [92, 66], [89, 64], [88, 65], [86, 62], [83, 63], [81, 60], [78, 47], [72, 51], [63, 49]]]
+  };
+  const game=cpuCatalog.find(g=>g.name==='Battlefield 6');
+  if(game)game.tests.push(test);else cpuCatalog.push({name:'Battlefield 6',tests:[test]});
 }
