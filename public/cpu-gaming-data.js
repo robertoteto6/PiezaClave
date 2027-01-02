@@ -136,14 +136,14 @@ cpuCatalog.push(
   }]},
   {name:'Anno 117: Pax Romana',tests:[{
     label:'Techo de CPU · 720p',credit:'ComputerBase · 13 de noviembre de 2025',source:'https://www.computerbase.de/artikel/gaming/anno-117-cpu-benchmarks.95017/',
-    setup:'720p con DLSS Ultra Performance para aislar el techo de CPU: no es comparable con perfiles 1080p/1440p/4K. La segunda cifra es «Frametimes» en FPS según ComputerBase, sin definición exacta publicada; no equivale a un 1% low de TechSpot.',
-    lowLabel:'Frametimes (FPS)',
+    setup:'720p con DLSS Ultra Performance para aislar el techo de CPU: no es comparable con perfiles 1080p/1440p/4K. El gráfico de ComputerBase identifica la segunda cifra como FPS del percentil 1; no equivale necesariamente al 1% low de TechSpot.',
+    lowLabel:'Percentil 1 (FPS)',
     doc:{campaign:'ComputerBase · CPU-Benchmarks in Anno 117: Pax Romana · 13 de noviembre de 2025',
       scene:'Partida guardada de más de 40 horas (~42.000 habitantes), cámara máximamente alejada, velocidad de juego nivel 3',
       platforms:'18 CPU de serie; RAM según especificación AMD/Intel sin detalle por CPU; BIOS actualizadas; HVCI activado (placa y RAM concretas no publicadas)',
       gpuVariants:'Nvidia GeForce RTX 5090 Founders Edition',drivers:'GeForce 581.80',
       settings:'720p · DLSS Ultra Performance · preset Ultrahigh (detalles máximos) · ray tracing desactivado manualmente',
-      metric:'FPS medios y «Frametimes» en FPS (definición exacta no publicada en el artículo)'},
+      metric:'FPS medios y FPS del percentil 1 (rótulo del gráfico; cálculo no detallado en el artículo)'},
     quality:['Ultrahigh · sin RT · DLSS Ultra Performance'],resolutions:['720p · techo CPU'],graphics:['RTX 5090'],base:0,selected:1,
     processors:["ryzen-9800x3d","ryzen-9950x3d","ryzen-7800x3d","intel-core-i9-14900k","ryzen-9700x","intel-core-i5-14600k","intel-core-i5-13600k","ryzen-9600x","intel-core-ultra-9-285k","intel-core-ultra-7-265k","intel-core-i5-12600k","intel-core-ultra-5-245k","ryzen-7600x","ryzen-5800x3d","intel-core-ultra-5-225f","ryzen-7500f","ryzen-5800x","ryzen-3600"],
     rows:[[[110.2,79.9],[108.8,79.1],[103.7,77.6],[86.6,70.1],[82.1,65.9],[81.9,63.9],[80.2,63.5],[78.8,62.8],[77.8,64.6],[76.5,63.2],[75.7,60.4],[74.9,60.6],[73.8,59.6],[73.4,52.9],[72.6,59.1],[71.2,57.6],[59.6,46.7],[47.3,37.2]]]
