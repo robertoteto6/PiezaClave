@@ -68,3 +68,43 @@ Contraste de 58 Xeon W, 53 fichas ARK exactas y comparación oficial de los cinc
 Dos discrepancias oficiales quedan pendientes: ARK W3-2423 actual muestra 120 W base y 144 W turbo, mientras la [guía de lanzamiento](https://cdrdv2-public.intel.com/751438/Intel%20Xeon_W-3400_and_Xeon_W-2400_QuickRefGuide.pdf#page=3) indica 110 W base, sin MTP; evitar certificar los 132 W de la capa histórica. W-2175 ARK muestra 19 MB en tabla y 19,25 MB en el título; [folleto Intel p.6](https://www.mouser.com/pdfdocs/ultimate-workstation-performance-product-brief.pdf#page=6) indica 19,25 MB. No se degrada ese valor. Las demás cifras inequívocas tienen enlace exacto por fila. No se confirma L2 calculado sin evidencia documental.
 
 Total: 216 errores históricos detectados, 169 corregidos en main, 45 preparados aquí y dos L2 pendientes. 301 entradas acumuladas, 295 efectivas y seis duplicados exclusivamente documentales (la carga diferida no sirve esos campos para estos Xeon). No se toca main, producción ni benchmarks.
+
+## Continuación corte 80 (1 de enero)
+
+Tras fusionarse #540 y #542, main contiene 214 de 216 errores históricos corregidos. Este lote contrasta 30 fichas Intel exactas W-1200/W-1300 y E-2300: 511 campos, 133 confirmados, 369 condicionados, seis parciales y tres errores. W-1390T tiene máximo gráfico 1200 MHz (no 1300); W-1250TE y W-1270TE 1150 MHz (no 1200). No se altera la frecuencia de los modelos E o sin sufijo. Las seis nomenclaturas UHD 630/P630 de las variantes embebidas quedan parciales; no se extrapola identidad de gráficos. PCIe CPU W-1200 Gen3 x16 y W-1300/E-2300 Gen4 x20, ECC condicionado a placa y memoria. No se acredita caché L2 por cálculo.
+
+Total histórico: 219 errores, 214 ya corregidos en main, tres preparados aquí y dos L2 sin resolver. Registro acumulado 304 entradas, 298 efectivas y seis exclusivamente documentales. No se modifican benchmarks, motor de compatibilidad ni producción.
+
+## Continuación corte 81 (1 de enero)
+
+Contraste de 42 SKU Intel (23 Xeon E-2100/E-2200, 19 Core Rocket Lake-S). 455 campos: 124 confirmados, 327 condicionados, cuatro errores. E-2134 base 3,5 GHz, no 3,4; E-2144G 3,6 GHz, no 3,5: ARK exactas y [folleto Intel de lanzamiento](https://www.intel.com/content/dam/www/public/us/en/documents/product-briefs/xeon-e-2100-processor-brief.pdf#page=5) coinciden. i5-11400T base 1,3 GHz, no 1,9, y máximo gráfico 1200 MHz, no 1300, confirmados por ficha y [comparación exacta Intel](https://www.intel.com/content/www/us/en/products/compare.html?productIds=213805%2C212273%2C212270); no extrapolar de la versión sin T. Los Xeon E-2100/E-2200 declaran 16 enlaces CPU Gen3, ECC sujeto a placa/DIMM y 128 GB con BIOS compatible. Los modelos sin G se contrastan con tabla oficial explícita de gráficos no disponibles; no por omisión de ARK. E-2104G no tiene turbo, 3,2 GHz base conservada como convención. Core Rocket Lake-S con ECC no declarado afirmativo; los SKU contrastados indican No explícito cuando el campo existe. 20 carriles Gen4 según SKU. No se convierte Tcase en Tjunction ni se calcula caché L2.
+
+Total histórico 223 errores: 214 corregidos en main, siete preparados en #545 y dos L2 pendientes. Registro 308 entradas, 302 efectivas y seis exclusivamente documentales. No se modifica la rama main ni producción.
+
+## Continuación corte 82 (2 de enero)
+
+Contraste de 41 SKU Comet Lake-S y versiones embebidas exactas, 267 campos: 60 confirmados, 191 condicionados, 16 errores. Diez Core i3 (10100/F/T, 10105/F/T, 10300/T, 10305 y 10320) declaran explícitamente ECC no en ARK, no true. No extrapolar a otras generaciones. Core i9-10900TE base 1,8 GHz, no 1,9; i3-10100E base 3,2, no 3,6; i3-10100TE base 2,3, no 3,0. Core i7-10700E/TE iGPU máximo 1150 MHz, no 1200; i5-10505 1200 MHz, no 1150. Intel ARK individual conservado en registro. No se toca boost del 10900TE o 10700TE pese a discrepancia entre título y tabla ARK, ni se afirma L2 calculada. PCIe CPU Gen3 x16 y DDR4, no sumar chipset ni inferir ECC por familia.
+
+Total histórico 239 errores: 214 corregidos en main, 23 preparados incluyendo los 7 ya en #545 y 16 de este lote; dos L2 pendientes. Registro 324 entradas (318 efectivas y seis documentales). No se modifica main ni producción.
+
+## Continuación corte 83 (2 de enero)
+
+614 campos de 157 identidades (incluyen 120 campos unlocked contrastados mediante nomenclatura oficial Intel, 60 fichas Core Coffee/Kaby Lake nuevas, 43 Pentium/Celeron examinadas). 87 confirmados, 516 condicionados, 11 errores. Las seis variantes Celeron G4930T/G4950/G4930/G4900/G4920/G4900T admiten ECC según ARK exacto, sujeto a chipset/placa/DIMM; no se certifica el montaje. Pentium Gold G5500, G5500T y G5600 incorporan UHD 630, no 610; G5500T máxima gráfica 1050 MHz no 1100, G4930T 1000 no1050; no altera variantes no T. Fuentes exactas por fila. No certificar L2 por cálculo, capacidades antiguas de almacenamiento ni precio RCP como lanzamiento. Desbloqueo del multiplicador se contrasta con [la nomenclatura oficial](https://www.intel.com/content/www/us/en/support/articles/000098127/processors.html); depende de plataforma, no garantiza overclock. No sumar carriles del chipset a los de CPU.
+
+Total 250 errores históricos: 214 corregidos en main, 34 en esta rama (incluyen 11 de este corte), dos L2 pendientes. Registro 335 entradas (329 efectivas y seis documentales). No se toca main, producción ni benchmarks.
+
+## Continuación corte 84 (2 de enero)
+
+773 campos de 73 identidades Ryzen canónicas, 410 confirmados, 359 condicionados y 4 errores. Fichas oficiales AMD SKU exacto: Ryzen 5 5500 Tjmax 90°C, no 95°C; Ryzen 3 3200G y Ryzen 5 3400G memoria JEDEC hasta DDR4-2933, no DDR4-3200; Ryzen 5 3400G tiene 20 carriles nativos totales, 16 utilizables, no 16 totales. No imputar carriles utilizables a todos los dispositivos, ni inferir el total a partir de ancho x8/x16 cuando la ficha antigua solo indica enlace gráfico. La tabla de 3400G además condiciona la velocidad por cantidad/rango de DIMM. La especificación del 3200G declara hasta 2933 MT/s; no equivale a frecuencia máxima mediante XMP.
+
+Se mantiene el desbloqueo manual false de 7800X3D, 7900X3D y 7950X3D: [guía AMD 7000X3D](https://www.amd.com/content/dam/amd/en/documents/partner-hub/ryzen/amd-ryzen-7000x3d-series-gaming-processor-how-to-sell-guide-generational.pdf#page=1) limita a PBO/Curve Optimizer. El 8500G dispone de PBO únicamente según [guía AMD 8000G](https://www.amd.com/content/dam/amd/en/documents/partner-hub/ryzen/amd-ryzen-8000g-quick-reference-guide-competitive.pdf#page=1), a diferencia de 8600G/8700G. No extrapolar la leyenda general de Ryzen Master a variantes concretas. AMD-V se verifica por lista explícita de extensiones. Ryzen 1600 original no se contrasta con variante AF; falta acreditación documental exacta. Para 5800X3D y 5700X3D se conserva el estado existente, no se toma la omisión en ficha como prueba nueva.
+
+Total histórico 254 errores, 214 corregidos en main, 38 preparados en esta rama, dos L2 pendientes. Registro 339 entradas (333 efectivas y seis documentales). No se toca main, producción, ni benchmarks.
+
+## Continuación corte 89 (2 de enero)
+
+194 campos contrastados en cajas, 111 confirmados, 76 condicionados, cuatro errores, dos conflictos oficiales y un parcial. Para las dimensiones externas se incluyen pies y salientes cuando la ficha los distingue. Fractal Define C TG FD-CA-DEF-C-BK-TG EAN 7350041085683: 413×217×453 mm (chasis desnudo 399×212×440), peso neto 7,2 kg. Define Mini C TG FD-CA-DEF-MINI-C-BK-TG EAN 7350041085690: 413×217×412 mm (desnudo 399×212×399), 6,8 kg. Fuentes exactas en el registro JSON. No se altera el límite de componentes ni se infieren anclajes 3D de cotas externas.
+
+Montech XR negro/blanco: [detalle oficial](https://www.montechpc.com/xr) 450×230×455 mm frente a [índice oficial](https://www.montechpc.com/cases-x-series) 435×230×450 mm. No corregir sin saber si se trata de revisión, salientes o error de fuente. Phanteks NV5 PH-NV523TG_DBK01 [ficha legacy](https://legacy.phanteks.com/NV5.html) 477×239×528 mm frente a 478×239×528 mm de catálogo: diferencia de precisión pendiente. No se eleva a error inequívoco.
+
+Total histórico 258 errores, 214 ya corregidos en main, 42 en rama y dos L2 abiertos. Registro 343 entradas (337 efectivas y seis documentales). No se toca main, producción ni benchmarks.

@@ -7,7 +7,7 @@ const fixes=JSON.parse(readFileSync(new URL('../docs/catalog-audit-corrections-2
 
 test('correcciones de auditoría llegan al catálogo diferido sin cambiar identidades',async ()=>{
   await loadFullCatalog({withImages:false});
-  assert.equal(fixes.length,301);
+  assert.equal(fixes.length,343);
   const {specOverlay20261229}=await import('../data/spec-overlays/2026-12-29.js');
   for(const entry of fixes){
     const part=realById.get(entry.id);
@@ -151,4 +151,50 @@ test('Xeon W conserva memoria máxima por SKU y las frecuencias y cachés verifi
   assert.equal(spec('w-2175').cacheL3Mb,19.25);
   assert.equal(spec('w-3223').cacheL3Mb,16.5);
   assert.equal(spec('w-3375').baseGhz,2.5);
+});
+
+test('Xeon W con sufijo T y TE conservan sus propios máximos de iGPU',async ()=>{
+  await loadFullCatalog({withImages:false});
+  for(const [id,mhz] of [['intel-xeon-w-1390t',1200],['intel-xeon-w-1250te',1150],['intel-xeon-w-1270te',1150],['intel-xeon-w-1390',1300],['intel-xeon-w-1250e',1200],['intel-xeon-w-1270e',1200]]) assert.equal(realById.get(id).spec.igpuClockMhz,mhz,id);
+});
+
+test('Xeon E-2100 y Core i5-11400T preservan la frecuencia base y gráfica por variante',async ()=>{
+  await loadFullCatalog({withImages:false});
+  for(const [id,base] of [['intel-xeon-e-2134',3.5],['intel-xeon-e-2144g',3.6],['intel-core-i5-11400t',1.3],['intel-core-i5-11400',2.6]]) assert.equal(realById.get(id).spec.baseGhz,base,id);
+  assert.equal(realById.get('intel-core-i5-11400t').spec.igpuClockMhz,1200);
+  assert.equal(realById.get('intel-core-i5-11400').spec.igpuClockMhz,1300);
+});
+
+test('Comet Lake-S conserva ECC y frecuencias por SKU exacto',async ()=>{
+  await loadFullCatalog({withImages:false});
+  for(const id of ['10105f','10105t','10305','10105','10100f','10320','10300','10300t','10100','10100t']) assert.equal(realById.get('intel-core-i3-'+id).spec.eccSupport,false,id);
+  for(const [id,base] of [['i9-10900te',1.8],['i3-10100e',3.2],['i3-10100te',2.3],['i3-10100',3.6],['i3-10100t',3.0]]) assert.equal(realById.get('intel-core-'+id).spec.baseGhz,base,id);
+  for(const [id,mhz] of [['i7-10700te',1150],['i7-10700e',1150],['i5-10505',1200]]) assert.equal(realById.get('intel-core-'+id).spec.igpuClockMhz,mhz,id);
+});
+
+test('Pentium Gold y Celeron Coffee Lake preservan iGPU y ECC exactos',async ()=>{
+  await loadFullCatalog({withImages:false});
+  for(const id of ['g5500','g5500t','g5600'])assert.equal(realById.get('intel-pentium-gold-'+id).spec.igpu,'Intel UHD Graphics 630',id);
+  assert.equal(realById.get('intel-pentium-gold-g5500t').spec.igpuClockMhz,1050);
+  assert.equal(realById.get('intel-pentium-gold-g5500').spec.igpuClockMhz,1100);
+  for(const id of ['g4930t','g4950','g4930','g4900','g4920','g4900t'])assert.equal(realById.get('intel-celeron-'+id).spec.eccSupport,true,id);
+  assert.equal(realById.get('intel-celeron-g4930t').spec.igpuClockMhz,1000);
+  assert.equal(realById.get('intel-celeron-g4930').spec.igpuClockMhz,1050);
+});
+
+test('Ryzen AM4 conserva Tjmax, velocidad JEDEC y carriles totales del SKU exacto',async ()=>{
+  await loadFullCatalog({withImages:false});
+  assert.equal(realById.get('ryzen-5500').spec.maxTempC,90);
+  assert.equal(realById.get('ryzen-5600g').spec.maxTempC,95);
+  for(const id of ['ryzen-3200g','ryzen-3400g'])assert.equal(realById.get(id).spec.memorySupport,'DDR4-2933',id);
+  assert.equal(realById.get('ryzen-3400g').spec.pcieLanes,20);
+  assert.equal(realById.get('ryzen-5500').spec.pcieLanes,24);
+});
+
+test('Define C y Mini C TG conservan dimensiones exteriores con pies y peso neto del SKU',async ()=>{
+  await loadFullCatalog({withImages:false});
+  assert.equal(realById.get('fractal-define-c-tg').spec.dimensionsMm,'413x217x453');
+  assert.equal(realById.get('fractal-define-c-tg').spec.weightKg,7.2);
+  assert.equal(realById.get('fractal-define-mini-c-tg').spec.dimensionsMm,'413x217x412');
+  assert.equal(realById.get('fractal-define-mini-c-tg').spec.weightKg,6.8);
 });
