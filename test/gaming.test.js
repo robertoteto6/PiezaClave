@@ -392,7 +392,7 @@ test('RT por hardware: metadatos explícitos, obligatorio, desactivado y descono
     assert.ok(Object.hasOwn(counts,mode));
     counts[mode]+=profile[2].length;
   }
-  assert.deepEqual(counts,{required:896,on:2438,off:5353,unknown:596});
+  assert.deepEqual(counts,{required:896,on:2438,off:5263,unknown:686});
   for(const name of ['The Last of Us Part I','Starfield','God of War: Ragnarök','S.T.A.L.K.E.R. 2: Heart of Chornobyl','Call of Duty: Black Ops 6']){
     const profiles=games.find(g=>g.campaign==='ts-rtx5060ti16-2025-04-16'&&g.name===name).profiles;
     assert.equal(profiles.reduce((sum,p)=>sum+p[2].length,0),44);
@@ -595,4 +595,19 @@ test('RTX 5060 Ti 16 GB de TechSpot: diferencia Lumen software de RT por hardwar
   assert.equal([...mr.profiles,...cs.profiles].reduce((n,p)=>n+p[2].length,0),88);
   assert.ok(campaign.find(x=>x.name==='Star Wars Jedi: Survivor').profiles.every(p=>profileRtMode(p)==='unknown'));
   assert.ok(campaign.find(x=>x.name==='A Plague Tale: Requiem').profiles.every(p=>profileRtMode(p)==='unknown'));
+});
+
+test('KitGuru Forza Horizon 5 en las dos campañas de marzo: filas 1080p no intercambiadas y RT sin acreditar',()=>{
+  const campaigns=['kg-rtx5070-2025-03-04','kg-rx9070xt-2025-03-05'];
+  let count=0;
+  for(const campaign of campaigns){
+    const game=games.find(g=>g.campaign===campaign&&g.name==='Forza Horizon 5');
+    const p=game.profiles.find(p=>p[0]==='1080p');
+    assert.deepEqual(p[2].find(r=>r[0]==='RTX 5080'),['RTX 5080',212.8,183.9]);
+    assert.deepEqual(p[2].find(r=>r[0]==='RX 7900 XTX'),['RX 7900 XTX',210.8,179.9]);
+    assert.ok(game.profiles.every(p=>profileRtMode(p)==='unknown'&&!profileHasNoRayTracing(p)));
+    assert.match(game.doc.settings,/RT por hardware no acreditado/);
+    count+=game.profiles.reduce((n,p)=>n+p[2].length,0);
+  }
+  assert.equal(count,90);
 });
