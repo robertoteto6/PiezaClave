@@ -7,7 +7,7 @@ const fixes=JSON.parse(readFileSync(new URL('../docs/catalog-audit-corrections-2
 
 test('correcciones de auditoría llegan al catálogo diferido sin cambiar identidades',async ()=>{
   await loadFullCatalog({withImages:false});
-  assert.equal(fixes.length,335);
+  assert.equal(fixes.length,339);
   const {specOverlay20261229}=await import('../data/spec-overlays/2026-12-29.js');
   for(const entry of fixes){
     const part=realById.get(entry.id);
@@ -180,4 +180,13 @@ test('Pentium Gold y Celeron Coffee Lake preservan iGPU y ECC exactos',async ()=
   for(const id of ['g4930t','g4950','g4930','g4900','g4920','g4900t'])assert.equal(realById.get('intel-celeron-'+id).spec.eccSupport,true,id);
   assert.equal(realById.get('intel-celeron-g4930t').spec.igpuClockMhz,1000);
   assert.equal(realById.get('intel-celeron-g4930').spec.igpuClockMhz,1050);
+});
+
+test('Ryzen AM4 conserva Tjmax, velocidad JEDEC y carriles totales del SKU exacto',async ()=>{
+  await loadFullCatalog({withImages:false});
+  assert.equal(realById.get('ryzen-5500').spec.maxTempC,90);
+  assert.equal(realById.get('ryzen-5600g').spec.maxTempC,95);
+  for(const id of ['ryzen-3200g','ryzen-3400g'])assert.equal(realById.get(id).spec.memorySupport,'DDR4-2933',id);
+  assert.equal(realById.get('ryzen-3400g').spec.pcieLanes,20);
+  assert.equal(realById.get('ryzen-5500').spec.pcieLanes,24);
 });

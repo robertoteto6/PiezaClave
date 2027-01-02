@@ -4201,5 +4201,53 @@
     "note": "Intel ARK SKU exacto: ECC Memory Supported: Yes; condicionado a placa, chipset y DIMM compatibles.",
     "change": "replace",
     "auditRow": "25072"
+  },
+  {
+    "id": "ryzen-5500",
+    "mpn": "5500",
+    "ean": "0730143314121",
+    "field": "spec.maxTempC",
+    "before": 95,
+    "after": 90,
+    "source": "https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen/ryzen-5000-series/amd-ryzen-5-5500.html",
+    "note": "Ficha oficial exacta; valor nominal explícito.",
+    "change": "replace",
+    "auditRow": "32533"
+  },
+  {
+    "id": "ryzen-3200g",
+    "mpn": "3200G",
+    "ean": "0730143309851",
+    "field": "spec.memorySupport",
+    "before": "DDR4-3200",
+    "after": "DDR4-2933",
+    "source": "https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen/ryzen-3000-series/amd-ryzen-3-3200g.html",
+    "note": "Velocidad máxima declarada; depende de DIMM, canales y placa.",
+    "change": "replace",
+    "auditRow": "32278"
+  },
+  {
+    "id": "ryzen-3400g",
+    "mpn": "3400G",
+    "ean": "0730143309837",
+    "field": "spec.memorySupport",
+    "before": "DDR4-3200",
+    "after": "DDR4-2933",
+    "source": "https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen/ryzen-3000-series/amd-ryzen-5-3400g.html",
+    "note": "Velocidad oficial 2x1R: DDR4-2933; 2x2R DDR4-2667, 4x1R DDR4-2133, 4x2R DDR4-1866. No garantiza todos los módulos.",
+    "change": "replace",
+    "auditRow": "32292"
+  },
+  {
+    "id": "ryzen-3400g",
+    "mpn": "3400G",
+    "ean": "0730143309837",
+    "field": "spec.pcieLanes",
+    "before": 16,
+    "after": 20,
+    "source": "https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen/ryzen-3000-series/amd-ryzen-5-3400g.html",
+    "note": "20 totales y 16 utilizables; no todos son libres.",
+    "change": "replace",
+    "auditRow": "32294"
   }
 ]
