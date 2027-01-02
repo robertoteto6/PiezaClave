@@ -1,0 +1,183 @@
+{
+  "schemaVersion": 1,
+  "status": "quarantine",
+  "eligibleForRanking": false,
+  "eligibleForPublication": false,
+  "source": {
+    "name": "Open GPU Benchmarks",
+    "attributionUrl": "https://opengpubenchmarks.com/benchmarks/",
+    "license": "CC-BY-4.0",
+    "licenseUrl": "https://opengpubenchmarks.com/license/",
+    "sourceFile": "https://github.com/MattyStacks/open-gpu-benchmarks/blob/main/data/official/steam_machine_8gb_valve/result_20261109_helldivers_2.yaml",
+    "gitBlob": "ed7704a9f6832f81927f777acdbb868587f7d592",
+    "sourceTree": "e054676c28abc0278423a2e3b5951e49e48d097c",
+    "testbenchBlob": "312b5709fd59637fb8f8263482be44db7468588e",
+    "changes": "Four original gameplay runs selected, fields normalized and raw metrics independently recalculated; publisher numbers retained."
+  },
+  "campaign": {
+    "date": "2026-11-09",
+    "game": "Helldivers 2",
+    "gameVersion": "Steam build 26251122",
+    "scene": "Gameplay; exact reproducible scene not specified",
+    "gpu": "AMD Steam Machine (RADV NAVI33)",
+    "gpuId": "steam_machine_8gb_valve",
+    "gpuVramGb": 8,
+    "testbenchId": "steam_machine_32gb_ddr5",
+    "testbenchStatus": "active",
+    "cpu": "AMD Custom CPU 1772",
+    "memoryGb": 32,
+    "memoryType": "DDR5-5600",
+    "memoryChannels": 2,
+    "os": "SteamOS 3.9.5",
+    "kernel": "7.2.7-valve2-2-neptune-72-g31504582a073",
+    "runtime": "Proton",
+    "mesa": "26.1.2",
+    "driver": "RADV 26.2.0-devel (package reported by source)",
+    "proofMethod": "MangoHud",
+    "rawCaptureAvailable": true,
+    "lowMetric": "MangoHud: reciprocal of frame time at truncated index q*n-1 descending frame time order; not slowest-1%-average",
+    "sourceMethod": {
+      "loggingBlob": "de82fa4e57c8241eb4e92c4fd3cfb61806fe7048",
+      "metricsBlob": "7d49a7dcc881e1b679fefcc91053720b425f4547",
+      "codeUrl": "https://github.com/flightlessmango/MangoHud/blob/master/src/fps_metrics.h",
+      "captureToolVersion": "not recorded; recalculation uses inspected source algorithm"
+    },
+    "evidenceLevel": "Raw CSV and summary Git hashes verified; averages and P1/P0.1 independently match source within CSV precision; no independent repeat execution."
+  },
+  "limitations": [
+    "Steam Machine is a fixed semi-custom GPU/CPU platform; do not identify it as a desktop RX 7600 or compare directly against Windows GPU-only benches.",
+    "Source states gameplay, settings confirmed by hand, scaling and frame generation off; no independent settings screen or exact scene available.",
+    "RT state and capture tool version not specified. Different durations and presets from one session, no repeat variance measurement.",
+    "97th percentile High run differs by 0.0268 FPS with the inspected formula, not a metric used in the pilot; retain discrepancy. No data are published or used for ranking."
+  ],
+  "runs": [
+    {
+      "runId": "helldivers2_2026-11-09_17-00-34",
+      "resolution": "1080p",
+      "preset": "Low",
+      "upscaling": "off (reported)",
+      "rt": "unknown",
+      "frameGeneration": false,
+      "averageFps": 124.5,
+      "percentile1Fps": 108.52,
+      "percentile01Fps": 72.89,
+      "rawPath": "data/official/steam_machine_8gb_valve/raw/helldivers_2_20261109/helldivers2_2026-11-09_17-00-34.csv",
+      "rawGitBlob": "d4065873140572ae5be7c2b1c696ce6573d854f1",
+      "rawBytes": 646043,
+      "summaryPath": "data/official/steam_machine_8gb_valve/raw/helldivers_2_20261109/helldivers2_2026-11-09_17-00-34_summary.csv",
+      "summaryGitBlob": "6bb7a8f9e56b64249df8de2fb38f5adb2dafdd8c",
+      "summaryBytes": 373,
+      "frameCount": 6967,
+      "durationSeconds": 55.96860621,
+      "sourceSummary": {
+        "averageFps": 124.5,
+        "percentile1Fps": 108.519,
+        "percentile01Fps": 72.8859,
+        "percentile97Fps": 136.546
+      },
+      "recalculated": {
+        "averageFps": 124.48010449739365,
+        "percentile1Fps": 108.51930829792892,
+        "percentile01Fps": 72.88576613873076,
+        "percentile97Fps": 136.54598732307053
+      },
+      "timestampsStrictlyIncreasing": true
+    },
+    {
+      "runId": "helldivers2_2026-11-09_17-02-39",
+      "resolution": "1080p",
+      "preset": "Steam Deck",
+      "upscaling": "off (reported)",
+      "rt": "unknown",
+      "frameGeneration": false,
+      "averageFps": 117,
+      "percentile1Fps": 101.78,
+      "percentile01Fps": 90.52,
+      "rawPath": "data/official/steam_machine_8gb_valve/raw/helldivers_2_20261109/helldivers2_2026-11-09_17-02-39.csv",
+      "rawGitBlob": "f82e8c4cf812fd376950d04a97cc4faead03ef1a",
+      "rawBytes": 637468,
+      "summaryPath": "data/official/steam_machine_8gb_valve/raw/helldivers_2_20261109/helldivers2_2026-11-09_17-02-39_summary.csv",
+      "summaryGitBlob": "78331953abc814acb02ce063692c1f06224e2bf5",
+      "summaryBytes": 373,
+      "frameCount": 6886,
+      "durationSeconds": 58.854954984,
+      "sourceSummary": {
+        "averageFps": 117,
+        "percentile1Fps": 101.775,
+        "percentile01Fps": 90.5203,
+        "percentile97Fps": 129.215
+      },
+      "recalculated": {
+        "averageFps": 116.99763996679678,
+        "percentile1Fps": 101.77474805661117,
+        "percentile01Fps": 90.52067492215222,
+        "percentile97Fps": 129.21532700522806
+      },
+      "timestampsStrictlyIncreasing": true
+    },
+    {
+      "runId": "helldivers2_2026-11-09_17-04-23",
+      "resolution": "1080p",
+      "preset": "Medium",
+      "upscaling": "off (reported)",
+      "rt": "unknown",
+      "frameGeneration": false,
+      "averageFps": 89.7,
+      "percentile1Fps": 80.68,
+      "percentile01Fps": 59.64,
+      "rawPath": "data/official/steam_machine_8gb_valve/raw/helldivers_2_20261109/helldivers2_2026-11-09_17-04-23.csv",
+      "rawGitBlob": "f24ff383c7a9703c43625b2973c93992f60ee353",
+      "rawBytes": 499289,
+      "summaryPath": "data/official/steam_machine_8gb_valve/raw/helldivers_2_20261109/helldivers2_2026-11-09_17-04-23_summary.csv",
+      "summaryGitBlob": "607568a6f0aff36717c85ac591b8e155491e1605",
+      "summaryBytes": 373,
+      "frameCount": 5418,
+      "durationSeconds": 60.380020461,
+      "sourceSummary": {
+        "averageFps": 89.7,
+        "percentile1Fps": 80.6787,
+        "percentile01Fps": 59.6391,
+        "percentile97Fps": 95.7946
+      },
+      "recalculated": {
+        "averageFps": 89.72433696846545,
+        "percentile1Fps": 80.67899441701358,
+        "percentile01Fps": 59.63918294319368,
+        "percentile97Fps": 95.79461634256155
+      },
+      "timestampsStrictlyIncreasing": true
+    },
+    {
+      "runId": "helldivers2_2026-11-09_17-06-05",
+      "resolution": "1080p",
+      "preset": "High",
+      "upscaling": "off (reported)",
+      "rt": "unknown",
+      "frameGeneration": false,
+      "averageFps": 79.3,
+      "percentile1Fps": 68.46,
+      "percentile01Fps": 61.82,
+      "rawPath": "data/official/steam_machine_8gb_valve/raw/helldivers_2_20261109/helldivers2_2026-11-09_17-06-05.csv",
+      "rawGitBlob": "e58701e2e87bd7675286437a7f99f5ebf1697442",
+      "rawBytes": 541855,
+      "summaryPath": "data/official/steam_machine_8gb_valve/raw/helldivers_2_20261109/helldivers2_2026-11-09_17-06-05_summary.csv",
+      "summaryGitBlob": "fc98dfd782f68d8ccb80995cddd964b442119999",
+      "summaryBytes": 373,
+      "frameCount": 5803,
+      "durationSeconds": 73.128361892,
+      "sourceSummary": {
+        "averageFps": 79.3,
+        "percentile1Fps": 68.4638,
+        "percentile01Fps": 61.8174,
+        "percentile97Fps": 87.9242
+      },
+      "recalculated": {
+        "averageFps": 79.34760017541699,
+        "percentile1Fps": 68.46360816907773,
+        "percentile01Fps": 61.81730513639988,
+        "percentile97Fps": 87.89740614754459
+      },
+      "timestampsStrictlyIncreasing": true
+    }
+  ]
+}
