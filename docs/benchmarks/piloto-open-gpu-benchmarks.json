@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "status": "quarantine",
+  "eligibleForRanking": false,
+  "eligibleForPublication": false,
+  "source": {
+    "name": "Open GPU Benchmarks",
+    "attributionUrl": "https://opengpubenchmarks.com/benchmarks/",
+    "license": "CC-BY-4.0",
+    "licenseUrl": "https://opengpubenchmarks.com/license/",
+    "sourceFile": "https://github.com/MattyStacks/open-gpu-benchmarks/blob/main/data/official/rtx_5080_16gb_fe/result_20261013_cyberpunk_2077_benchmark.yaml",
+    "gitBlob": "1461a2c0e053428e11abfb375ab58d0107838c29",
+    "importerBlob": "41b174674b002255c7401edb415a95850d8f73e3",
+    "sourceType": "official desktop results",
+    "changes": "Selected four original runs; normalized fields and labels; no numerical changes."
+  },
+  "campaign": {
+    "date": "2026-10-13",
+    "game": "Cyberpunk 2077",
+    "gameVersion": "2.31",
+    "scene": "Built-in benchmark",
+    "gpu": "GeForce RTX 5080 Founders Edition",
+    "gpuVramGb": 16,
+    "testbenchId": "am5_9950x3d_ddr5",
+    "testbenchStatus": "interim",
+    "cpu": "AMD Ryzen 9 9950X3D 16-Core Processor",
+    "memoryGb": 64,
+    "memoryType": "DDR5-6000",
+    "memoryChannels": 2,
+    "driver": "617.14",
+    "os": "Windows 11 Pro",
+    "osBuild": "10.0.26300",
+    "graphicsApi": "DX12",
+    "lowMetric": "percentile 1 of per-frame instantaneous FPS; linear interpolation",
+    "proofMethod": "in_game_benchmark",
+    "proofFormat": "cyberpunk_summary_json",
+    "rawCaptureAvailable": false,
+    "evidenceLevel": "publisher source matched, frame count/duration consistency verified; raw frames not independently recalculated"
+  },
+  "limitations": [
+    "Official interim 9950X3D bench is not the 9800X3D bench; no cross-campaign comparison.",
+    "RT off by non-RT preset name; actual separate switch not directly available in the source.",
+    "Exact raw frames.csv and summary.json are not present in the published desktop result; percentile not independently reproducible.",
+    "Other settings and motherboard model are not specified; no invented metadata."
+  ],
+  "runs": [
+    {
+      "runId": "benchmark_2026-10-13_18-59-31",
+      "resolution": "4K",
+      "preset": "High",
+      "upscaling": "FSR 2.1 Quality",
+      "rt": "off-by-preset",
+      "frameGeneration": false,
+      "displayMode": "Fullscreen",
+      "averageFps": 131.71,
+      "percentile1Fps": 112.99,
+      "frameCount": 8462,
+      "durationSeconds": 64.25
+    },
+    {
+      "runId": "benchmark_2026-10-13_19-01-34",
+      "resolution": "4K",
+      "preset": "Ultra",
+      "upscaling": "FSR 2.1 Quality",
+      "rt": "off-by-preset",
+      "frameGeneration": false,
+      "displayMode": "Fullscreen",
+      "averageFps": 88.0,
+      "percentile1Fps": 75.82,
+      "frameCount": 5653,
+      "durationSeconds": 64.24
+    },
+    {
+      "runId": "benchmark_2026-10-13_19-25-59",
+      "resolution": "1440p",
+      "preset": "High",
+      "upscaling": "FSR 2.1 Quality",
+      "rt": "off-by-preset",
+      "frameGeneration": false,
+      "displayMode": "Fullscreen",
+      "averageFps": 192.14,
+      "percentile1Fps": 132.63,
+      "frameCount": 12346,
+      "durationSeconds": 64.26
+    },
+    {
+      "runId": "benchmark_2026-10-13_19-28-13",
+      "resolution": "1440p",
+      "preset": "Ultra",
+      "upscaling": "FSR 2.1 Quality",
+      "rt": "off-by-preset",
+      "frameGeneration": false,
+      "displayMode": "Fullscreen",
+      "averageFps": 167.7,
+      "percentile1Fps": 115.81,
+      "frameCount": 10775,
+      "durationSeconds": 64.25
+    }
+  ]
+}

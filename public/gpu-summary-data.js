@@ -48,10 +48,10 @@ export const gpuSummaryRows=[
   ["RX 6750 XT","sapphire-pulse-rx6750xt",12,null,null,[]],
   ["Arc B570","asrock-b570-challenger-oc",10,null,null,[]],
   ["RX 9060 XT 8 GB","gigabyte-rx9060xt-gaming-oc-8g",8,null,null,[]],
-  ["RTX 3090","msi-3090-ventus-3x-oc",24,"1440p","1440p",[["Counter-Strike 2",416,"Medio"],["Battlefield 6",104,"Alto · TAA nativo"],["Marvel Rivals",78,"Ultra · Lumen"]]],
+  ["RTX 3090","msi-3090-ventus-3x-oc",24,"1440p","1440p",[["Counter-Strike 2",416,"Medio"],["Battlefield 6",104,"Alto · TAA nativo"],["Marvel Rivals",78,"Ultra · Lumen software"]]],
   ["RTX 4080","gigabyte-4080-gaming-oc",16,"4K","4K",[["Counter-Strike 2",348,"Medio"],["Battlefield 6",80,"Alto · TAA nativo"],["Call of Duty: Black Ops 6",63,"Extremo"]]],
   ["RTX 3070","asus-dual-3070-o8g",8,"1080p","1080p",[["Battlefield 6",105,"Alto · TAA nativo"],["Cyberpunk 2077",97,"Ultra · sin DLSS · DX12"],["Call of Duty: Black Ops 6",81,"Extremo"]]],
-  ["RTX 4070 Ti","gigabyte-4070ti-gaming-oc",12,"1440p","1440p",[["Counter-Strike 2",450,"Medio"],["Marvel Rivals",79,"Ultra · Lumen"],["Hogwarts Legacy",105,"Alto"]]],
+  ["RTX 4070 Ti","gigabyte-4070ti-gaming-oc",12,"1440p","1440p",[["Counter-Strike 2",450,"Medio"],["Marvel Rivals",79,"Ultra · Lumen software"],["Hogwarts Legacy",105,"Alto"]]],
   ["RTX 3080 Ti","gigabyte-3080ti-gaming-oc",12,null,null,[]],
   ["RTX 3070 Ti","gigabyte-3070ti-gaming-oc",8,null,null,[]]
 ];

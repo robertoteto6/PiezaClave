@@ -392,7 +392,7 @@ test('RT por hardware: metadatos explícitos, obligatorio, desactivado y descono
     assert.ok(Object.hasOwn(counts,mode));
     counts[mode]+=profile[2].length;
   }
-  assert.deepEqual(counts,{required:896,on:2438,off:4725,unknown:1224});
+  assert.deepEqual(counts,{required:896,on:2438,off:4813,unknown:1136});
   const kgStar=games.filter(g=>g.lab==='kg'&&g.name==='Star Wars Outlaws').flatMap(g=>g.profiles);
   const kgIndiana=games.filter(g=>g.lab==='kg'&&g.name==='Indiana Jones and the Great Circle').flatMap(g=>g.profiles);
   const kgDragon=games.filter(g=>g.campaign==='kg-rx9060xt-2025-06-04'&&g.name==='Dragon Age: The Veilguard').flatMap(g=>g.profiles);
@@ -566,4 +566,15 @@ test('RTX 5070 TechSpot: documenta el límite CPU, el fallo 4K y las dos métric
   assert.match(indy.doc.settings,/excluye este juego de su media RT/);
   const cp=campaign.find(g=>g.name==='Cyberpunk 2077: Phantom Liberty');
   assert.match(cp.doc.settings,/Raster:.*perfiles RT Ultra/);
+});
+
+test('RTX 5060 Ti 16 GB de TechSpot: diferencia Lumen software de RT por hardware',()=>{
+  const campaign=games.filter(g=>g.campaign==='ts-rtx5060ti16-2025-04-16');
+  const mr=campaign.find(g=>g.name==='Marvel Rivals');
+  const cs=campaign.find(g=>g.name==='Counter-Strike 2');
+  assert.ok(mr.profiles.every(p=>profileHasNoRayTracing(p)&&p[1].includes('Lumen software')));
+  assert.ok(cs.profiles.every(profileHasNoRayTracing));
+  assert.equal([...mr.profiles,...cs.profiles].reduce((n,p)=>n+p[2].length,0),88);
+  assert.ok(campaign.find(x=>x.name==='Star Wars Jedi: Survivor').profiles.every(p=>profileRtMode(p)==='unknown'));
+  assert.ok(campaign.find(x=>x.name==='A Plague Tale: Requiem').profiles.every(p=>profileRtMode(p)==='unknown'));
 });
