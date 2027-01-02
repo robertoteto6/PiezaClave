@@ -7,7 +7,7 @@ const fixes=JSON.parse(readFileSync(new URL('../docs/catalog-audit-corrections-2
 
 test('correcciones de auditoría llegan al catálogo diferido sin cambiar identidades',async ()=>{
   await loadFullCatalog({withImages:false});
-  assert.equal(fixes.length,339);
+  assert.equal(fixes.length,343);
   const {specOverlay20261229}=await import('../data/spec-overlays/2026-12-29.js');
   for(const entry of fixes){
     const part=realById.get(entry.id);
@@ -189,4 +189,12 @@ test('Ryzen AM4 conserva Tjmax, velocidad JEDEC y carriles totales del SKU exact
   for(const id of ['ryzen-3200g','ryzen-3400g'])assert.equal(realById.get(id).spec.memorySupport,'DDR4-2933',id);
   assert.equal(realById.get('ryzen-3400g').spec.pcieLanes,20);
   assert.equal(realById.get('ryzen-5500').spec.pcieLanes,24);
+});
+
+test('Define C y Mini C TG conservan dimensiones exteriores con pies y peso neto del SKU',async ()=>{
+  await loadFullCatalog({withImages:false});
+  assert.equal(realById.get('fractal-define-c-tg').spec.dimensionsMm,'413x217x453');
+  assert.equal(realById.get('fractal-define-c-tg').spec.weightKg,7.2);
+  assert.equal(realById.get('fractal-define-mini-c-tg').spec.dimensionsMm,'413x217x412');
+  assert.equal(realById.get('fractal-define-mini-c-tg').spec.weightKg,6.8);
 });

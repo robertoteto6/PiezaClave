@@ -4249,5 +4249,53 @@
     "note": "20 totales y 16 utilizables; no todos son libres.",
     "change": "replace",
     "auditRow": "32294"
+  },
+  {
+    "id": "fractal-define-c-tg",
+    "mpn": "FD-CA-DEF-C-BK-TG",
+    "ean": "7350041085683",
+    "field": "spec.dimensionsMm",
+    "before": "399x210x453",
+    "after": "413x217x453",
+    "source": "https://www.fractal-design.cn/products/cases/define/define-c-tempered-glass/black/",
+    "note": "Ficha fabricante por EAN y SKU exactos; dimensiones exteriores con pies/salientes/tornillos; valor antiguo no coincide tampoco con chasis desnudo.",
+    "change": "replace",
+    "auditRow": "10456"
+  },
+  {
+    "id": "fractal-define-c-tg",
+    "mpn": "FD-CA-DEF-C-BK-TG",
+    "ean": "7350041085683",
+    "field": "spec.weightKg",
+    "before": 6.8,
+    "after": 7.2,
+    "source": "https://www.fractal-design.cn/products/cases/define/define-c-tempered-glass/black/",
+    "note": "Peso neto explícito de variante cristal templado, no versión sólida.",
+    "change": "replace",
+    "auditRow": "10460"
+  },
+  {
+    "id": "fractal-define-mini-c-tg",
+    "mpn": "FD-CA-DEF-MINI-C-BK-TG",
+    "ean": "7350041085690",
+    "field": "spec.dimensionsMm",
+    "before": "399x210x399",
+    "after": "413x217x412",
+    "source": "https://www.fractal-design.cn/products/cases/define/define-mini-c-tempered-glass/black/",
+    "note": "Ficha fabricante por EAN y SKU exactos; dimensiones exteriores con pies/salientes/tornillos; valor antiguo no coincide tampoco con chasis desnudo.",
+    "change": "replace",
+    "auditRow": "10461"
+  },
+  {
+    "id": "fractal-define-mini-c-tg",
+    "mpn": "FD-CA-DEF-MINI-C-BK-TG",
+    "ean": "7350041085690",
+    "field": "spec.weightKg",
+    "before": 6.3,
+    "after": 6.8,
+    "source": "https://www.fractal-design.cn/products/cases/define/define-mini-c-tempered-glass/black/",
+    "note": "Peso neto explícito de variante cristal templado, no versión sólida.",
+    "change": "replace",
+    "auditRow": "10464"
   }
 ]

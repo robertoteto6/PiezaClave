@@ -100,3 +100,11 @@ Total 250 errores históricos: 214 corregidos en main, 34 en esta rama (incluyen
 Se mantiene el desbloqueo manual false de 7800X3D, 7900X3D y 7950X3D: [guía AMD 7000X3D](https://www.amd.com/content/dam/amd/en/documents/partner-hub/ryzen/amd-ryzen-7000x3d-series-gaming-processor-how-to-sell-guide-generational.pdf#page=1) limita a PBO/Curve Optimizer. El 8500G dispone de PBO únicamente según [guía AMD 8000G](https://www.amd.com/content/dam/amd/en/documents/partner-hub/ryzen/amd-ryzen-8000g-quick-reference-guide-competitive.pdf#page=1), a diferencia de 8600G/8700G. No extrapolar la leyenda general de Ryzen Master a variantes concretas. AMD-V se verifica por lista explícita de extensiones. Ryzen 1600 original no se contrasta con variante AF; falta acreditación documental exacta. Para 5800X3D y 5700X3D se conserva el estado existente, no se toma la omisión en ficha como prueba nueva.
 
 Total histórico 254 errores, 214 corregidos en main, 38 preparados en esta rama, dos L2 pendientes. Registro 339 entradas (333 efectivas y seis documentales). No se toca main, producción, ni benchmarks.
+
+## Continuación corte 89 (2 de enero)
+
+194 campos contrastados en cajas, 111 confirmados, 76 condicionados, cuatro errores, dos conflictos oficiales y un parcial. Para las dimensiones externas se incluyen pies y salientes cuando la ficha los distingue. Fractal Define C TG FD-CA-DEF-C-BK-TG EAN 7350041085683: 413×217×453 mm (chasis desnudo 399×212×440), peso neto 7,2 kg. Define Mini C TG FD-CA-DEF-MINI-C-BK-TG EAN 7350041085690: 413×217×412 mm (desnudo 399×212×399), 6,8 kg. Fuentes exactas en el registro JSON. No se altera el límite de componentes ni se infieren anclajes 3D de cotas externas.
+
+Montech XR negro/blanco: [detalle oficial](https://www.montechpc.com/xr) 450×230×455 mm frente a [índice oficial](https://www.montechpc.com/cases-x-series) 435×230×450 mm. No corregir sin saber si se trata de revisión, salientes o error de fuente. Phanteks NV5 PH-NV523TG_DBK01 [ficha legacy](https://legacy.phanteks.com/NV5.html) 477×239×528 mm frente a 478×239×528 mm de catálogo: diferencia de precisión pendiente. No se eleva a error inequívoco.
+
+Total histórico 258 errores, 214 ya corregidos en main, 42 en rama y dos L2 abiertos. Registro 343 entradas (337 efectivas y seis documentales). No se toca main, producción ni benchmarks.
