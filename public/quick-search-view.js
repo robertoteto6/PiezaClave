@@ -4,6 +4,8 @@ import {priceOrderKeys, pricesFailed, pricesPending} from './price-view.js?v=3.4
 import {ownSlots} from './bought-parts.js?v=3.49';
 import {$, mkBtn, node} from './dom-utils.js?v=3.49';
 
+const chipName = part => /\b(?:RTX|GTX|GT|RX|Arc)\s*[AB]?\d+(?:\s*(?:Ti|SUPER|XTX?|GRE)\b)*/i.exec(part.model)?.[0] ?? part.model;
+
 // Buscador rápido de cabecera: resultados, filtro por componente y selección
 // directa. El estado del montaje entra por callbacks para no duplicarlo.
 export function createQuickSearch({
@@ -157,27 +159,49 @@ export function createQuickSearch({
     }
     return note;
   }
-  // La pieza actual primero; después, compatibilidad, oferta vigente y precio.
+  // Lo que cuesta hoy la pieza que se va a cambiar, para enseñar antes las de precio parecido.
+  const currentCents = () => {
+    const part = slotFilter && realById.get(getChosen()[slotFilter]);
+    return (part && priceOrderKeys([part]).get(part.id)?.[1]) ?? null;
+  };
+  // La pieza actual primero; después, compatibilidad, oferta vigente y precio: de menor a
+  // mayor o, si la actual tiene precio, de la más cercana a la más lejana.
   function sortForSlot(parts, checker) {
-    const prices = priceOrderKeys(parts);
+    const prices = priceOrderKeys(parts),
+      current = cheapest ? null : currentCents(),
+      turns = new Map();
     const keys = new Map(
       parts.map(part => {
         const fit = part.browseOnly ? 4 : ['current', 'ok', 'pending', 'issue'].indexOf(fitLevel(part, checker));
         return [part, [fit, ...(prices.get(part.id) ?? [2, 0])]];
       })
     );
-    return [...parts].sort((a, b) => {
+    const byKeys = last => (a, b) => {
       const x = keys.get(a),
         y = keys.get(b);
-      return x[0] - y[0] || x[1] - y[1] || (cheapest ? x[2] - y[2] : 0);
-    });
+      return x[0] - y[0] || x[1] - y[1] || last(a, b);
+    };
+    const cents = part => keys.get(part)[2],
+      turn = part => turns.get(part) ?? 0;
+    if (current === null) return [...parts].sort(byKeys((a, b) => (cheapest ? cents(a) - cents(b) : 0)));
+    // De cada gráfica hay decenas de tarjetas a precios parecidos: por turnos, empezando
+    // por la más barata de cada modelo, para que se vean modelos distintos.
+    if (parts[0]?.type === 'gpu') {
+      const seen = new Map();
+      for (const part of [...parts].sort(byKeys((a, b) => cents(a) - cents(b)))) {
+        const key = [...keys.get(part).slice(0, 2), chipName(part)].join();
+        turns.set(part, seen.get(key) ?? 0);
+        seen.set(key, turn(part) + 1);
+      }
+    }
+    return [...parts].sort(byKeys((a, b) => turn(a) - turn(b) || Math.abs(cents(a) - current) - Math.abs(cents(b) - current)));
   }
   function sortControls(note = '') {
     const group = node('div', '', 'real-quick-sort');
     group.setAttribute('role', 'group');
     group.setAttribute('aria-label', 'Ordenar piezas');
-    for (const label of ['Con precio primero', 'Más baratas']) {
-      const mode = label === 'Más baratas';
+    for (const mode of [false, true]) {
+      const label = mode ? 'Más baratas' : currentCents() === null ? 'Con precio primero' : 'Parecidas primero';
       const button = mkBtn(label, 'real-quick-sort-option', '', () => {
         cheapest = mode;
         renderQuickSearch({forceOpen: true});

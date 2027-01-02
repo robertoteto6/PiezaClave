@@ -7,7 +7,7 @@ import {pathToFileURL} from 'node:url';
 import {realProducts} from '../public/real-catalog.js';
 import {publishedPrices} from '../public/price-data.js';
 import {parseGpuChip} from '../public/gpu-models.js';
-import {gpuComparisons, comparisonPath, generateStatic, comparisonPage, guidePath, partPage, partPath, partPriceQuote, relatedByPartId, valueGuidePage, valueGuides} from '../scripts/generate-static.mjs';
+import {gpuComparisons, gpuReplacements, comparisonPath, generateStatic, comparisonPage, guidePath, partPage, partPath, partPriceQuote, relatedByPartId, valueGuidePage, valueGuides} from '../scripts/generate-static.mjs';
 import {minTestedGames, offerSlots, priorityLinks, priorityParts, searchDemand, spreadLinks, testedGames} from '../scripts/internal-links.mjs';
 import {countInbound, linksOf, reportOf} from '../scripts/link-report.mjs';
 
@@ -120,6 +120,15 @@ test('las páginas generadas enlazan a las fichas prioritarias y no abren direcc
   assert.ok((await linked(guidePath(valueGuides.find(({type}) => type === 'gpu')))).length > valueGuides.find(({type}) => type === 'gpu').picks.length);
   const pairs = await Promise.all(gpuComparisons.map((comparison) => linked(comparisonPath(comparison))));
   assert.ok(pairs.some((list) => list.length > 4), 'las comparativas suman modelos con precio');
+});
+
+test('una gráfica sin oferta propone antes dos modelos con precio que rinden al menos como ella', () => {
+  const gpu = (pattern) => realProducts.filter((part) => part.type === 'gpu' && !part.browseOnly && pattern.test(part.model));
+  const from = gpu(/RTX 4060(?! Ti)/)[0];
+  const [slower, same, dearer, best, another] = [gpu(/RTX 3060(?! Ti)/)[0], ...gpu(/RTX 5060(?! Ti)/).slice(0, 2), gpu(/RTX 5070(?! Ti)/)[0], gpu(/RTX 5080/)[0]];
+  const price = new Map([[slower, 200], [same, 300], [dearer, 310], [best, 600], [another, 1000]]);
+  assert.deepEqual(gpuReplacements(from, [...price.keys()].reverse(), (part) => price.get(part)), [same, best], 'ni la inferior ni dos del mismo modelo');
+  assert.deepEqual(gpuReplacements(from, [], () => 0), []);
 });
 
 test('sin ofertas vigentes no quedan precios ni alternativas', () => {

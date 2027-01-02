@@ -380,6 +380,10 @@ export function understand(query, type = '') {
 const textOf = item => (item.plain ??= normalize(item.name + ' ' + item.reference + ' · ' + item.facts + ' · ' + (item.tags ?? '')));
 const levelOf = item => levels.indexOf(/a (1080p|1440p|4K)$/.exec(item.facts)?.[1]);
 const price = item => item.offer?.cents ?? Infinity;
+// «Gráfica barata»: las GeForce GT (710, 730, 1030) son las que menos cuestan, pero dan
+// imagen y poco más. Van al final salvo que se pidan por su nombre.
+const officeLast = ({type, maxCents, best, cheap, rest = []}) => type === 'gpu' && (cheap || !(best || maxCents)) && !rest.includes('gt');
+const isOffice = item => /\bgt \d{3,4}\b/.test(textOf(item));
 
 // Piezas que cumplen todo lo pedido, en el orden que pide la frase. `rank` deja
 // para el final las que no convienen (por ejemplo, las que chocan con el montaje).
@@ -397,7 +401,10 @@ export function matchIntent(items, intent, rank = () => 0) {
   );
   const down = !cheap && (best || maxCents > 0),
     byLevel = down && type === 'gpu',
-    keys = new Map(found.map(item => [item, [rank(item), item.offer ? 0 : 1, !cheap && phrase && !textOf(item).includes(phrase) ? 1 : 0]]));
+    office = item => (officeLast(intent) && isOffice(item) ? 1 : 0),
+    keys = new Map(
+      found.map(item => [item, [rank(item), item.offer ? 0 : 1, !cheap && phrase && !textOf(item).includes(phrase) ? 1 : 0, office(item)]])
+    );
   return found.sort((a, b) => {
     const x = keys.get(a),
       y = keys.get(b);
@@ -405,6 +412,7 @@ export function matchIntent(items, intent, rank = () => 0) {
       x[0] - y[0] ||
       x[1] - y[1] ||
       x[2] - y[2] ||
+      x[3] - y[3] ||
       (byLevel ? levelOf(b) - levelOf(a) : 0) ||
       (value => (Number.isFinite(value) ? value : 0))((price(a) - price(b)) * (down && (maxCents || !byLevel) ? -1 : 1))
     );
@@ -412,14 +420,16 @@ export function matchIntent(items, intent, rank = () => 0) {
 }
 
 const euros = new Intl.NumberFormat('es-ES', {maximumFractionDigits: 0, useGrouping: 'always'});
-function labelOf({type, maxCents, cheap, best, level, quiet}) {
-  const byLevel = type === 'gpu' && !cheap && (best || maxCents),
+function labelOf(intent, found = []) {
+  const {type, maxCents, cheap, best, level, quiet} = intent,
+    byLevel = type === 'gpu' && !cheap && (best || maxCents),
     order = 'precio de ' + (cheap || !(best || maxCents) ? 'menor a mayor' : 'mayor a menor');
   return [
     kindTitles[type] ?? 'Piezas',
     level >= 0 && type === 'gpu' ? 'para jugar a ' + levels[level] : '',
     maxCents ? 'hasta ' + euros.format(maxCents / 100) + ' €' : '',
     byLevel ? 'primero las que llegan a más resolución' : order,
+    officeLast(intent) && found.some(isOffice) && !isOffice(found[0]) ? 'las GT de oficina, al final' : '',
     quiet ? 'sin datos de ruido' : ''
   ]
     .filter(Boolean)
@@ -544,6 +554,24 @@ export function targetOf(items, query, type = '') {
   return main ? {intent, type: wanted, items: list.filter(item => item.type === main), said: words.join(' ')} : null;
 }
 
+// «rtx 5075» o «ryzen 7 9750x»: modelos que no existen. Cuánto se aparta el número de
+// cada pieza del escrito, hasta 100; vacío si no se ha escrito un modelo.
+function nearestModels(items, words, family = words.filter(word => /^(?:rtx|gtx|rx|arc|ryzen|i[3579])$/.test(word))) {
+  const typed = words.map(word => /^(\d{4,5})[a-z]{0,3}$/.exec(word)?.[1]).find(Boolean),
+    apart = new Map();
+  if (!typed) return apart;
+  for (const item of items) {
+    if (!/^[cg]pu$/.test(item.type) || !family.every(word => wordsOf(item).has(word))) continue;
+    for (const word of wordsOf(item)) {
+      const digits = /^\d{4,5}/.exec(word)?.[0];
+      const gap = digits?.length === typed.length ? Math.abs(digits - typed) : Infinity;
+      if (gap <= 100) apart.set(item, Math.min(apart.get(item) ?? gap, gap));
+    }
+  }
+  // «rtx 9070»: el número existe con otra marca.
+  return apart.size || !family.length ? apart : nearestModels(items, words, []);
+}
+
 // Respuesta a lo escrito: {items, label, hints}. `plain(texto)` es la búsqueda por
 // modelo o referencia de cada página y `fits(ids)` dice cómo encaja una pieza con
 // las nombradas: 0 bien, 1 con avisos, 2 no. Si nada encaja, lo más parecido y atajos.
@@ -559,7 +587,7 @@ export function answer(items, written, {type = '', rank, plain, fits}) {
       level = item => levels.get(item) ?? levels.set(item, fit(item.id)).get(item);
     const found = matchIntent(pool, target.intent, level).filter(item => level(item) < 2);
     if (found.length) {
-      const [title, ...rest] = labelOf(target.intent).split(' · ');
+      const [title, ...rest] = labelOf(target.intent, found).split(' · ');
       return {items: found, label: [title + ' para «' + target.said + '»', ...rest].join(' · '), hints: [], target: true};
     }
   }
@@ -591,7 +619,7 @@ export function answer(items, written, {type = '', rank, plain, fits}) {
     }
     if (explicit) {
       const found = matchIntent(pool, intent, rank);
-      if (found.length) return {items: found, label: labelOf(intent), hints};
+      if (found.length) return {items: found, label: labelOf(intent, found), hints};
       if (intent.maxCents && intent.type) {
         const above = matchIntent(pool, {...intent, maxCents: 0, best: false, cheap: true}, rank).filter(item => item.offer);
         if (above.length)
@@ -623,8 +651,9 @@ export function answer(items, written, {type = '', rank, plain, fits}) {
   // El tipo del hueco no es una coincidencia con lo escrito («RTX 5070» en Procesador).
   if (type && !top && (intent.rest.length || tests.length || intent.maxCents)) return {items: [], label: '', hints: []};
   const pc = !intent.type && /\b(?:pc|ordenador)/.test(normalize(query)),
-    close = !pc && (top || intent.type) ? inType.filter(item => scores.get(item) === top) : [];
-  byPrice(close, rank);
+    models = pc ? new Map() : nearestModels(inType, intent.rest),
+    close = models.size ? [...models.keys()] : !pc && (top || intent.type) ? inType.filter(item => scores.get(item) === top) : [];
+  byPrice(close, rank).sort((a, b) => (models.get(a) ?? 0) - (models.get(b) ?? 0));
   const wanted = '«' + written.trim() + '»';
   return close.length
     ? {items: close, label: 'No hay nada igual a ' + wanted + '. Lo más parecido:', hints: [], loose: true}

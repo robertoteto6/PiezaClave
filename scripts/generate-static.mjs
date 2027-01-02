@@ -15,7 +15,7 @@ import {publishedPrices} from '../public/price-data.js';
 import {pricesFor, priceSummary, feedPhotosFor} from '../public/price-view.js';
 import {games} from '../public/gaming-data.js';
 import {cpuCatalog} from '../public/cpu-gaming.js';
-import {gpuSummaryOf} from '../public/part-facts.js';
+import {gpuChange, gpuSummaryOf} from '../public/part-facts.js';
 import {slotIconPaths} from '../public/build-summary-view.js';
 import {writeFavicons} from './favicon.mjs';
 import {writeOgImage} from './og-image.mjs';
@@ -30,7 +30,7 @@ import {frameOf, framedWidth} from '../public/photo-framing.js';
 import {frameStyle} from '../public/dom-utils.js';
 import {pricedAlternatives, pricedCandidates} from '../public/priced-alternatives.js';
 import {realChecks} from '../public/real-catalog-core.js?v=3.49';
-import {gpuCardSpecs, gpuModelForPart, gpuModels, labs, qualityForModel} from '../public/gaming.js?v=3.49';
+import {gpuCardSpecs, gpuModelForPart, gpuModels, labs, qualityForModel, qualityLabel} from '../public/gaming.js?v=3.49';
 import {twin} from '../public/performance-compare.js?v=3.49';
 import {bottleneckData, resolutions, testedProcessors} from '../public/bottleneck.js?v=3.49';
 
@@ -753,6 +753,28 @@ function partMediaHtml(part, displayName, allPhotos) {
   return `\n        <div class="part-media part-gallery" role="group" aria-label="Fotos de ${esc(displayName)}">${slides}<div class="part-thumbs">${thumbs}</div></div>`;
 }
 
+// «21 % más FPS que esta»: la media de los juegos medidos con las dos gráficas.
+function fpsAgainst(other, part) {
+  const ratio = part.type === 'gpu' ? gpuChange(other, part) : null;
+  const percent = ratio ? Math.round((ratio - 1) * 100) : null;
+  if (percent === null) return '';
+  return percent ? `${Math.abs(percent)} % ${percent > 0 ? 'más' : 'menos'} FPS que esta` : 'mismos FPS que esta';
+}
+// Gráfica sin oferta: las dos más baratas de otro modelo que rinden al menos como ella.
+// El reparto de enlaces busca lo parecido y podía dejar solo modelos inferiores.
+export function gpuReplacements(part, offered, priceOf) {
+  const found = [];
+  const chips = new Set();
+  for (const other of offered.toSorted((a, b) => priceOf(a) - priceOf(b) || a.id.localeCompare(b.id))) {
+    const model = gpuSummaryOf(other)?.model;
+    if (other.browseOnly || chips.has(model) || !(gpuChange(other, part) >= 0.97)) continue;
+    chips.add(model);
+    found.push(other);
+    if (found.length === 2) break;
+  }
+  return found;
+}
+
 // Piezas parecidas que sí se pueden comprar hoy. En una ficha sin oferta van
 // arriba, porque es lo que falta; con oferta, debajo de los datos.
 function partAlternativesHtml(part, alternatives, duplicatedIds) {
@@ -760,7 +782,7 @@ function partAlternativesHtml(part, alternatives, duplicatedIds) {
   return `      <section class="static-related">
         <h2>${relatedHeadingByType[part.type]} con precio</h2>
         <ul class="part-cards">
-${alternatives.map(({part: other, offer}) => `          <li><a href="${partPath(other)}"><strong>${esc(partDisplayName(other, duplicatedIds.has(other.id)))}</strong><span>${priceEur(offerCents(offer))} ${offer.total === null ? 'más envío' : 'con envío'} en ${esc(offer.merchant)} · ${esc(partFacts(other))}</span></a></li>`).join('\n')}
+${alternatives.map(({part: other, offer}) => `          <li><a href="${partPath(other)}"><strong>${esc(partDisplayName(other, duplicatedIds.has(other.id)))}</strong><span>${priceEur(offerCents(offer))} ${offer.total === null ? 'más envío' : 'con envío'} en ${esc(offer.merchant)} · ${esc([partFacts(other), fpsAgainst(other, part)].filter(Boolean).join(' · '))}</span></a></li>`).join('\n')}
         </ul>
         <p class="part-note">Precios consultados el ${priceDayText(Math.max(...alternatives.map(({offer}) => offer.at)))}. Pueden cambiar en la tienda.</p>
       </section>
@@ -894,8 +916,8 @@ export function partPage(part, version, {disambiguate = false, related = [], alt
     : storeOffer
       ? `Precio consultado: ${staticCheckedAt.format(storeOffer.at)}. Puede cambiar en la tienda · Los enlaces a tiendas pueden ser de afiliado.`
       : (amazon
-        ? 'Sin precios ni stock propios · «Ver en Amazon» es enlace de afiliado.'
-        : 'Sin precios ni stock propios · Comprueba compatibilidad en el configurador.');
+        ? 'Hoy no tiene oferta en las tiendas que comparamos · «Ver en Amazon» es enlace de afiliado.'
+        : 'Hoy no tiene oferta en las tiendas que comparamos · Comprueba compatibilidad en el configurador.');
   return head({title, description, path, jsonLd: [jsonLd, breadcrumbLd([['Inicio', '/'], [plural, categoryPath(part.type)], [displayName, path]])], version, image: part.image?.medium || part.image?.src, imageSize: part.image?.medium ? [500, 500] : null, imageAlt: 'Foto de ' + displayName, ogType: 'product', photoOrigins, pageContext: {page_type: 'part', part_id: part.id, part_type: part.type}}) + `    <main class="static-page" id="contenido" tabindex="-1">
       ${breadcrumbHtml([['Inicio', '/'], [plural, categoryPath(part.type)], [displayName]])}
       <section class="part-hero">${mediaHtml}
@@ -3451,7 +3473,7 @@ ${fps.map((row) => `              <div${row[own] > row[other] ? ' data-best' : '
         <ul class="duel">
 ${sides.map(card).join('\n')}
         </ul>
-        <p class="part-note">FPS medios a ${esc(resolution)} en la misma prueba, con un procesador potente (${fps.map((row) => esc(row.game + ': ' + row.settings)).join(' · ')}). Se compara la oferta más barata de cada chip; el precio puede cambiar en la tienda. Los enlaces a tiendas pueden ser de afiliado.</p>
+        <p class="part-note">FPS medios a ${esc(resolution)} en la misma prueba, con un procesador potente (${fps.map((row) => esc(row.game + ': ' + qualityLabel(row.settings))).join(' · ')}). Se compara la oferta más barata de cada chip; el precio puede cambiar en la tienda. Los enlaces a tiendas pueden ser de afiliado.</p>
       </section>
 `;
 }
@@ -4114,6 +4136,7 @@ export async function generateStatic({outDir, products = realProducts, today, ve
   const links = priorityLinks(products, priority, {related: relatedMap, priceOf: (part) => offerCents(offerById.get(part.id))});
   const byType = new Map(categoryPages.map(([type]) => [type, []]));
   for (const part of products) byType.get(part.type).push(part);
+  const offeredGpus = byType.get('gpu').filter((part) => offerById.get(part.id));
   let pages = 0;
   for (const [type] of categoryPages) {
     const dir = new URL(categorySlugs[type] + '/', outDir);
@@ -4125,8 +4148,10 @@ export async function generateStatic({outDir, products = realProducts, today, ve
       const partDir = new URL(part.id + '/', dir);
       await mkdir(partDir, {recursive: true});
       const related = relatedMap.get(part.id) ?? [];
-      const alternatives = links.offers.get(part.id).map((other) => ({part: other, offer: offerById.get(other.id)}))
-        .sort((a, b) => offerCents(a.offer) - offerCents(b.offer));
+      const priceOf = (other) => offerCents(offerById.get(other.id));
+      const better = part.type === 'gpu' && !offerById.get(part.id) ? gpuReplacements(part, offeredGpus, priceOf) : [];
+      const others = links.offers.get(part.id).filter((other) => !better.includes(other)).sort((a, b) => priceOf(a) - priceOf(b));
+      const alternatives = [...better, ...others].map((other) => ({part: other, offer: offerById.get(other.id)}));
       await writeFile(new URL('index.html', partDir),
         partPage(part, version, {disambiguate: duplicatedTitles.has(part.id), related, alternatives, tested: links.tested.get(part.id), duplicatedIds: duplicatedTitles, prices, now}));
       pages++;

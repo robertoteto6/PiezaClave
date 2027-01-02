@@ -2,6 +2,10 @@
 
 ## Sin publicar
 
+- «Cambiar»: las alternativas salen de precio más parecido a menos, y las gráficas alternan modelos empezando por la tarjeta más barata de cada uno. Antes seguían el orden del catálogo: una GT 1030 salía tercera al cambiar una RX 9070 XT.
+- Buscador: «gráfica» y «gráfica barata» dejan al final las GT 710, 730 y 1030, que no son para jugar, y lo dicen. Un modelo que no existe («rtx 5075») enseña los de número más cercano en lugar de una RTX 3050.
+- Fichas: una gráfica sin oferta propone primero dos modelos con precio que rinden como ella o más, con su diferencia de FPS. La RTX 4060 solo enseñaba RTX 3050 y 5050.
+- Fichas, guías y categorías: la cabecera ocupa una fila menos, en móvil y en escritorio, y el pie queda alineado. Las comparativas dicen «Alto» en lugar de «High».
 - Teclado y lectores de pantalla: si los precios tardaban en llegar, el foco de «Tus piezas» se perdía al actualizarse la lista. Ahora se mantiene en el mismo botón.
 - Calculadora de cuello de botella en `/cuello-de-botella/`: con tu gráfica y tu procesador dice cuál pone el límite, juego por juego y con los FPS medidos, y enlaza las mejoras con precio. La portada avisa junto a los FPS cuando lo que has elegido tiene cuello de botella.
 - Si algún archivo de la web no llega y el configurador no arranca, ahora lo dice y ofrece «Recargar». Antes se quedaba en «Total: calculando…» con los botones sin responder.

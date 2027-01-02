@@ -5011,7 +5011,7 @@ test('el buscador entiende frases y siempre ofrece algo',async ({page})=>{
   await page.goto(url);
   const input=page.locator('#real-quick-search-input'),results=page.locator('#real-quick-search-results');
   await input.fill('grafica barata');
-  await expect(results.locator('.search-label')).toHaveText('Tarjetas gráficas · precio de menor a mayor');
+  await expect(results.locator('.search-label')).toHaveText('Tarjetas gráficas · precio de menor a mayor · las GT de oficina, al final');
   await expect(results.locator('.real-quick-item')).toHaveCount(8);
   await expect(results.locator('.real-quick-cat').first()).toHaveText(/gráfica/i);
   await results.getByRole('button',{name:/^Ver más/}).click();
@@ -7658,6 +7658,44 @@ test('al tocar una pieza en pantalla táctil el buscador no toma el foco ni abre
   await slot.dispatchEvent('pointerdown',{pointerType:'touch'});
   await slot.dispatchEvent('click',{detail:1,pointerType:'mouse'});
   await expect(results.getByRole('button',{name:'Con precio primero'})).toBeFocused();
+});
+
+test('al cambiar una pieza salen antes las de precio parecido y, en gráficas, modelos distintos',async ({page})=>{
+  const priced=(id,priceCents)=>({...testOffers([id])[0],priceCents});
+  const current=exampleBuilds.find(({name})=>name==='Jugar en 1440p').build;
+  const board=realProducts.filter(part=>part.type==='board'&&part.spec?.socket==='AM5'&&part.spec.memory==='DDR5'&&part.id!==current.board&&!part.browseOnly).slice(0,3);
+  const gpus=model=>realProducts.filter(part=>part.type==='gpu'&&!part.browseOnly&&part.spec?.psuMin<=650&&part.spec.connector==='8-pin'&&new RegExp(model+'(?! Ti)').test(part.model)).slice(0,2);
+  const [near,next]=gpus('RTX 5060'), [cheap]=gpus('RX 7600(?! XT)');
+  await servePrices(page,[
+    priced(current.board,16000),priced(board[0].id,60000),priced(board[1].id,15000),priced(board[2].id,6000),
+    priced(current.gpu,100000),priced(near.id,98000),priced(next.id,99000),priced(cheap.id,50000)
+  ]);
+  await page.goto(url);
+  const names=page.locator('#real-quick-search-results .real-quick-name'), sort=page.locator('.real-quick-sort');
+  await page.locator('#real-slot-board').click();
+  await expect(sort.getByRole('button',{name:'Parecidas primero'})).toHaveAttribute('aria-pressed','true');
+  await expect(names.nth(1)).toContainText(board[1].model);
+  await expect(names.nth(2)).toContainText(board[2].model);
+  await expect(names.nth(3)).toContainText(board[0].model);
+  await sort.getByRole('button',{name:'Más baratas'}).click();
+  await expect(names.nth(1)).toContainText(board[2].model);
+  await sort.getByRole('button',{name:'Parecidas primero'}).click();
+  await page.keyboard.press('Escape');
+  await page.locator('#real-slot-gpu').click();
+  // La segunda RTX 5060 cuesta casi lo mismo, pero antes va otro modelo.
+  await expect(names.nth(1)).toContainText(near.model);
+  await expect(names.nth(2)).toContainText(cheap.model);
+  await expect(names.nth(3)).toContainText(next.model);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});
+
+test('la cabecera de las páginas estáticas no gasta filas de más',async ({page,isMobile})=>{
+  await page.goto(url+'/guias/');
+  const header=page.locator('header.static-masthead');
+  await expect(header.getByRole('link',{name:'Cuello de botella'})).toBeVisible();
+  // Una fila en escritorio y dos en móvil.
+  expect((await header.boundingBox()).height).toBeLessThan(isMobile?130:90);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
 
 test('los ejemplos publicados se cuentan por uso, enseñan su precio y se aplican enteros',async ({page})=>{

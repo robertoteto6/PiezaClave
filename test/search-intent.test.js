@@ -269,3 +269,44 @@ test('«gráfica barata para 1080p» enseña primero las que valen para empezar,
     [38000, 60000]
   );
 });
+
+test('«gráfica barata» deja las GT de oficina al final, salvo que se pidan', () => {
+  const list = [
+    item('gpu', 'ASUS GeForce GT 710', '2 GB de memoria', 60),
+    item('gpu', 'Zotac GeForce GTX 1650', '4 GB de memoria', 180),
+    item('gpu', 'Sapphire Radeon RX 7600', '8 GB de memoria · para empezar a 1080p', 250)
+  ];
+  const find = query => answer(list, query, {plain: () => []});
+  for (const query of ['gráfica barata', 'tarjeta gráfica']) {
+    assert.deepEqual(
+      find(query).items.map(({name}) => name),
+      ['Zotac GeForce GTX 1650', 'Sapphire Radeon RX 7600', 'ASUS GeForce GT 710'],
+      query
+    );
+    assert.match(find(query).label, /GT de oficina, al final/);
+  }
+  assert.doesNotMatch(find('gráfica gt 710').label, /al final/);
+  assert.doesNotMatch(answer(list.slice(1), 'gráfica barata', {plain: () => []}).label, /oficina/, 'sin ninguna no se mencionan');
+  assert.equal(find('gráfica gt 710').items[0].name, 'ASUS GeForce GT 710');
+  assert.equal(find('gráfica por menos de 100 €').items[0].name, 'ASUS GeForce GT 710');
+});
+
+test('un modelo que no existe enseña los de número más cercano', () => {
+  const list = [
+    item('gpu', 'Zotac GeForce RTX 3050', '8 GB de memoria', 250),
+    item('gpu', 'ASUS GeForce RTX 5070', '12 GB de memoria', 600),
+    item('gpu', 'PNY GeForce RTX 5060', '8 GB de memoria', 300),
+    item('gpu', 'Sapphire Radeon RX 9070', '16 GB de memoria', 650),
+    item('cpu', 'Intel Core i5-12400F', '6 núcleos', 130),
+    item('cpu', 'AMD Ryzen 7 9700X', '8 núcleos', 280)
+  ];
+  const find = query => answer(list, query, {plain: () => []});
+  const names = query => find(query).items.map(({name}) => name);
+  assert.deepEqual(names('rtx 5075'), ['ASUS GeForce RTX 5070', 'PNY GeForce RTX 5060']);
+  assert.match(find('rtx 5075').label, /^No hay nada igual a «rtx 5075»/);
+  assert.deepEqual(names('rx 9080'), ['Sapphire Radeon RX 9070']);
+  assert.deepEqual(names('rtx 9070'), ['Sapphire Radeon RX 9070'], 'el número vale más que la marca cambiada');
+  assert.deepEqual(names('i5 12450'), ['Intel Core i5-12400F']);
+  assert.deepEqual(names('ryzen 7 9750x'), ['AMD Ryzen 7 9700X']);
+  assert.ok(!names('rtx 9999').length || !find('rtx 9999').items.some(({name}) => name.includes('9070')), 'sin nada cerca no se fuerza');
+});
