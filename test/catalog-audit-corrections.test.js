@@ -7,7 +7,7 @@ const fixes=JSON.parse(readFileSync(new URL('../docs/catalog-audit-corrections-2
 
 test('correcciones de auditoría llegan al catálogo diferido sin cambiar identidades',async ()=>{
   await loadFullCatalog({withImages:false});
-  assert.equal(fixes.length,308);
+  assert.equal(fixes.length,324);
   const {specOverlay20261229}=await import('../data/spec-overlays/2026-12-29.js');
   for(const entry of fixes){
     const part=realById.get(entry.id);
@@ -163,4 +163,11 @@ test('Xeon E-2100 y Core i5-11400T preservan la frecuencia base y gráfica por v
   for(const [id,base] of [['intel-xeon-e-2134',3.5],['intel-xeon-e-2144g',3.6],['intel-core-i5-11400t',1.3],['intel-core-i5-11400',2.6]]) assert.equal(realById.get(id).spec.baseGhz,base,id);
   assert.equal(realById.get('intel-core-i5-11400t').spec.igpuClockMhz,1200);
   assert.equal(realById.get('intel-core-i5-11400').spec.igpuClockMhz,1300);
+});
+
+test('Comet Lake-S conserva ECC y frecuencias por SKU exacto',async ()=>{
+  await loadFullCatalog({withImages:false});
+  for(const id of ['10105f','10105t','10305','10105','10100f','10320','10300','10300t','10100','10100t']) assert.equal(realById.get('intel-core-i3-'+id).spec.eccSupport,false,id);
+  for(const [id,base] of [['i9-10900te',1.8],['i3-10100e',3.2],['i3-10100te',2.3],['i3-10100',3.6],['i3-10100t',3.0]]) assert.equal(realById.get('intel-core-'+id).spec.baseGhz,base,id);
+  for(const [id,mhz] of [['i7-10700te',1150],['i7-10700e',1150],['i5-10505',1200]]) assert.equal(realById.get('intel-core-'+id).spec.igpuClockMhz,mhz,id);
 });
