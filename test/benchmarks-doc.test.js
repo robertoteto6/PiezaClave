@@ -74,10 +74,12 @@ test('cada comparativa CPU documenta campaña y métrica; Anno 117 se distingue'
   }
   const anno=cpuCatalog.find(g=>g.name==='Anno 117: Pax Romana');
   assert.ok(anno);
-  assert.equal(anno.tests[0].lowLabel,'Frametimes (FPS)');
+  assert.equal(anno.tests[0].lowLabel,'Percentil 1 (FPS)');
   assert.deepEqual(anno.tests[0].resolutions,['720p · techo CPU']);
   assert.equal(anno.tests[0].processors.length,18);
-  assert.match(anno.tests[0].doc.metric,/Frametimes/);
+  assert.match(anno.tests[0].doc.metric,/percentil 1/);
+  assert.match(anno.tests[0].setup,/no equivale necesariamente al 1% low/);
+  assert.deepEqual(anno.tests[0].rows[0][0],[110.2,79.9]);
 });
 
 test('parcours ComputerBase 2026: campaña documentada, sin Arc Pro B70 ni cuelgues como rendimiento',()=>{

@@ -128,3 +128,20 @@ test('la campaña de CPU económicas distingue el 12400F con DDR4 y con DDR5',()
   assert.equal(result.averageDelta,73);
   assert.equal(result.scores[5].label,'Core i5-12400F · DDR5');
 });
+
+test('TechSpot 3026 conserva los 1% lows por CPU exacta en 4K',()=>{
+  const siege=cpuComparison(0,1,2,1,2,1,1);
+  assert.equal(siege.to.id,'ryzen-9700x');
+  assert.equal(siege.to.average,132);
+  assert.equal(siege.to.low,101);
+  assert.equal(siege.from.low,100);
+  assert.equal(siege.lowDelta,1);
+  const marine=cpuComparison(3,0,2,2,2,3,1);
+  assert.equal(marine.to.id,'ryzen-7600x');
+  assert.equal(marine.to.average,76);
+  assert.equal(marine.to.low,64);
+  assert.equal(marine.from.low,65);
+  assert.equal(marine.lowDelta,-1);
+  // El otro estudio conserva sus propios valores y no se modifica por similitud.
+  assert.equal(cpuComparison(3,0,2,2,0,1,0).to.low,64);
+});

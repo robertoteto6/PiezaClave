@@ -69,7 +69,7 @@ const intelRows=[
     [[371,308],[371,308],[368,307],[370,308],[225,188],[225,187],[222,183],[225,184],[183,158],[183,158],[183,158],[183,158],[105,93],[104,93],[104,93],[104,93]],
     [[524,410],[453,329],[396,331],[414,302],[373,271],[368,268],[350,265],[360,262],[301,223],[301,223],[297,222],[300,223],[200,150],[199,150],[197,147],[197,149]],
     [[410,313],[396,309],[381,307],[392,288],[259,196],[259,196],[255,192],[258,194],[198,146],[197,146],[196,146],[195,145],[125,94],[125,94],[125,93],[125,93]],
-    [[238,185],[238,185],[238,185],[238,185],[133,103],[132,100],[132,100],[132,100],[96,73],[96,73],[96,73],[95,72],[59,45],[59,45],[59,44],[59,44]]
+    [[238,185],[238,185],[238,185],[238,185],[133,103],[132,101],[132,100],[132,100],[96,73],[96,73],[96,73],[95,72],[59,45],[59,45],[59,44],[59,44]]
   ],
   [
     [[339,261],[275,226],[261,218],[259,205],[286,243],[276,221],[255,196],[257,199],[212,192],[212,192],[212,192],[212,191],[137,125],[137,125],[136,125],[136,125]],
@@ -90,7 +90,7 @@ const intelRows=[
   [
     [[130,103],[111,91],[105,85],[92,78],[130,103],[111,90],[101,83],[91,77],[125,100],[119,97],[108,90],[94,81],[111,91],[109,89],[104,84],[91,80]],
     [[128,102],[111,90],[102,82],[90,79],[127,101],[111,90],[100,78],[90,77],[122,96],[119,92],[107,89],[93,80],[82,70],[82,70],[82,70],[82,70]],
-    [[127,100],[109,87],[102,80],[89,76],[104,91],[102,89],[98,77],[89,76],[76,65],[76,65],[76,65],[76,65],[47,38],[47,38],[47,38],[47,38]],
+    [[127,100],[109,87],[102,80],[89,76],[104,91],[102,89],[98,77],[89,76],[76,65],[76,65],[76,65],[76,64],[47,38],[47,38],[47,38],[47,38]],
     [[127,101],[110,88],[104,82],[90,77],[125,98],[110,87],[101,82],[90,76],[124,97],[112,91],[106,86],[93,80],[92,80],[92,80],[92,80],[90,79]],
     [[123,99],[109,88],[101,81],[90,76],[122,90],[109,88],[101,81],[90,76],[104,89],[103,87],[103,84],[92,81],[70,60],[70,60],[70,60],[70,60]],
     [[119,94],[101,81],[99,75],[89,75],[84,72],[84,72],[83,72],[82,70],[62,50],[62,50],[61,50],[62,50],[38,31],[38,31],[38,31],[38,31]]
@@ -136,14 +136,14 @@ cpuCatalog.push(
   }]},
   {name:'Anno 117: Pax Romana',tests:[{
     label:'Techo de CPU · 720p',credit:'ComputerBase · 13 de noviembre de 2025',source:'https://www.computerbase.de/artikel/gaming/anno-117-cpu-benchmarks.95017/',
-    setup:'720p con DLSS Ultra Performance para aislar el techo de CPU: no es comparable con perfiles 1080p/1440p/4K. La segunda cifra es «Frametimes» en FPS según ComputerBase, sin definición exacta publicada; no equivale a un 1% low de TechSpot.',
-    lowLabel:'Frametimes (FPS)',
+    setup:'720p con DLSS Ultra Performance para aislar el techo de CPU: no es comparable con perfiles 1080p/1440p/4K. El gráfico de ComputerBase identifica la segunda cifra como FPS del percentil 1; no equivale necesariamente al 1% low de TechSpot.',
+    lowLabel:'Percentil 1 (FPS)',
     doc:{campaign:'ComputerBase · CPU-Benchmarks in Anno 117: Pax Romana · 13 de noviembre de 2025',
       scene:'Partida guardada de más de 40 horas (~42.000 habitantes), cámara máximamente alejada, velocidad de juego nivel 3',
       platforms:'18 CPU de serie; RAM según especificación AMD/Intel sin detalle por CPU; BIOS actualizadas; HVCI activado (placa y RAM concretas no publicadas)',
       gpuVariants:'Nvidia GeForce RTX 5090 Founders Edition',drivers:'GeForce 581.80',
       settings:'720p · DLSS Ultra Performance · preset Ultrahigh (detalles máximos) · ray tracing desactivado manualmente',
-      metric:'FPS medios y «Frametimes» en FPS (definición exacta no publicada en el artículo)'},
+      metric:'FPS medios y FPS del percentil 1 (rótulo del gráfico; cálculo no detallado en el artículo)'},
     quality:['Ultrahigh · sin RT · DLSS Ultra Performance'],resolutions:['720p · techo CPU'],graphics:['RTX 5090'],base:0,selected:1,
     processors:["ryzen-9800x3d","ryzen-9950x3d","ryzen-7800x3d","intel-core-i9-14900k","ryzen-9700x","intel-core-i5-14600k","intel-core-i5-13600k","ryzen-9600x","intel-core-ultra-9-285k","intel-core-ultra-7-265k","intel-core-i5-12600k","intel-core-ultra-5-245k","ryzen-7600x","ryzen-5800x3d","intel-core-ultra-5-225f","ryzen-7500f","ryzen-5800x","ryzen-3600"],
     rows:[[[110.2,79.9],[108.8,79.1],[103.7,77.6],[86.6,70.1],[82.1,65.9],[81.9,63.9],[80.2,63.5],[78.8,62.8],[77.8,64.6],[76.5,63.2],[75.7,60.4],[74.9,60.6],[73.8,59.6],[73.4,52.9],[72.6,59.1],[71.2,57.6],[59.6,46.7],[47.3,37.2]]]

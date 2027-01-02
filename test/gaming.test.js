@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {compareGaming,gamingCsv,upgradeProfiles,upgradeSuggestions,games,gamingPlan,budgetPlan,gamingCents,gamingBuildKey,filterGames,benchmarkTitle,profileRtMode,profileHasRayTracing,profileHasNoRayTracing,gpuModelForPart,gpuVendor,gpuModels,gpuCardSpecs,gameProfileBreakdown,gpuResolutionSummary,compareWithCurrentGpu,serializeGamingParams,parseGamingParams,gpuPerformanceOverview,gpuOverviewCsv,frametimeStability,formatGamingSummaryText,adaptGpuBuild,adaptCpuBuild} from '../public/gaming.js';
+import {compareGaming,gamingCsv,upgradeProfiles,upgradeSuggestions,games,gamingPlan,budgetPlan,gamingCents,gamingBuildKey,filterGames,benchmarkTitle,benchmarkDocumentation,profileRtMode,profileHasRayTracing,profileHasNoRayTracing,gpuModelForPart,gpuVendor,gpuModels,gpuCardSpecs,gameProfileBreakdown,gpuResolutionSummary,compareWithCurrentGpu,serializeGamingParams,parseGamingParams,gpuPerformanceOverview,gpuOverviewCsv,frametimeStability,formatGamingSummaryText,adaptGpuBuild,adaptCpuBuild} from '../public/gaming.js';
 import {realProducts,realById,realChecks,} from '../public/real-catalog.js';
 import {fixedBuilds} from './fixtures/fixed-builds.js';
 
@@ -392,7 +392,25 @@ test('RT por hardware: metadatos explícitos, obligatorio, desactivado y descono
     assert.ok(Object.hasOwn(counts,mode));
     counts[mode]+=profile[2].length;
   }
-  assert.deepEqual(counts,{required:896,on:2438,off:4585,unknown:1364});
+  assert.deepEqual(counts,{required:896,on:2438,off:5263,unknown:686});
+  for(const name of ['The Last of Us Part I','Starfield','God of War: Ragnarök','S.T.A.L.K.E.R. 2: Heart of Chornobyl','Call of Duty: Black Ops 6']){
+    const profiles=games.find(g=>g.campaign==='ts-rtx5060ti16-2025-04-16'&&g.name===name).profiles;
+    assert.equal(profiles.reduce((sum,p)=>sum+p[2].length,0),44);
+    assert.ok(profiles.every(profileHasNoRayTracing),name);
+  }
+  for(const name of ['Hogwarts Legacy','Delta Force']){
+    const profiles=games.find(g=>g.campaign==='ts-rtx5060ti16-2025-04-16'&&g.name===name).profiles;
+    assert.ok(profiles.every(p=>profileRtMode(p)==='unknown'),name);
+  }
+  for(const name of ['Clair Obscur: Expedition 33','The Last of Us Part I','Starfield','God of War: Ragnarök','S.T.A.L.K.E.R. 2: Heart of Chornobyl','Call of Duty: Black Ops 6','Warhammer 40,000: Space Marine 2','Counter-Strike 2']){
+    const profiles=games.find(g=>g.campaign==='ts-rx9060xt-2025-06-04'&&g.name===name).profiles;
+    assert.equal(profiles.reduce((sum,p)=>sum+p[2].length,0),40);
+    assert.ok(profiles.every(profileHasNoRayTracing),name);
+  }
+  for(const name of ['The Elder Scrolls IV: Oblivion Remastered','Delta Force','Star Wars Jedi: Survivor','A Plague Tale: Requiem','Dragon Age: The Veilguard','Hogwarts Legacy']){
+    const profiles=games.find(g=>g.campaign==='ts-rx9060xt-2025-06-04'&&g.name===name).profiles;
+    assert.ok(profiles.every(p=>profileRtMode(p)==='unknown'),name);
+  }
   const kgStar=games.filter(g=>g.lab==='kg'&&g.name==='Star Wars Outlaws').flatMap(g=>g.profiles);
   const kgIndiana=games.filter(g=>g.lab==='kg'&&g.name==='Indiana Jones and the Great Circle').flatMap(g=>g.profiles);
   const kgDragon=games.filter(g=>g.campaign==='kg-rx9060xt-2025-06-04'&&g.name==='Dragon Age: The Veilguard').flatMap(g=>g.profiles);
@@ -536,4 +554,87 @@ test('Borderlands 4 al lanzamiento: TechSpot contrasta TSR nativo sin RT por har
   assert.ok(filterGames({query:'Borderlands 4',rayTracing:'off'}).some(x=>x.game===game));
   assert.deepEqual(game.profiles[0][2][0],['RTX 5090',101,87]);
   assert.match(game.doc.settings,/Lumen por software/);
+});
+
+test('RTX 5070 TechSpot: ausencia de RT por hardware no equivale a ausencia de Lumen software',()=>{
+  const campaign=games.filter(g=>g.campaign==='ts-rtx5070-2025-03-04');
+  const off=['Marvel Rivals','S.T.A.L.K.E.R. 2: Heart of Chornobyl','Counter-Strike 2','The Last of Us Part I','Starfield'];
+  let count=0;
+  for(const name of off){
+    const game=campaign.find(g=>g.name===name);
+    assert.ok(game.profiles.every(profileHasNoRayTracing),name);
+    count+=game.profiles.reduce((n,p)=>n+p[2].length,0);
+    if(name==='Marvel Rivals'||name.startsWith('S.T.A.L.K.E.R.'))assert.ok(game.profiles.every(p=>p[1].includes('Lumen software')));
+  }
+  assert.equal(count,140);
+  assert.ok(campaign.find(x=>x.name==='Hogwarts Legacy').profiles.every(p=>profileRtMode(p)==='unknown'));
+});
+
+test('RTX 5070 TechSpot: documenta el límite CPU, el fallo 4K y las dos métricas de Indiana Jones',()=>{
+  const campaign=games.filter(g=>g.campaign==='ts-rtx5070-2025-03-04');
+  const rt=campaign.flatMap(g=>g.profiles.filter(profileHasRayTracing));
+  assert.equal(rt.reduce((sum,p)=>sum+p[2].length,0),191);
+  const spider=campaign.find(g=>g.name==="Marvel's Spider-Man Remastered");
+  assert.match(benchmarkDocumentation(spider,spider.profiles[0],'RTX 5070').find(([key])=>key==='Ajustes y advertencias')[1],/límite de CPU a 1440p/);
+  const indy=campaign.find(g=>g.name==='Indiana Jones and the Great Circle');
+  assert.deepEqual(indy.profiles[0][2].find(row=>row[0]==='RTX 5070'),['RTX 5070',13,7]);
+  assert.equal(indy.profiles[1][2].length,9);
+  for(const name of ['RTX 5070','RTX 4070 Ti','RTX 4070 Super','RTX 4070','RTX 3070'])assert.ok(!indy.profiles[1][2].some(row=>row[0]===name),name);
+  assert.match(benchmarkDocumentation(indy,indy.profiles[1],'RTX 5070').find(([key])=>key==='Ajustes y advertencias')[1],/a 4K el juego no arranca/);
+  assert.match(indy.doc.settings,/excluye este juego de su media RT/);
+  const cp=campaign.find(g=>g.name==='Cyberpunk 2077: Phantom Liberty');
+  assert.match(cp.doc.settings,/Raster:.*perfiles RT Ultra/);
+});
+
+test('RTX 5060 Ti 16 GB de TechSpot: diferencia Lumen software de RT por hardware',()=>{
+  const campaign=games.filter(g=>g.campaign==='ts-rtx5060ti16-2025-04-16');
+  const mr=campaign.find(g=>g.name==='Marvel Rivals');
+  const cs=campaign.find(g=>g.name==='Counter-Strike 2');
+  assert.ok(mr.profiles.every(p=>profileHasNoRayTracing(p)&&p[1].includes('Lumen software')));
+  assert.ok(cs.profiles.every(profileHasNoRayTracing));
+  assert.equal([...mr.profiles,...cs.profiles].reduce((n,p)=>n+p[2].length,0),88);
+  assert.ok(campaign.find(x=>x.name==='Star Wars Jedi: Survivor').profiles.every(p=>profileRtMode(p)==='unknown'));
+  assert.ok(campaign.find(x=>x.name==='A Plague Tale: Requiem').profiles.every(p=>profileRtMode(p)==='unknown'));
+});
+
+test('KitGuru Forza Horizon 5 en las dos campañas de marzo: filas 1080p no intercambiadas y RT sin acreditar',()=>{
+  const campaigns=['kg-rtx5070-2025-03-04','kg-rx9070xt-2025-03-05'];
+  let count=0;
+  for(const campaign of campaigns){
+    const game=games.find(g=>g.campaign===campaign&&g.name==='Forza Horizon 5');
+    const p=game.profiles.find(p=>p[0]==='1080p');
+    assert.deepEqual(p[2].find(r=>r[0]==='RTX 5080'),['RTX 5080',212.8,183.9]);
+    assert.deepEqual(p[2].find(r=>r[0]==='RX 7900 XTX'),['RX 7900 XTX',210.8,179.9]);
+    assert.ok(game.profiles.every(p=>profileRtMode(p)==='unknown'&&!profileHasNoRayTracing(p)));
+    assert.match(game.doc.settings,/RT por hardware no acreditado/);
+    count+=game.profiles.reduce((n,p)=>n+p[2].length,0);
+  }
+  assert.equal(count,90);
+});
+
+test('KitGuru marzo 2025 no pondera dos veces la misma pareja verificada', async () => {
+  const {gpuRatio} = await import('../public/performance-compare.js');
+  const first = 'kg-rtx5070-2025-03-04', second = 'kg-rx9070xt-2025-03-05';
+  const base = {name: 'Alan Wake II', campaign: first, profiles: [['1080p', 'Alto', [['A', 120, 90], ['B', 60, 45]], 'off']]};
+  const repeated = {...base, campaign: second};
+  const different = {...base, campaign: second, profiles: [['1440p', 'Alto', [['A', 60, 45], ['B', 60, 45]], 'off']]};
+  const third = {...base, campaign: 'other-independent-review', profiles: [['4K', 'Alto', [['A', 60, 45], ['B', 120, 90]], 'off']]};
+  assert.deepEqual(gpuRatio([base, repeated, different, third], 'A', 'B'), {ratio: 1, count: 3, games: 1});
+  assert.deepEqual(gpuRatio([repeated, base, different, third], 'A', 'B'), {ratio: 1, count: 3, games: 1});
+  assert.equal(gpuRatio([base, {...base, campaign: 'other-independent-review'}], 'A', 'B').count, 2);
+  assert.equal(gpuRatio([base, {...repeated, profiles: [['1080p', 'Alto', [['A', 120, 89], ['B', 60, 45]], 'off']]}], 'A', 'B').count, 2);
+  assert.equal(gpuRatio([base, {...repeated, profiles: [['1080p', 'Alto', [['A', 120, 90], ['B', 60, 45]], 'on']]}], 'A', 'B').count, 2);
+  const old = games.filter(g => g.campaign === first), next = games.filter(g => g.campaign === second);
+  let rows = 0;
+  for (const g of old) for (const p of g.profiles) {
+    const q = next.find(h => h.name === g.name).profiles.find(q => q[0] === p[0] && q[1] === p[1] && q[3] === p[3]);
+    assert.ok(q, g.name);
+    for (const row of p[2]) {
+      assert.deepEqual(q[2].find(r => r[0] === row[0]), row);
+      rows++;
+    }
+  }
+  assert.equal(rows, 1032);
+  const pair = ['RTX 5090', 'RTX 4090'];
+  assert.equal(gpuRatio([...old, ...next], ...pair).count, gpuRatio(next, ...pair).count);
 });

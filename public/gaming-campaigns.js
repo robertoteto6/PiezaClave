@@ -88,7 +88,7 @@ export const campaigns={
     url:'https://www.techspot.com/review/2960-nvidia-geforce-rtx-5070/',
     cpu:'AMD Ryzen 7 9800X3D',board:'MSI MPG X870E Carbon WiFi · BIOS 7E49v1A23 · ReBAR',
     ram:'G.Skill Trident Z5 RGB DDR5-6000 CL30-38-38-96 (capacidad no publicada)',
-    gpuVariants:'15 modelos sin variante; la review no dice qué RTX 5070 (FE, Asus Prime o Gigabyte Eagle) generó los FPS',
+    gpuVariants:'15 modelos en la tabla de equipo, pero 20 en las gráficas raster individuales; RTX 4060 Ti 8/16 GB diferenciadas. La review no identifica qué RTX 5070 (FE, Asus Prime o Gigabyte Eagle) generó los FPS',
     drivers:'Nvidia GeForce Game Ready 572.60 · AMD Adrenalin 24.12.1',
     os:'Windows 11 24H2',
     lowLabel:'1% low',metricDescription:'TechSpot publica FPS medios y 1% low; en esta campaña no define el 1% low ni las pasadas.',
