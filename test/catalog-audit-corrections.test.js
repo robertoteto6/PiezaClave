@@ -7,7 +7,7 @@ const fixes=JSON.parse(readFileSync(new URL('../docs/catalog-audit-corrections-2
 
 test('correcciones de auditoría llegan al catálogo diferido sin cambiar identidades',async ()=>{
   await loadFullCatalog({withImages:false});
-  assert.equal(fixes.length,324);
+  assert.equal(fixes.length,335);
   const {specOverlay20261229}=await import('../data/spec-overlays/2026-12-29.js');
   for(const entry of fixes){
     const part=realById.get(entry.id);
@@ -170,4 +170,14 @@ test('Comet Lake-S conserva ECC y frecuencias por SKU exacto',async ()=>{
   for(const id of ['10105f','10105t','10305','10105','10100f','10320','10300','10300t','10100','10100t']) assert.equal(realById.get('intel-core-i3-'+id).spec.eccSupport,false,id);
   for(const [id,base] of [['i9-10900te',1.8],['i3-10100e',3.2],['i3-10100te',2.3],['i3-10100',3.6],['i3-10100t',3.0]]) assert.equal(realById.get('intel-core-'+id).spec.baseGhz,base,id);
   for(const [id,mhz] of [['i7-10700te',1150],['i7-10700e',1150],['i5-10505',1200]]) assert.equal(realById.get('intel-core-'+id).spec.igpuClockMhz,mhz,id);
+});
+
+test('Pentium Gold y Celeron Coffee Lake preservan iGPU y ECC exactos',async ()=>{
+  await loadFullCatalog({withImages:false});
+  for(const id of ['g5500','g5500t','g5600'])assert.equal(realById.get('intel-pentium-gold-'+id).spec.igpu,'Intel UHD Graphics 630',id);
+  assert.equal(realById.get('intel-pentium-gold-g5500t').spec.igpuClockMhz,1050);
+  assert.equal(realById.get('intel-pentium-gold-g5500').spec.igpuClockMhz,1100);
+  for(const id of ['g4930t','g4950','g4930','g4900','g4920','g4900t'])assert.equal(realById.get('intel-celeron-'+id).spec.eccSupport,true,id);
+  assert.equal(realById.get('intel-celeron-g4930t').spec.igpuClockMhz,1000);
+  assert.equal(realById.get('intel-celeron-g4930').spec.igpuClockMhz,1050);
 });
