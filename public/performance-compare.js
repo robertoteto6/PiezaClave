@@ -14,15 +14,30 @@ const middle = logs => {
 // Un voto por juego, con su prueba central: un ajuste que desborda la memoria
 // de una gráfica no puede decidir el resultado. No cuentan los ajustes en que
 // ninguna de las dos llega a 30 FPS. `count` es el número de pruebas usadas.
+// Cohorte comprobada: las dos reviews KitGuru de marzo de 2025 comparten
+// 1.032 pares idénticos de FPS medio/low y el mismo banco de pruebas.
+// Conservamos ambas fuentes, pero no ponderamos dos veces el mismo par.
+// No deduplicamos entre otros laboratorios ni campañas por mera igualdad numérica.
+const sharedKitGuruMarch2025 = new Set(['kg-rtx5070-2025-03-04', 'kg-rx9070xt-2025-03-05']);
+
 export function gpuRatio(games, model, reference) {
-  const byGame = new Map();
+  const byGame = new Map(),
+    sharedPairs = new Map();
   let count = 0;
-  for (const {name, profiles} of games)
-    for (const [, , results] of profiles) {
-      const own = results.find(([row]) => row === model)?.[1],
-        other = results.find(([row]) => row === reference)?.[1];
+  for (const {name, campaign, profiles} of games)
+    for (const [resolution, quality, results, rt] of profiles) {
+      const ownRow = results.find(([row]) => row === model),
+        otherRow = results.find(([row]) => row === reference),
+        own = ownRow?.[1],
+        other = otherRow?.[1];
       if (!(own > 0 && other > 0) || Math.max(own, other) < 30) continue;
       const key = benchmarkTitle(name);
+      if (sharedKitGuruMarch2025.has(campaign)) {
+        const pairKey = JSON.stringify([key, resolution, quality, rt ?? 'unknown', ownRow, otherRow]);
+        const original = sharedPairs.get(pairKey);
+        if (original && original !== campaign) continue;
+        sharedPairs.set(pairKey, campaign);
+      }
       byGame.set(key, [...(byGame.get(key) ?? []), Math.log(own / other)]);
       count++;
     }

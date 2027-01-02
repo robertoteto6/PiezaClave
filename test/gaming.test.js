@@ -611,3 +611,30 @@ test('KitGuru Forza Horizon 5 en las dos campañas de marzo: filas 1080p no inte
   }
   assert.equal(count,90);
 });
+
+test('KitGuru marzo 2025 no pondera dos veces la misma pareja verificada', async () => {
+  const {gpuRatio} = await import('../public/performance-compare.js');
+  const first = 'kg-rtx5070-2025-03-04', second = 'kg-rx9070xt-2025-03-05';
+  const base = {name: 'Alan Wake II', campaign: first, profiles: [['1080p', 'Alto', [['A', 120, 90], ['B', 60, 45]], 'off']]};
+  const repeated = {...base, campaign: second};
+  const different = {...base, campaign: second, profiles: [['1440p', 'Alto', [['A', 60, 45], ['B', 60, 45]], 'off']]};
+  const third = {...base, campaign: 'other-independent-review', profiles: [['4K', 'Alto', [['A', 60, 45], ['B', 120, 90]], 'off']]};
+  assert.deepEqual(gpuRatio([base, repeated, different, third], 'A', 'B'), {ratio: 1, count: 3, games: 1});
+  assert.deepEqual(gpuRatio([repeated, base, different, third], 'A', 'B'), {ratio: 1, count: 3, games: 1});
+  assert.equal(gpuRatio([base, {...base, campaign: 'other-independent-review'}], 'A', 'B').count, 2);
+  assert.equal(gpuRatio([base, {...repeated, profiles: [['1080p', 'Alto', [['A', 120, 89], ['B', 60, 45]], 'off']]}], 'A', 'B').count, 2);
+  assert.equal(gpuRatio([base, {...repeated, profiles: [['1080p', 'Alto', [['A', 120, 90], ['B', 60, 45]], 'on']]}], 'A', 'B').count, 2);
+  const old = games.filter(g => g.campaign === first), next = games.filter(g => g.campaign === second);
+  let rows = 0;
+  for (const g of old) for (const p of g.profiles) {
+    const q = next.find(h => h.name === g.name).profiles.find(q => q[0] === p[0] && q[1] === p[1] && q[3] === p[3]);
+    assert.ok(q, g.name);
+    for (const row of p[2]) {
+      assert.deepEqual(q[2].find(r => r[0] === row[0]), row);
+      rows++;
+    }
+  }
+  assert.equal(rows, 1032);
+  const pair = ['RTX 5090', 'RTX 4090'];
+  assert.equal(gpuRatio([...old, ...next], ...pair).count, gpuRatio(next, ...pair).count);
+});
