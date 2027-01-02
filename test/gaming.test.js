@@ -392,7 +392,16 @@ test('RT por hardware: metadatos explícitos, obligatorio, desactivado y descono
     assert.ok(Object.hasOwn(counts,mode));
     counts[mode]+=profile[2].length;
   }
-  assert.deepEqual(counts,{required:896,on:2438,off:4813,unknown:1136});
+  assert.deepEqual(counts,{required:896,on:2438,off:5033,unknown:916});
+  for(const name of ['The Last of Us Part I','Starfield','God of War: Ragnarök','S.T.A.L.K.E.R. 2: Heart of Chornobyl','Call of Duty: Black Ops 6']){
+    const profiles=games.find(g=>g.campaign==='ts-rtx5060ti16-2025-04-16'&&g.name===name).profiles;
+    assert.equal(profiles.reduce((sum,p)=>sum+p[2].length,0),44);
+    assert.ok(profiles.every(profileHasNoRayTracing),name);
+  }
+  for(const name of ['Hogwarts Legacy','Delta Force']){
+    const profiles=games.find(g=>g.campaign==='ts-rtx5060ti16-2025-04-16'&&g.name===name).profiles;
+    assert.ok(profiles.every(p=>profileRtMode(p)==='unknown'),name);
+  }
   const kgStar=games.filter(g=>g.lab==='kg'&&g.name==='Star Wars Outlaws').flatMap(g=>g.profiles);
   const kgIndiana=games.filter(g=>g.lab==='kg'&&g.name==='Indiana Jones and the Great Circle').flatMap(g=>g.profiles);
   const kgDragon=games.filter(g=>g.campaign==='kg-rx9060xt-2025-06-04'&&g.name==='Dragon Age: The Veilguard').flatMap(g=>g.profiles);
